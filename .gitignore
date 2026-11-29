@@ -150,4 +150,5 @@ vite.config.ts.timestamp-*
 
 # AI
 PROMPT.md
-specs/
+/specs/*
+!/specs/sync/
