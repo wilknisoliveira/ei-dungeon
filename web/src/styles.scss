@@ -1,6 +1,7 @@
 /* You can add global styles to this file, and also import other style files */
 @use "@angular/material" as mat;
 @use "./app/styles/snackbar";
+@use "./app/styles/app-header";
 
 // ─── M3 Theme Definition ────────────────────────────────────────────────────
 // Using Angular Material's built-in M3 palettes (red, violet) as base.

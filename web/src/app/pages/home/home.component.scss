@@ -229,39 +229,10 @@
             flex-direction: column;
             max-height: 100dvh;
 
-            .header-menu {
-                display: flex;
-                justify-content: space-between;
-                height: 8dvh;
-                min-height: 5dvh;
-
-                .nav-btn-container {
-                    mat-icon {
-                        color: var(--mat-sys-secondary);
-                    }
-                }
-
-                .header-actions {
-                    display: flex;
-                    align-items: center;
-                    gap: 0.5rem;
-
-                    .theme-button {
-                        margin: 0 1rem;
-                    }
-
-                    .profile-button {
-                        margin-right: 1rem;
-
-                        mat-icon {
-                            color: var(--mat-sys-secondary);
-                        }
-                    }
-                }
-            }
-
             .main-content {
-                height: 91dvh;
+                flex: 1;
+                min-height: 0;
+                overflow: auto;
             }
         }
     }
@@ -272,5 +243,11 @@
 
     .spark-timer {
         color: var(--mat-sys-on-surface-variant);
+    }
+}
+
+@container app-header (max-width: 36rem) {
+    .spark-timer {
+        display: none;
     }
 }

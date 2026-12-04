@@ -1,0 +1,37 @@
+.app-header {
+    --app-header-control-size: 44px;
+
+    container: app-header / inline-size;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    min-height: 3.5rem;
+    padding: 0.25rem 0.5rem;
+    color: var(--mat-sys-on-surface);
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+    .header-group {
+        display: flex;
+        align-items: center;
+        gap: inherit;
+    }
+
+    .header-control {
+        min-width: var(--app-header-control-size);
+        min-height: var(--app-header-control-size);
+        flex-shrink: 0;
+
+        &:focus-visible {
+            outline: 2px solid var(--mat-sys-primary);
+            outline-offset: -2px;
+        }
+    }
+
+    @media (min-width: 768px) {
+        gap: 0.5rem;
+        min-height: 4rem;
+        padding-inline: 1rem;
+    }
+}
