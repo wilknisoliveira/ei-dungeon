@@ -41,9 +41,22 @@
                     <mat-label i18n="@@signupPasswordLabel">Enter your password</mat-label>
                     <input
                         matInput
-                        [type]="hide() ? 'password' : 'text'"
+                        class="password-with-toggle"
+                        [type]="hidePassword() ? 'password' : 'text'"
                         formControlName="password"
+                        autocomplete="new-password"
                     />
+                    <button
+                        mat-icon-button
+                        matIconSuffix
+                        type="button"
+                        (click)="hidePassword.set(!hidePassword())"
+                        [attr.aria-pressed]="!hidePassword()"
+                        aria-label="Show password"
+                        i18n-aria-label="@@showPassword"
+                    >
+                        <mat-icon aria-hidden="true">{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+                    </button>
                     <mat-error *ngIf="formGroup.get('password')?.hasError('required')" i18n="@@passwordRequiredError">
                         Password is <strong>required</strong>
                     </mat-error>
@@ -57,7 +70,24 @@
 
                 <mat-form-field>
                     <mat-label i18n="@@confirmPasswordLabel">Confirm password</mat-label>
-                    <input matInput type="password" formControlName="confirmPassword" autocomplete="new-password" />
+                    <input
+                        matInput
+                        class="password-with-toggle"
+                        [type]="hideConfirmation() ? 'password' : 'text'"
+                        formControlName="confirmPassword"
+                        autocomplete="new-password"
+                    />
+                    <button
+                        mat-icon-button
+                        matIconSuffix
+                        type="button"
+                        (click)="hideConfirmation.set(!hideConfirmation())"
+                        [attr.aria-pressed]="!hideConfirmation()"
+                        aria-label="Show password confirmation"
+                        i18n-aria-label="@@showPasswordConfirmation"
+                    >
+                        <mat-icon aria-hidden="true">{{ hideConfirmation() ? 'visibility' : 'visibility_off' }}</mat-icon>
+                    </button>
                 </mat-form-field>
                 @if (formGroup.hasError('passwordMismatch') && formGroup.get('confirmPassword')?.touched) {
                     <p role="alert" i18n="@@passwordMismatch">Passwords must match.</p>
