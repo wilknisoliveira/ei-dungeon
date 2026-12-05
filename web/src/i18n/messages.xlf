@@ -58,7 +58,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/landing/components/landing-header/landing-header.component.html</context>
-          <context context-type="linenumber">4,6</context>
+          <context context-type="linenumber">4,7</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/reset-password/reset-password.component.html</context>
@@ -102,68 +102,79 @@
           <context context-type="linenumber">30,31</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="showPassword" datatype="html">
+        <source>Show password</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/auth/auth.component.html</context>
+          <context context-type="linenumber">46,47</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
+          <context context-type="linenumber">55,56</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="forgotPasswordLink" datatype="html">
         <source>Forgot password?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/auth/auth.component.html</context>
-          <context context-type="linenumber">40,41</context>
+          <context context-type="linenumber">53,54</context>
         </context-group>
       </trans-unit>
       <trans-unit id="loginButton" datatype="html">
         <source> Login </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/auth/auth.component.html</context>
-          <context context-type="linenumber">49,50</context>
+          <context context-type="linenumber">62,63</context>
         </context-group>
       </trans-unit>
       <trans-unit id="googleGoToSignup" datatype="html">
         <source>Go to registration</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/auth/auth.component.html</context>
-          <context context-type="linenumber">55,56</context>
+          <context context-type="linenumber">68,69</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
-          <context context-type="linenumber">79,80</context>
+          <context context-type="linenumber">109,110</context>
         </context-group>
       </trans-unit>
       <trans-unit id="googleGoToLogin" datatype="html">
         <source>Sign in to your existing account</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/auth/auth.component.html</context>
-          <context context-type="linenumber">56,58</context>
+          <context context-type="linenumber">69,71</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
-          <context context-type="linenumber">80,82</context>
+          <context context-type="linenumber">110,112</context>
         </context-group>
       </trans-unit>
       <trans-unit id="noAccountPrompt" datatype="html">
         <source>Don&apos;t have an account?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/auth/auth.component.html</context>
-          <context context-type="linenumber">59</context>
+          <context context-type="linenumber">72</context>
         </context-group>
       </trans-unit>
       <trans-unit id="signUpLink" datatype="html">
         <source>Sign Up Now</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/auth/auth.component.html</context>
-          <context context-type="linenumber">59,61</context>
+          <context context-type="linenumber">72,74</context>
         </context-group>
       </trans-unit>
       <trans-unit id="loginInvalidCredentials" datatype="html">
         <source>Invalid email or password.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/auth/auth.component.ts</context>
-          <context context-type="linenumber">92</context>
+          <context context-type="linenumber">96</context>
         </context-group>
       </trans-unit>
       <trans-unit id="emailAuthThrottled" datatype="html">
         <source>Too many requests. Please wait before trying again.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/auth/auth.component.ts</context>
-          <context context-type="linenumber">96</context>
+          <context context-type="linenumber">100</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/service/auth/email-auth-flow.service.ts</context>
@@ -411,7 +422,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
-          <context context-type="linenumber">193,194</context>
+          <context context-type="linenumber">193,195</context>
         </context-group>
       </trans-unit>
       <trans-unit id="chatGameReady" datatype="html">
@@ -808,7 +819,7 @@
         <source>No thanks</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/sparks-panel/sparks-panel.component.html</context>
-          <context context-type="linenumber">24,25</context>
+          <context context-type="linenumber">24,26</context>
         </context-group>
       </trans-unit>
       <trans-unit id="sparksRequestRefill" datatype="html">
@@ -1309,7 +1320,7 @@
         <source>Get up to <x id="INTERPOLATION" equiv-text="{{ initialGrant() }}"/> Sparks for your first adventure, subject to availability.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/landing/components/landing-hero/landing-hero.component.html</context>
-          <context context-type="linenumber">33,34</context>
+          <context context-type="linenumber">33,35</context>
         </context-group>
       </trans-unit>
       <trans-unit id="landingLogoCompletedAlt" datatype="html">
@@ -1337,7 +1348,7 @@
         <source> Three steps, and you&apos;re in your first scene. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/landing/components/landing-how-it-works/landing-how-it-works.component.html</context>
-          <context context-type="linenumber">8,10</context>
+          <context context-type="linenumber">8,11</context>
         </context-group>
       </trans-unit>
       <trans-unit id="landingStepCharacterTitle" datatype="html">
@@ -1659,7 +1670,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
-          <context context-type="linenumber">59,60</context>
+          <context context-type="linenumber">72,73</context>
         </context-group>
       </trans-unit>
       <trans-unit id="passwordMismatch" datatype="html">
@@ -1670,7 +1681,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
-          <context context-type="linenumber">63,65</context>
+          <context context-type="linenumber">93,95</context>
         </context-group>
       </trans-unit>
       <trans-unit id="createPasswordButton" datatype="html">
@@ -1684,7 +1695,7 @@
         <source>Change Password</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">131,132</context>
+          <context context-type="linenumber">131,133</context>
         </context-group>
       </trans-unit>
       <trans-unit id="currentPasswordLabel" datatype="html">
@@ -1705,11 +1716,11 @@
         <source> Minimum 4 characters </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">161</context>
+          <context context-type="linenumber">161,162</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">190</context>
+          <context context-type="linenumber">190,191</context>
         </context-group>
       </trans-unit>
       <trans-unit id="newPasswordRequiredError" datatype="html">
@@ -1807,49 +1818,56 @@
         <source> Password is <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>required<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
-          <context context-type="linenumber">48,49</context>
+          <context context-type="linenumber">61,62</context>
         </context-group>
       </trans-unit>
       <trans-unit id="signupPasswordMinLengthError" datatype="html">
         <source> Minimum 8 characters </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
-          <context context-type="linenumber">51,52</context>
+          <context context-type="linenumber">64,65</context>
         </context-group>
       </trans-unit>
       <trans-unit id="passwordMaxLengthError" datatype="html">
         <source> Maximum 50 characters </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
-          <context context-type="linenumber">54,55</context>
+          <context context-type="linenumber">67,68</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="showPasswordConfirmation" datatype="html">
+        <source>Show password confirmation</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
+          <context context-type="linenumber">86,87</context>
         </context-group>
       </trans-unit>
       <trans-unit id="signupButton" datatype="html">
         <source> Sign Up </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
-          <context context-type="linenumber">73,74</context>
+          <context context-type="linenumber">103,104</context>
         </context-group>
       </trans-unit>
       <trans-unit id="alreadyHaveAccountPrompt" datatype="html">
         <source>Do you already have an account?</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
-          <context context-type="linenumber">83,84</context>
+          <context context-type="linenumber">113,114</context>
         </context-group>
       </trans-unit>
       <trans-unit id="signInLink" datatype="html">
         <source>Sign In Now</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
-          <context context-type="linenumber">84,86</context>
+          <context context-type="linenumber">114,116</context>
         </context-group>
       </trans-unit>
       <trans-unit id="registrationFailure" datatype="html">
         <source>Could not create your account. Check your registration details and try again.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/signup/signup.component.ts</context>
-          <context context-type="linenumber">100</context>
+          <context context-type="linenumber">107</context>
         </context-group>
       </trans-unit>
       <trans-unit id="guildMailReturnToGame" datatype="html">

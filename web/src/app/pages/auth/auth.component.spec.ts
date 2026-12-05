@@ -34,6 +34,33 @@ describe('AuthComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    it('reveals and masks the password without submitting or changing its value', async () => {
+        const submit = spyOn(component, 'onSubmit');
+        await fixture.whenStable();
+
+        const field = fixture.nativeElement.querySelector('input[name="password"]').closest('mat-form-field');
+        const password: HTMLInputElement = field.querySelector('input');
+        const toggle: HTMLButtonElement = field.querySelector('button');
+        password.value = 'example-password';
+        password.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+
+        expect(field.querySelectorAll('button').length).toBe(1);
+        expect(password.type).toBe('password');
+        expect(toggle.getAttribute('aria-pressed')).toBe('false');
+
+        toggle.click();
+        fixture.detectChanges();
+        expect(password.type).toBe('text');
+        expect(toggle.getAttribute('aria-pressed')).toBe('true');
+
+        toggle.click();
+        fixture.detectChanges();
+        expect(password.type).toBe('password');
+        expect(password.value).toBe('example-password');
+        expect(submit).not.toHaveBeenCalled();
+    });
+
     it('preserves the Sparks panel intent through email and Google sign-in', async () => {
         const route = TestBed.inject(ActivatedRoute);
         spyOnProperty(route.snapshot, 'queryParamMap').and.returnValue(convertToParamMap({ sparks: '1' }));

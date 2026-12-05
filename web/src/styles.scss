@@ -90,6 +90,11 @@ body {
     box-sizing: border-box;
 }
 
+// Edge adds a reveal control to password inputs. These fields provide their own Material button.
+.password-with-toggle::-ms-reveal {
+    display: none;
+}
+
 /* Custom Scrollbar Styles */
 ::-webkit-scrollbar {
     width: 8px;

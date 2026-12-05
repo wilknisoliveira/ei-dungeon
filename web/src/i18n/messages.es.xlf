@@ -1220,6 +1220,14 @@
         <source>Could not save your update. Please try again.</source>
         <target>No se pudo guardar tu actualización. Inténtalo de nuevo.</target>
       </trans-unit>
+      <trans-unit id="showPassword" datatype="html">
+        <source>Show password</source>
+        <target>Mostrar contraseña</target>
+      </trans-unit>
+      <trans-unit id="showPasswordConfirmation" datatype="html">
+        <source>Show password confirmation</source>
+        <target>Mostrar confirmación de contraseña</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
