@@ -4,6 +4,7 @@ using ei_back.Core.Application.UseCase.User;
 using ei_back.Core.Application.UseCase.GoogleAuth.Dtos;
 using ei_back.Core.Application.UseCase.GoogleAuth.Interfaces;
 using ei_back.Core.Application.UseCase.User.Interfaces;
+using ei_back.Core.Application.UseCase.User.Dtos;
 using ei_back.Core.Domain.DomainExceptions;
 using ei_back.Core.Domain.Enums;
 using ei_back.Infrastructure.Exceptions;
@@ -101,10 +102,19 @@ public class GoogleAuthApiTests
         var cookie = issued.Headers.GetValues("Set-Cookie").Single();
         cookie.Should().Contain("httponly").And.Contain("samesite=strict").And.Contain("path=/api/user/auth");
         client.DefaultRequestHeaders.Add("Cookie", cookie.Split(';')[0]);
+        client.DefaultRequestHeaders.Add("Origin", "http://localhost:4200");
         var login = await client.PostAsJsonAsync("/api/user/auth/google", new { challengeId, credential = "provider-proof" });
         login.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
         (await login.Content.ReadAsStringAsync()).Should().Contain("google_registration_required");
         A.CallTo(() => signin.Handler(A<GoogleAuthRequestDto>._, A<string>.That.Matches(value => value.Length == 64), A<CancellationToken>._)).MustHaveHappenedOnceExactly();
+        A.CallTo(() => signin.Handler(A<GoogleAuthRequestDto>.That.Matches(value => value.RememberMe),
+                A<string>._, A<CancellationToken>._))
+            .Returns(new TokenDtoReponse(true, "created", "expires", "google-access", "v1.google-refresh", DateTimeOffset.UtcNow.AddDays(7)));
+        var success = await client.PostAsJsonAsync("/api/user/auth/google", new { challengeId, credential = "provider-proof", rememberMe = true });
+        success.StatusCode.Should().Be(HttpStatusCode.OK);
+        success.Headers.GetValues("Set-Cookie").Should().Contain(value =>
+            value.Contains("ei-refresh=v1.google-refresh") && value.Contains("expires=") && value.Contains("httponly"));
+        (await success.Content.ReadAsStringAsync()).Should().Contain("google-access").And.NotContain("v1.google-refresh");
         var missingAuthentication = await client.PostAsJsonAsync("/api/user/auth/google/challenge", new { purpose = "Link" });
         missingAuthentication.StatusCode.Should().Be(HttpStatusCode.OK);
         client.DefaultRequestHeaders.Authorization = null;

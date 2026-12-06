@@ -50,6 +50,8 @@ For native development, see [API setup](api/README.md#run-without-docker) and [w
 
 See the [Google setup tutorial](api/docs/google-auth-setup.md) for administrator configuration. Accounts use internal IDs and unique email. Registration collects email and password with client-side confirmation. Google-only users can create their first password in Settings after confirming their linked Google identity.
 
+Sign-in offers **Keep me signed in on this browser** for email/password and Google. The app restores valid sessions on reload and in new tabs. The option controls whether the browser keeps the refresh cookie across restarts. See the [web session guide](web/README.md#session-restoration) for behavior and rollout details.
+
 ## Validation
 
 From the root, run `dotnet build api/ei-back.Tests/ei-back.Tests.csproj -c Release` and `dotnet test api/ei-back.Tests/ei-back.Tests.csproj -c Release`. Database tests additionally require an isolated, migrated PostgreSQL database through `VERIFICATION_TEST_CONNECTION`.

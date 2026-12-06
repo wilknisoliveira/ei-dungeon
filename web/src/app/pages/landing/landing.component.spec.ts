@@ -20,7 +20,7 @@ describe('LandingComponent', () => {
     let initialGrant: jasmine.Spy;
 
     const create = (loggedIn: boolean): ComponentFixture<LandingComponent> => {
-        spyOn(authService, 'isUserLoggedIn').and.returnValue(loggedIn);
+        spyOn(authService, 'restoreSession').and.resolveTo(loggedIn);
         const created = TestBed.createComponent(LandingComponent);
         created.detectChanges();
         TestBed.tick();
@@ -68,12 +68,12 @@ describe('LandingComponent', () => {
     });
 
     it('should start with the anonymous state before the first render', () => {
-        spyOn(authService, 'isUserLoggedIn').and.returnValue(true);
+        spyOn(authService, 'restoreSession').and.resolveTo(true);
 
         fixture = TestBed.createComponent(LandingComponent);
 
         expect(fixture.componentInstance.isLoggedIn()).toBeFalse();
-        expect(authService.isUserLoggedIn).not.toHaveBeenCalled();
+        expect(authService.restoreSession).not.toHaveBeenCalled();
     });
 
     it('should render every section in order', () => {
@@ -98,8 +98,10 @@ describe('LandingComponent', () => {
         });
     });
 
-    it('should render for a logged-in visitor instead of redirecting', () => {
+    it('should render for a logged-in visitor instead of redirecting', async () => {
         fixture = create(true);
+        await fixture.whenStable();
+        fixture.detectChanges();
 
         expect(fixture.componentInstance.isLoggedIn()).toBeTrue();
         expect(
@@ -108,8 +110,10 @@ describe('LandingComponent', () => {
     });
 
     [false, true].forEach((loggedIn) => {
-        it(`should offer Sparks to ${loggedIn ? 'a logged-in' : 'an anonymous'} visitor`, () => {
+        it(`should offer Sparks to ${loggedIn ? 'a logged-in' : 'an anonymous'} visitor`, async () => {
             fixture = create(loggedIn);
+            await fixture.whenStable();
+            fixture.detectChanges();
             const host: HTMLElement = fixture.nativeElement;
             const actions = host.querySelectorAll<HTMLAnchorElement>('a.cta-primary');
             const destination = loggedIn ? '/home' : '/login';

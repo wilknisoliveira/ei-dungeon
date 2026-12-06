@@ -41,10 +41,13 @@ public class GoogleAuthController(IIssueGoogleChallengeUseCase issueGoogleChalle
     }
 
     /// <summary>Signs in a linked Google identity or registers an eligible new Google user.</summary>
-    /// <remarks>Returns application tokens. New users with unsupported email ownership evidence must register traditionally.</remarks>
+    /// <remarks>Returns an access JWT and sets the HttpOnly refresh cookie. RememberMe is optional and defaults to false. New users with unsupported email ownership evidence must register traditionally.</remarks>
+    [AllowAnonymous]
+    [TrustedSessionOrigin]
     [HttpPost("google")]
     [EnableRateLimiting("Login")]
     [ProducesResponseType(typeof(TokenDtoReponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
@@ -52,6 +55,7 @@ public class GoogleAuthController(IIssueGoogleChallengeUseCase issueGoogleChalle
     {
         var result = await googleSigninUseCase.Handler(request, BrowserSecret(request.ChallengeId), cancellationToken);
         ClearCookie(request.ChallengeId);
+        RefreshSessionCookie.Write(HttpContext, environment, result);
         return Ok(result);
     }
 
