@@ -5,4 +5,5 @@ public class GoogleAuthRequestDto
 {
     [Required] public Guid ChallengeId { get; set; }
     [Required, StringLength(16384)] public string Credential { get; set; } = string.Empty;
+    public bool RememberMe { get; set; }
 }

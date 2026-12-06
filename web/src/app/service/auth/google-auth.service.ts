@@ -5,7 +5,6 @@ import { lastValueFrom } from 'rxjs';
 import { AuthService } from 'src/app/service/auth/auth.service';
 import { PUBLIC_AUTH } from 'src/app/types/auth/email-auth';
 import { GoogleAuthPurpose, GoogleChallenge, GoogleCredential } from 'src/app/types/auth/google-auth';
-import { TokenObject } from 'src/app/types/auth/token-object';
 import { environment } from 'src/environments/environment';
 import { LocaleService } from 'src/app/core/services/locale.service';
 
@@ -73,10 +72,8 @@ export class GoogleAuthService {
         return view;
     }
 
-    async signin(credential: GoogleCredential): Promise<void> {
-        const tokens = await lastValueFrom(this.http.post<TokenObject>(
-            environment.api + '/api/user/auth/google', credential, this.options(true)));
-        this.auth.setTokens(tokens);
+    async signin(credential: GoogleCredential, rememberMe = false): Promise<void> {
+        await this.auth.loginWithGoogle(credential, rememberMe);
     }
 
     async link(credential: GoogleCredential): Promise<void> {

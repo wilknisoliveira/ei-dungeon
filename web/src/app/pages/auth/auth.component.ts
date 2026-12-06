@@ -7,6 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
 import { HttpErrorResponse } from '@angular/common/http';
 import { EmailAuthFlowService } from 'src/app/service/auth/email-auth-flow.service';
@@ -25,6 +26,7 @@ import { getSupportTicketId } from 'src/app/types/support-tickets/support-ticket
         RouterModule,
         MatFormFieldModule,
         MatInputModule,
+        MatCheckboxModule,
         MatButtonModule,
         LoadingComponent,
         LanguageSelectorComponent,
@@ -46,6 +48,7 @@ export class AuthComponent {
     userLogin: UserLogin = {
         email: '',
         password: '',
+        rememberMe: false,
     };
 
     readonly loading = signal(false);
@@ -64,7 +67,7 @@ export class AuthComponent {
         this.loading.set(true);
         this.googleAction = '';
         try {
-            await this.google.signin(credential);
+            await this.google.signin(credential, this.userLogin.rememberMe);
             await this.continueTo('/home');
         } catch (error) {
             this.error.set(this.google.message(error));

@@ -227,3 +227,11 @@ Configure the public web client ID with GoogleAuth:ClientId in User Secrets or G
 Password recovery applies only to verified accounts that already have a local password. Google-only users create their first password in authenticated Settings with a fresh linked-Google proof. New Google operations own their UnitOfWork transaction and do not receive a second controller commit.
 
 The SimplifyUserIdentityAndAddGoogleAuth migration drops the two profile columns and supports password-less local credential state. Back up before rollout and coordinate API/web versions. Old API images cannot query the new schema. The migration refuses schema-only rollback because removed usernames/full names cannot be reconstructed. Follow the Dungeon production runbook for backup-based recovery.
+
+## Browser session and Remember me
+
+`POST /api/user/auth/signin` and `POST /api/user/auth/google` accept the optional `rememberMe` flag. Browser clients send credentials and a trusted `Origin`. The response contains an access JWT for Bearer requests and sets the HttpOnly refresh cookie. The unchecked mode uses a session cookie. The checked mode allows restoration across browser restarts within a rolling seven-day inactivity window and a 30-day maximum from sign-in.
+
+Call `POST /api/user/auth/refresh` and `POST /api/user/auth/logout` with the cookie and trusted origin. Both endpoints accept an empty body and work without an access JWT. Refresh issues a new access JWT and rotates the cookie. A concurrent refresh can return 409 while the browser receives the new cookie from the successful request. Logout revokes the current session and returns 204 after clearing the cookie.
+
+Coordinate the frontend/API release and plan for users to sign in again. Keep the two origins same-site, use HTTPS in production and include the exact frontend origin in `Cors:AllowedOrigins`. The [architecture guide](ARCHITECTURE.md#browser-session-and-refresh) describes revocation and persistence.

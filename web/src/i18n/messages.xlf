@@ -102,6 +102,12 @@
           <context context-type="linenumber">30,31</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="rememberMe" datatype="html">
+        <source>Keep me signed in on this browser</source>
+      </trans-unit>
+      <trans-unit id="signOutFailed" datatype="html">
+        <source>Could not sign out. Please try again.</source>
+      </trans-unit>
       <trans-unit id="forgotPasswordLink" datatype="html">
         <source>Forgot password?</source>
         <context-group purpose="location">
