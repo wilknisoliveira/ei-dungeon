@@ -1,3 +1,4 @@
+using ei_back.Core.Application.Utils;
 using ei_back.Core.Application.UseCase.GoogleAuth.Dtos;
 using ei_back.Core.Domain.DomainExceptions;
 using ei_back.Core.Domain.Entity;
@@ -21,9 +22,11 @@ public class GoogleSigninUseCaseTests
         context.SetIdentity(email, verified, domain);
         if (eligible)
         {
+            context.Request.AcceptedTermsVersion = RegistrationTerms.CurrentVersion;
             await context.Signin.Handler(context.Request, "browser", CancellationToken.None);
             A.CallTo(() => context.Identities.Add(A<ExternalIdentity>.That.Matches(x => x.Subject == "subject"))).MustHaveHappenedOnceExactly();
-            A.CallTo(() => context.Sessions.Create(A<UserEntity>.That.Matches(x => x.Password == null && x.EmailVerifiedAt != null && x.Role == UserRole.CommonUser)))
+            A.CallTo(() => context.Sessions.Create(A<UserEntity>.That.Matches(x => x.Password == null && x.EmailVerifiedAt != null && x.Role == UserRole.CommonUser
+                && x.AcceptedTermsVersion == RegistrationTerms.CurrentVersion && x.TermsAcceptedAtUtc == x.CreatedAt)))
                 .MustHaveHappenedOnceExactly();
         }
         else
@@ -32,6 +35,19 @@ public class GoogleSigninUseCaseTests
             (await action.Should().ThrowAsync<GoogleAuthenticationException>()).Which.Code.Should().Be("google_registration_required");
             A.CallTo(() => context.Identities.Add(A<ExternalIdentity>._)).MustNotHaveHappened();
         }
+    }
+
+    [Theory]
+    [InlineData(null, "terms_acceptance_required")]
+    [InlineData("", "terms_acceptance_required")]
+    [InlineData("previous", "terms_version_outdated")]
+    public async Task Signin_NewEligibleIdentity_RequiresCurrentAcceptance(string? version, string expectedCode)
+    {
+        context.Request.AcceptedTermsVersion = version;
+        Func<Task> action = () => context.Signin.Handler(context.Request, "browser", CancellationToken.None);
+        (await action.Should().ThrowAsync<TermsAcceptanceException>()).Which.Code.Should().Be(expectedCode);
+        A.CallTo(() => context.Users.CreateAsync(A<UserEntity>._, A<CancellationToken>._)).MustNotHaveHappened();
+        A.CallTo(() => context.Sessions.Create(A<UserEntity>._)).MustNotHaveHappened();
     }
 
     [Fact]

@@ -1606,7 +1606,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="deleteAccountWarning" datatype="html">
-        <source>Permanently delete your account and all associated data. This action cannot be undone.</source>
+        <source>Delete your account, games, and support tickets from the active database. Copies may remain in backups and logs. This action cannot be undone.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
           <context context-type="linenumber">89,90</context>
@@ -1768,8 +1768,8 @@
           <context context-type="linenumber">164</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="6472107528361453618" datatype="html">
-        <source>Are you sure you want to delete your account? This action is irreversible and all your data will be permanently lost.</source>
+      <trans-unit id="deleteAccountConfirmation" datatype="html">
+        <source>Are you sure you want to delete your account? This action cannot be undone.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.ts</context>
           <context context-type="linenumber">175</context>
@@ -2312,6 +2312,167 @@
           <context context-type="sourcefile">src/app/shared/google-signin-button/google-signin-button.component.html</context>
           <context context-type="linenumber">11,13</context>
         </context-group>
+      </trans-unit>
+      <trans-unit id="termsTitle" datatype="html">
+        <source>Terms of Use</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/landing/components/landing-footer/landing-footer.component.html</context>
+          <context context-type="linenumber">19,20</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/legal/privacy.component.html</context>
+          <context context-type="linenumber">12,14</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/legal/terms.component.html</context>
+          <context context-type="linenumber">3,4</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
+          <context context-type="linenumber">210,211</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
+          <context context-type="linenumber">69,70</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="privacyTitle" datatype="html">
+        <source>Privacy Policy</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/landing/components/landing-footer/landing-footer.component.html</context>
+          <context context-type="linenumber">20,21</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/legal/privacy.component.html</context>
+          <context context-type="linenumber">3,4</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/legal/terms.component.html</context>
+          <context context-type="linenumber">10,12</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
+          <context context-type="linenumber">211,212</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
+          <context context-type="linenumber">70,71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="legalLinksLabel" datatype="html">
+        <source>Terms and privacy</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
+          <context context-type="linenumber">209,210</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="termsVersionLabel" datatype="html">
+        <source>Version</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/legal/terms.component.html</context>
+          <context context-type="linenumber">4,5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="termsAcceptanceLabel" datatype="html">
+        <source> I accept the Terms of Use </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
+          <context context-type="linenumber">66,67</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="termsVersionOutdated" datatype="html">
+        <source>The Terms of Use have changed. Reload this page and review the current terms before signing up.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/signup/signup.component.ts</context>
+          <context context-type="linenumber">130</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="legalDraftNotice" datatype="html">
+        <source>Draft for review before publication.</source>
+      </trans-unit>
+      <trans-unit id="termsScopeTitle" datatype="html">
+        <source>The game and these Terms</source>
+      </trans-unit>
+      <trans-unit id="termsScopeText" datatype="html">
+        <source>EI Dungeon is a browser-based role-playing game with an AI narrator. These Terms apply to your account, adventures, and use of the game and its support channels. By accepting them when you create an account, you agree to follow them whenever you use the service.</source>
+      </trans-unit>
+      <trans-unit id="termsAccountTitle" datatype="html">
+        <source>Your account</source>
+      </trans-unit>
+      <trans-unit id="termsAccountText" datatype="html">
+        <source>Use an email address you can access. Keep your password and sign-in access secure, and contact support if you suspect someone else is using your account. You can end your use of the service and delete your account in Settings. The Privacy Policy explains what happens to your data.</source>
+      </trans-unit>
+      <trans-unit id="termsConductTitle" datatype="html">
+        <source>Rules of conduct</source>
+      </trans-unit>
+      <trans-unit id="termsConductText" datatype="html">
+        <source>Use the service lawfully. Do not harass or threaten anyone, use the service for fraud or spam, or submit content that violates someone else’s privacy or intellectual property rights. Do not access another person’s account without permission, interfere with the service, or use automation to circumvent usage limits. These rules also apply to messages sent to support.</source>
+      </trans-unit>
+      <trans-unit id="termsContentTitle" datatype="html">
+        <source>Your adventures and AI responses</source>
+      </trans-unit>
+      <trans-unit id="termsContentText" datatype="html">
+        <source>You retain the rights you already have in the material you submit. By sending it, you allow EI Dungeon to process it to provide the game, including sending relevant story context to its AI providers as described in the Privacy Policy. You may share the adventures you create, subject to applicable law and other people’s rights. AI responses may be similar to responses given to other players and may contain errors or unexpected content. Review them before sharing or relying on them.</source>
+      </trans-unit>
+      <trans-unit id="termsAvailabilityTitle" datatype="html">
+        <source>Availability during the beta</source>
+      </trans-unit>
+      <trans-unit id="termsAvailabilityText" datatype="html">
+        <source>The game is in beta. Features, play limits, and AI models may change as the service is tested. Service may be interrupted by maintenance, faults, or problems with external providers. Keep your own copy of any adventure you want to preserve. Your rights under applicable law continue to apply.</source>
+      </trans-unit>
+      <trans-unit id="termsEnforcementTitle" datatype="html">
+        <source>Restriction and closure of accounts</source>
+      </trans-unit>
+      <trans-unit id="termsEnforcementText" datatype="html">
+        <source>EI Dungeon may restrict access or suspend an account to investigate abuse, protect the service or other people, or comply with a legal requirement. Serious or repeated violations may lead to account closure. If you think a restriction was applied in error, you can contact the developer and ask for a review.</source>
+      </trans-unit>
+      <trans-unit id="termsChangesTitle" datatype="html">
+        <source>Changes to these Terms</source>
+      </trans-unit>
+      <trans-unit id="termsChangesText" datatype="html">
+        <source>The current text and its version are available on this page. Review the new version when we tell you about a material change. You can stop using the service and ask for help closing your account if you disagree with a change.</source>
+      </trans-unit>
+      <trans-unit id="privacyAccountTitle" datatype="html">
+        <source>Account and sign-in data</source>
+      </trans-unit>
+      <trans-unit id="privacyAccountText" datatype="html">
+        <source>When you register, EI Dungeon uses your email address and an internal account identifier to manage your account, verify access, and send account messages. If you create a password, the service stores a protected hash of it. If you use Google sign-in, EI Dungeon processes your Google account identifier and email to sign you in or link your account. The service also records the Terms version you accepted and the date of acceptance.</source>
+      </trans-unit>
+      <trans-unit id="privacyGameplayTitle" datatype="html">
+        <source>Adventures and AI providers</source>
+      </trans-unit>
+      <trans-unit id="privacyGameplayText" datatype="html">
+        <source>The service stores your adventures so you can continue them later. To generate, analyze, or summarize a scene, EI Dungeon sends relevant game context to OpenRouter, which forwards it to a model provider. This can include your moves, earlier messages from you and the narrator, summaries, world details, and your character’s name and description. Your account email is separate from this game context. If you type real personal information into a story, it can be sent as part of the text. Avoid including sensitive or identifying information in adventures.</source>
+      </trans-unit>
+      <trans-unit id="privacySupportTitle" datatype="html">
+        <source>Support and email delivery</source>
+      </trans-unit>
+      <trans-unit id="privacySupportText" datatype="html">
+        <source>If you open a Guild Mail ticket or contact the developer, the team uses the information you provide to understand the issue and reply. EI Dungeon uses Resend to deliver service emails, including messages about account verification, password recovery, and support. The delivery provider receives the recipient address and the contents needed to send the message.</source>
+      </trans-unit>
+      <trans-unit id="privacyBrowserTitle" datatype="html">
+        <source>Browser storage and service logs</source>
+      </trans-unit>
+      <trans-unit id="privacyBrowserText" datatype="html">
+        <source>EI Dungeon uses browser storage to keep your session and remember preferences such as language and theme. A temporary cookie ties Google sign-in to the browser that initiated it. The service keeps operational logs to diagnose problems and monitor account and game operations. Some log entries may contain identifiers, such as the email used at registration.</source>
+      </trans-unit>
+      <trans-unit id="privacyDeletionTitle" datatype="html">
+        <source>Retention and account deletion</source>
+      </trans-unit>
+      <trans-unit id="privacyDeletionText" datatype="html">
+        <source>You can delete your account in Settings. This removes your account, adventures, and the support tickets you opened from the active database. Earlier copies can remain in backups, and some information can remain in operational logs or with service providers under their applicable retention rules. The beta’s production backup retention period is still being confirmed for the published Policy.</source>
+      </trans-unit>
+      <trans-unit id="privacyProvidersTitle" datatype="html">
+        <source>External processing and location</source>
+      </trans-unit>
+      <trans-unit id="privacyProvidersText" datatype="html">
+        <source>External providers may process data outside your country. This draft describes the flow to OpenRouter and its model providers. The production rules for provider retention, model training, and processing regions are still being confirmed for the published Policy.</source>
+      </trans-unit>
+      <trans-unit id="privacyRightsTitle" datatype="html">
+        <source>Privacy requests and contact</source>
+      </trans-unit>
+      <trans-unit id="privacyRightsText" datatype="html">
+        <source>You can contact the EI Dungeon team to ask about your data or request confirmation of processing, access, correction, or deletion, as applicable. The team may need to confirm your identity before acting on a request. If you cannot sign in, you can use the developer’s email address below.</source>
       </trans-unit>
     </body>
   </file>

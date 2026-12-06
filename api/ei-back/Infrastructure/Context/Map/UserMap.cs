@@ -17,6 +17,8 @@ namespace ei_back.Infrastructure.Context.Map
             builder.Property(x => x.Email).HasColumnName("email");
             builder.Property(x => x.NormalizedEmail).HasColumnName("normalized_email").IsRequired();
             builder.HasIndex(x => x.NormalizedEmail).IsUnique();
+            builder.Property(x => x.AcceptedTermsVersion).HasColumnName("accepted_terms_version");
+            builder.Property(x => x.TermsAcceptedAtUtc).HasColumnName("terms_accepted_at_utc");
             builder.Property(x => x.EmailVerifiedAt).HasColumnName("email_verified_at");
         }
     }

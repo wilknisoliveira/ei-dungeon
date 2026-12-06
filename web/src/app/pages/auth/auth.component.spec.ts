@@ -51,6 +51,21 @@ describe('AuthComponent', () => {
         ]);
     });
 
+    it('directs a new Google identity to signup without forwarding its token', async () => {
+        const route = TestBed.inject(ActivatedRoute);
+        spyOnProperty(route.snapshot, 'queryParamMap').and.returnValue(convertToParamMap({ sparks: '1' }));
+        const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+        const signin = spyOn(component.google, 'signin').and.rejectWith(
+            new HttpErrorResponse({ status: 400, error: { code: 'terms_acceptance_required' } }),
+        );
+        const credential = { challengeId: 'challenge', credential: 'signed-credential' };
+
+        await component.onGoogle(credential);
+
+        expect(signin).toHaveBeenCalledWith(credential);
+        expect(navigate).toHaveBeenCalledWith(['/signup'], { queryParams: { sparks: '1' } });
+    });
+
     it('restores a Guild Mail link after email or Google sign-in', async () => {
         const ticket = '3617ec15-fae5-4cfc-a613-ddc845970b80';
         const route = TestBed.inject(ActivatedRoute);

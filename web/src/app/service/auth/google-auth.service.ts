@@ -73,9 +73,10 @@ export class GoogleAuthService {
         return view;
     }
 
-    async signin(credential: GoogleCredential): Promise<void> {
+    async signin(credential: GoogleCredential, acceptedTermsVersion?: string): Promise<void> {
+        const request = acceptedTermsVersion ? { ...credential, acceptedTermsVersion } : credential;
         const tokens = await lastValueFrom(this.http.post<TokenObject>(
-            environment.api + '/api/user/auth/google', credential, this.options(true)));
+            environment.api + '/api/user/auth/google', request, this.options(true)));
         this.auth.setTokens(tokens);
     }
 

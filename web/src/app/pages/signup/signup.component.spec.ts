@@ -1,3 +1,4 @@
+import { TERMS_VERSION } from 'src/app/types/auth/user-signup';
 import { AuthService } from 'src/app/service/auth/auth.service';
 import { EmailAuthFlowService } from 'src/app/service/auth/email-auth-flow.service';
 import { SESSION_STORAGE } from 'src/app/core/storage/app-storage';
@@ -46,7 +47,7 @@ describe('SignupComponent', () => {
         spyOn(auth, 'requestEmailVerification');
         const router = TestBed.inject(Router);
         spyOn(router, 'navigate').and.resolveTo(true);
-        component.formGroup.setValue({ email: 'p@example.com', password: 'password123', confirmPassword: 'password123' });
+        component.formGroup.setValue({ email: 'p@example.com', password: 'password123', confirmPassword: 'password123', acceptedTerms: true });
         await component.onSubmit();
         expect(router.navigate).toHaveBeenCalledWith(['/email-verification']);
         expect(TestBed.inject(EmailAuthFlowService).context('verification').email).toBe('p@example.com');
@@ -58,26 +59,48 @@ describe('SignupComponent', () => {
         spyOn(auth, 'signup').and.rejectWith(new HttpErrorResponse({ status: 400 }));
         await component.onSubmit();
         expect(auth.signup).not.toHaveBeenCalled();
-        component.formGroup.setValue({ email: 'p@example.com', password: 'password123', confirmPassword: 'password123' });
+        component.formGroup.setValue({ email: 'p@example.com', password: 'password123', confirmPassword: 'password123', acceptedTerms: true });
         await component.onSubmit();
         expect(component.error).toContain('Check your registration details');
     });
 
-    it('rejects mismatched passwords and sends only email and password', async () => {
+    it('rejects mismatched passwords and sends the displayed Terms version with the signup credentials', async () => {
         const auth = TestBed.inject(AuthService);
         spyOn(auth, 'signup').and.resolveTo({ email: 'p@example.com' });
         spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
-        component.formGroup.setValue({ email: 'p@example.com', password: 'password123', confirmPassword: 'different' });
+        component.formGroup.setValue({ email: 'p@example.com', password: 'password123', confirmPassword: 'different', acceptedTerms: true });
         await component.onSubmit();
         expect(auth.signup).not.toHaveBeenCalled();
         component.formGroup.controls['confirmPassword'].setValue('password123');
         await component.onSubmit();
-        expect(auth.signup).toHaveBeenCalledWith({ email: 'p@example.com', password: 'password123' });
+        expect(auth.signup).toHaveBeenCalledWith({ email: 'p@example.com', password: 'password123', acceptedTermsVersion: TERMS_VERSION });
     });
+    it('requires email acceptance and resets the checkbox after a stale version response', async () => {
+        const signup = spyOn(TestBed.inject(AuthService), 'signup').and.rejectWith(
+            new HttpErrorResponse({ status: 400, error: { code: 'terms_version_outdated' } }),
+        );
+        component.formGroup.setValue({
+            email: 'p@example.com', password: 'password123', confirmPassword: 'password123', acceptedTerms: false,
+        });
+
+        await component.onSubmit();
+        expect(signup).not.toHaveBeenCalled();
+
+        component.formGroup.controls['acceptedTerms'].setValue(true);
+        await component.onSubmit();
+        expect(signup).toHaveBeenCalledTimes(1);
+        expect(component.acceptedTerms).toBeFalse();
+        expect(component.error).toContain('Reload this page');
+    });
+
     it('takes Google users directly home or to explicit registration guidance', async () => {
         const signin = spyOn(component.google, 'signin').and.resolveTo();
         const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+        await component.onGoogle({ challengeId: 'unaccepted', credential: 'proof' });
+        expect(signin).not.toHaveBeenCalled();
+        component.formGroup.controls['acceptedTerms'].setValue(true);
         await component.onGoogle({ challengeId: 'id', credential: 'proof' });
+        expect(signin).toHaveBeenCalledWith({ challengeId: 'id', credential: 'proof' }, TERMS_VERSION);
         expect(navigate).toHaveBeenCalledWith(['/home']);
         signin.and.rejectWith(new HttpErrorResponse({ status: 422, error: { code: 'google_registration_required' } }));
         await component.onGoogle({ challengeId: 'next', credential: 'proof' });

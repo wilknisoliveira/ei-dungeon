@@ -45,6 +45,12 @@ describe('SettingsComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    it('links both public documents from Settings', () => {
+        const view: HTMLElement = fixture.nativeElement;
+        expect(view.querySelector('a[href="/terms"]')?.textContent?.trim()).toBe('Terms of Use');
+        expect(view.querySelector('a[href="/privacy"]')?.textContent?.trim()).toBe('Privacy Policy');
+    });
+
     it('shows first-password creation for Google-only accounts and requires a proof', async () => {
         component.userInfo = { id: 'user', email: 'player@example.com', role: 'CommonUser', hasPassword: false, googleLinked: true };
         component.activeSection = 'security';

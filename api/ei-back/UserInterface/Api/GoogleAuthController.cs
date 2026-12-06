@@ -41,10 +41,15 @@ public class GoogleAuthController(IIssueGoogleChallengeUseCase issueGoogleChalle
     }
 
     /// <summary>Signs in a linked Google identity or registers an eligible new Google user.</summary>
-    /// <remarks>Returns application tokens. New users with unsupported email ownership evidence must register traditionally.</remarks>
+    /// <remarks>
+    /// Returns application tokens. Eligible new accounts require acceptance of the current Terms.
+    /// Missing or outdated acceptance returns terms_acceptance_required or terms_version_outdated.
+    /// New users with unsupported email ownership evidence must register traditionally.
+    /// </remarks>
     [HttpPost("google")]
     [EnableRateLimiting("Login")]
     [ProducesResponseType(typeof(TokenDtoReponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
