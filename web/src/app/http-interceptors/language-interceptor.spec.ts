@@ -40,7 +40,7 @@ describe('languageInterceptor', () => {
             afterEach(() => controller.verify());
 
             it('sets the active language on signup, both requests and both confirmations without changing contracts', async () => {
-                const registration = { email: 'player@example.com', password: 'password123' };
+                const registration = { email: 'player@example.com', password: 'password123', acceptedTermsVersion: '2026-12-06-beta' };
                 const email = { email: registration.email };
                 const confirm = { ...email, code: '000123' };
                 const recovery = { ...confirm, newPassword: 'replacement' };

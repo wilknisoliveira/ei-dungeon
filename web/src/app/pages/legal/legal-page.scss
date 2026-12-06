@@ -1,0 +1,35 @@
+:host {
+    display: block;
+    min-block-size: 100dvh;
+    background: var(--mat-sys-surface);
+    color: var(--mat-sys-on-surface);
+}
+
+main {
+    max-inline-size: 66ch;
+    margin-inline: auto;
+    padding: clamp(1rem, 5vw, 3rem);
+}
+
+h1 {
+    font: var(--mat-sys-headline-large);
+}
+
+h2 {
+    font: var(--mat-sys-title-large);
+    margin-block: 1.5rem 0.5rem;
+}
+
+p {
+    font: var(--mat-sys-body-large);
+}
+
+a {
+    color: var(--mat-sys-primary);
+}
+
+.draft-notice {
+    padding: 0.75rem 1rem;
+    border-inline-start: 0.25rem solid var(--mat-sys-tertiary);
+    background: var(--mat-sys-surface-container);
+}

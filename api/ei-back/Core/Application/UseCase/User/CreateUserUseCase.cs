@@ -29,6 +29,7 @@ public class CreateUserUseCase : ICreateUserUseCase
 
     public async Task<UserDtoResponse> Handler(UserDtoRequest request)
     {
+        var acceptedTermsVersion = RegistrationTerms.ValidateVersion(request.AcceptedTermsVersion);
         var normalized = EmailNormalizer.Normalize(request.Email);
         if (await _userRepository.FindByEmail(normalized) != null)
             throw new BadRequestException("Invalid registration data.");
@@ -39,7 +40,10 @@ public class CreateUserUseCase : ICreateUserUseCase
         user.Role = UserRole.CommonUser;
         user.EmailVerifiedAt = null;
         user.Password = BCrypt.Net.BCrypt.HashPassword(request.Password);
-        user.CreatedAt = user.UpdatedAt = DateTimeOffset.UtcNow;
+        var now = DateTimeOffset.UtcNow;
+        user.CreatedAt = user.UpdatedAt = now;
+        user.AcceptedTermsVersion = acceptedTermsVersion;
+        user.TermsAcceptedAtUtc = now;
 
         var saved = await _userRepository.CreateAsync(user);
         var delivery = await _verificationFlowService.PrepareAsync(saved, VerificationCodePurpose.EmailVerification);

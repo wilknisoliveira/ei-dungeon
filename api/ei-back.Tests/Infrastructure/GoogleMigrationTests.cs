@@ -29,8 +29,7 @@ public class GoogleMigrationTests
             var email = id.ToString("N") + "@example.com";
             var now = DateTimeOffset.UtcNow;
             await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO users (id, user_name, full_name, email, normalized_email, password, role, email_verified_at, created_at, updated_at) VALUES ({id}, {"legacy-user"}, {"Old Name"}, {email}, {email.ToUpperInvariant()}, {"existing-hash"}, {(int)UserRole.PremiumUser}, {now}, {now}, {now})");
-            var user = await db.Users.SingleAsync(x => x.Id == id);
-            var game = new Game(user, "Existing adventure") { Id = Guid.NewGuid(), CreatedAt = now, UpdatedAt = now };
+            var game = new Game(id, "Existing adventure") { Id = Guid.NewGuid(), CreatedAt = now, UpdatedAt = now };
             db.Games.Add(game);
             await db.SaveChangesAsync();
             await db.Database.MigrateAsync();
@@ -40,6 +39,8 @@ public class GoogleMigrationTests
             migrated.Password.Should().Be("existing-hash");
             migrated.Role.Should().Be(UserRole.PremiumUser);
             migrated.EmailVerifiedAt.Should().NotBeNull();
+            migrated.AcceptedTermsVersion.Should().BeNull();
+            migrated.TermsAcceptedAtUtc.Should().BeNull();
             (await db.Games.SingleAsync(x => x.Id == game.Id)).OwnerUserId.Should().Be(id);
             var count = await db.Database.SqlQueryRaw<int>("SELECT COUNT(*)::int AS \"Value\" FROM information_schema.columns WHERE table_name='users' AND column_name IN ('user_name','full_name')").SingleAsync();
             count.Should().Be(0);

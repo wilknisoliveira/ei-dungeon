@@ -105,6 +105,15 @@ public class GoogleAuthApiTests
         login.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
         (await login.Content.ReadAsStringAsync()).Should().Contain("google_registration_required");
         A.CallTo(() => signin.Handler(A<GoogleAuthRequestDto>._, A<string>.That.Matches(value => value.Length == 64), A<CancellationToken>._)).MustHaveHappenedOnceExactly();
+        const string staleTermsVersion = "previous";
+        A.CallTo(() => signin.Handler(A<GoogleAuthRequestDto>.That.Matches(request => request.AcceptedTermsVersion == staleTermsVersion),
+                A<string>._, A<CancellationToken>._))
+            .Throws(new TermsAcceptanceException("terms_version_outdated", "Review and accept the current Terms of Use."));
+        var outdated = await client.PostAsJsonAsync("/api/user/auth/google",
+            new { challengeId, credential = "provider-proof", acceptedTermsVersion = staleTermsVersion });
+        outdated.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await outdated.Content.ReadAsStringAsync()).Should().Contain("terms_version_outdated");
+
         var missingAuthentication = await client.PostAsJsonAsync("/api/user/auth/google/challenge", new { purpose = "Link" });
         missingAuthentication.StatusCode.Should().Be(HttpStatusCode.OK);
         client.DefaultRequestHeaders.Authorization = null;

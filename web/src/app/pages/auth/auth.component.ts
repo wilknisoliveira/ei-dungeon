@@ -67,8 +67,13 @@ export class AuthComponent {
             await this.google.signin(credential);
             await this.continueTo('/home');
         } catch (error) {
-            this.error.set(this.google.message(error));
             const code = error instanceof HttpErrorResponse ? error.error?.code : '';
+            if (code === 'terms_acceptance_required') {
+                this.error.set('');
+                await this.continueTo('/signup');
+                return;
+            }
+            this.error.set(this.google.message(error));
             this.googleAction = code === 'google_registration_required' ? 'signup' : code === 'google_link_required' ? 'login' : '';
         } finally {
             this.loading.set(false);

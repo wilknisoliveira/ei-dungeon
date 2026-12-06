@@ -107,8 +107,8 @@
         <target>Zona de perigo</target>
       </trans-unit>
       <trans-unit id="deleteAccountWarning" datatype="html">
-        <source>Permanently delete your account and all associated data. This action cannot be undone.</source>
-        <target>Excluir permanentemente sua conta e todos os dados associados. Esta ação não pode ser desfeita.</target>
+        <source>Delete your account, games, and support tickets from the active database. Copies may remain in backups and logs. This action cannot be undone.</source>
+        <target>Exclui sua conta, jogos e chamados de suporte do banco de dados ativo. Cópias podem permanecer em backups e logs. Esta ação não pode ser desfeita.</target>
       </trans-unit>
       <trans-unit id="deleteAccountButton" datatype="html">
         <source> Delete Account </source>
@@ -400,9 +400,9 @@
         <source>Spanish</source>
         <target>Espanhol</target>
       </trans-unit>
-      <trans-unit id="6472107528361453618" datatype="html">
-        <source>Are you sure you want to delete your account? This action is irreversible and all your data will be permanently lost.</source>
-        <target>Tem certeza que deseja apagar sua conta? Esta ação é irreversível e todos os seus dados serão permanentemente perdidos.</target>
+      <trans-unit id="deleteAccountConfirmation" datatype="html">
+        <source>Are you sure you want to delete your account? This action cannot be undone.</source>
+        <target>Tem certeza de que quer excluir sua conta? Esta ação não pode ser desfeita.</target>
       </trans-unit>
       <trans-unit id="gameOptionsTooltip" datatype="html">
         <source>Game options</source>
@@ -1219,6 +1219,146 @@
       <trans-unit id="guildMailSaveFailed" datatype="html">
         <source>Could not save your update. Please try again.</source>
         <target>Não foi possível salvar sua atualização. Tente novamente.</target>
+      </trans-unit>
+      <trans-unit id="termsTitle" datatype="html">
+        <source>Terms of Use</source>
+        <target>Termos de Uso</target>
+      </trans-unit>
+      <trans-unit id="privacyTitle" datatype="html">
+        <source>Privacy Policy</source>
+        <target>Política de Privacidade</target>
+      </trans-unit>
+      <trans-unit id="legalLinksLabel" datatype="html">
+        <source>Terms and privacy</source>
+        <target>Termos e privacidade</target>
+      </trans-unit>
+      <trans-unit id="termsVersionLabel" datatype="html">
+        <source>Version</source>
+        <target>Versão</target>
+      </trans-unit>
+      <trans-unit id="termsAcceptanceLabel" datatype="html">
+        <source> I accept the Terms of Use </source>
+        <target> Aceito os Termos de Uso </target>
+      </trans-unit>
+      <trans-unit id="termsVersionOutdated" datatype="html">
+        <source>The Terms of Use have changed. Reload this page and review the current terms before signing up.</source>
+        <target>Os Termos de Uso mudaram. Recarregue a página e confira os termos atuais antes de se cadastrar.</target>
+      </trans-unit>
+      <trans-unit id="legalDraftNotice" datatype="html">
+        <source>Draft for review before publication.</source>
+        <target>Minuta para revisão antes da publicação.</target>
+      </trans-unit>
+      <trans-unit id="termsScopeTitle" datatype="html">
+        <source>The game and these Terms</source>
+        <target>O jogo e estes Termos</target>
+      </trans-unit>
+      <trans-unit id="termsScopeText" datatype="html">
+        <source>EI Dungeon is a browser-based role-playing game with an AI narrator. These Terms apply to your account, adventures, and use of the game and its support channels. By accepting them when you create an account, you agree to follow them whenever you use the service.</source>
+        <target>O EI Dungeon é um jogo de RPG pelo navegador com um narrador de inteligência artificial. Estes Termos se aplicam à sua conta, às suas aventuras e ao uso do jogo e dos canais de suporte. Ao aceitá-los no cadastro, você concorda em segui-los sempre que usar o serviço.</target>
+      </trans-unit>
+      <trans-unit id="termsAccountTitle" datatype="html">
+        <source>Your account</source>
+        <target>Sua conta</target>
+      </trans-unit>
+      <trans-unit id="termsAccountText" datatype="html">
+        <source>Use an email address you can access. Keep your password and sign-in access secure, and contact support if you suspect someone else is using your account. You can end your use of the service and delete your account in Settings. The Privacy Policy explains what happens to your data.</source>
+        <target>Use um endereço de e-mail ao qual você tenha acesso. Proteja sua senha e seus meios de acesso à conta. Se suspeitar que alguém está usando sua conta, fale com o suporte. Você pode deixar de usar o serviço e excluir a conta em Configurações. A Política de Privacidade explica o que acontece com seus dados.</target>
+      </trans-unit>
+      <trans-unit id="termsConductTitle" datatype="html">
+        <source>Rules of conduct</source>
+        <target>Regras de conduta</target>
+      </trans-unit>
+      <trans-unit id="termsConductText" datatype="html">
+        <source>Use the service lawfully. Do not harass or threaten anyone, use the service for fraud or spam, or submit content that violates someone else’s privacy or intellectual property rights. Do not access another person’s account without permission, interfere with the service, or use automation to circumvent usage limits. These rules also apply to messages sent to support.</source>
+        <target>Use o serviço de forma lícita. Não assedie nem ameace outras pessoas, não use o serviço para fraude ou spam e não envie conteúdo que viole a privacidade ou os direitos de propriedade intelectual de terceiros. Não acesse a conta de outra pessoa sem permissão, não interfira no funcionamento do jogo e não use automação para contornar limites de uso. Essas regras também valem para mensagens enviadas ao suporte.</target>
+      </trans-unit>
+      <trans-unit id="termsContentTitle" datatype="html">
+        <source>Your adventures and AI responses</source>
+        <target>Suas aventuras e as respostas da IA</target>
+      </trans-unit>
+      <trans-unit id="termsContentText" datatype="html">
+        <source>You retain the rights you already have in the material you submit. By sending it, you allow EI Dungeon to process it to provide the game, including sending relevant story context to its AI providers as described in the Privacy Policy. You may share the adventures you create, subject to applicable law and other people’s rights. AI responses may be similar to responses given to other players and may contain errors or unexpected content. Review them before sharing or relying on them.</source>
+        <target>Você mantém os direitos que já tem sobre o material que envia. Ao enviá-lo, você permite que o EI Dungeon o processe para oferecer o jogo, inclusive enviando o contexto relevante da aventura aos provedores de IA, conforme descrito na Política de Privacidade. Você pode compartilhar as aventuras que criar, respeitando a legislação e os direitos de terceiros. As respostas da IA podem ser parecidas com as que outros jogadores recebem e podem conter erros ou conteúdo inesperado. Revise as respostas antes de compartilhá-las ou se basear nelas.</target>
+      </trans-unit>
+      <trans-unit id="termsAvailabilityTitle" datatype="html">
+        <source>Availability during the beta</source>
+        <target>Disponibilidade durante o beta</target>
+      </trans-unit>
+      <trans-unit id="termsAvailabilityText" datatype="html">
+        <source>The game is in beta. Features, play limits, and AI models may change as the service is tested. Service may be interrupted by maintenance, faults, or problems with external providers. Keep your own copy of any adventure you want to preserve. Your rights under applicable law continue to apply.</source>
+        <target>O jogo está em beta. Recursos, limites de jogo e modelos de IA podem mudar durante os testes. O serviço pode sofrer interrupções por manutenção, falhas ou problemas com provedores externos. Guarde uma cópia própria das aventuras que quiser preservar. Seus direitos previstos na legislação aplicável continuam valendo.</target>
+      </trans-unit>
+      <trans-unit id="termsEnforcementTitle" datatype="html">
+        <source>Restriction and closure of accounts</source>
+        <target>Restrição e encerramento de contas</target>
+      </trans-unit>
+      <trans-unit id="termsEnforcementText" datatype="html">
+        <source>EI Dungeon may restrict access or suspend an account to investigate abuse, protect the service or other people, or comply with a legal requirement. Serious or repeated violations may lead to account closure. If you think a restriction was applied in error, you can contact the developer and ask for a review.</source>
+        <target>O EI Dungeon pode restringir o acesso ou suspender uma conta para investigar abuso, proteger o serviço ou outras pessoas, ou cumprir uma obrigação legal. Infrações graves ou repetidas podem levar ao encerramento da conta. Se achar que uma restrição foi aplicada por engano, você pode entrar em contato com o desenvolvedor e pedir uma revisão.</target>
+      </trans-unit>
+      <trans-unit id="termsChangesTitle" datatype="html">
+        <source>Changes to these Terms</source>
+        <target>Alterações nestes Termos</target>
+      </trans-unit>
+      <trans-unit id="termsChangesText" datatype="html">
+        <source>The current text and its version are available on this page. Review the new version when we tell you about a material change. You can stop using the service and ask for help closing your account if you disagree with a change.</source>
+        <target>O texto vigente e sua versão ficam disponíveis nesta página. Quando comunicarmos uma alteração importante, consulte a nova versão. Se discordar de uma mudança, você pode deixar de usar o serviço e pedir ajuda para encerrar sua conta.</target>
+      </trans-unit>
+      <trans-unit id="privacyAccountTitle" datatype="html">
+        <source>Account and sign-in data</source>
+        <target>Dados de conta e acesso</target>
+      </trans-unit>
+      <trans-unit id="privacyAccountText" datatype="html">
+        <source>When you register, EI Dungeon uses your email address and an internal account identifier to manage your account, verify access, and send account messages. If you create a password, the service stores a protected hash of it. If you use Google sign-in, EI Dungeon processes your Google account identifier and email to sign you in or link your account. The service also records the Terms version you accepted and the date of acceptance.</source>
+        <target>No cadastro, o EI Dungeon usa seu e-mail e um identificador interno para gerenciar sua conta, verificar seu acesso e enviar mensagens relacionadas à conta. Se você criar uma senha, o serviço armazena um hash protegido da senha. Se entrar com Google, o EI Dungeon trata o identificador e o e-mail da sua conta Google para autenticar você ou vincular a conta. O serviço também registra a versão dos Termos que você aceitou e a data do aceite.</target>
+      </trans-unit>
+      <trans-unit id="privacyGameplayTitle" datatype="html">
+        <source>Adventures and AI providers</source>
+        <target>Aventuras e provedores de IA</target>
+      </trans-unit>
+      <trans-unit id="privacyGameplayText" datatype="html">
+        <source>The service stores your adventures so you can continue them later. To generate, analyze, or summarize a scene, EI Dungeon sends relevant game context to OpenRouter, which forwards it to a model provider. This can include your moves, earlier messages from you and the narrator, summaries, world details, and your character’s name and description. Your account email is separate from this game context. If you type real personal information into a story, it can be sent as part of the text. Avoid including sensitive or identifying information in adventures.</source>
+        <target>O serviço guarda suas aventuras para que você possa retomá-las. Para gerar, analisar ou resumir uma cena, o EI Dungeon envia o contexto relevante do jogo ao OpenRouter, que o encaminha a um provedor de modelo. Isso pode incluir suas jogadas, mensagens anteriores suas e do narrador, resumos, detalhes do mundo e o nome e a descrição do personagem. O e-mail da sua conta fica separado desse contexto. Se você digitar dados pessoais reais na aventura, essas informações podem ser enviadas como parte do texto. Evite incluir dados sensíveis ou informações que permitam identificar alguém nas aventuras.</target>
+      </trans-unit>
+      <trans-unit id="privacySupportTitle" datatype="html">
+        <source>Support and email delivery</source>
+        <target>Suporte e envio de e-mails</target>
+      </trans-unit>
+      <trans-unit id="privacySupportText" datatype="html">
+        <source>If you open a Guild Mail ticket or contact the developer, the team uses the information you provide to understand the issue and reply. EI Dungeon uses Resend to deliver service emails, including messages about account verification, password recovery, and support. The delivery provider receives the recipient address and the contents needed to send the message.</source>
+        <target>Se você abrir um chamado no Guild Mail ou entrar em contato com o desenvolvedor, a equipe usa as informações que você fornecer para entender o problema e responder. O EI Dungeon usa o Resend para enviar e-mails do serviço, incluindo mensagens de verificação de conta, recuperação de senha e suporte. O provedor de envio recebe o endereço do destinatário e o conteúdo necessário para entregar a mensagem.</target>
+      </trans-unit>
+      <trans-unit id="privacyBrowserTitle" datatype="html">
+        <source>Browser storage and service logs</source>
+        <target>Armazenamento no navegador e registros do serviço</target>
+      </trans-unit>
+      <trans-unit id="privacyBrowserText" datatype="html">
+        <source>EI Dungeon uses browser storage to keep your session and remember preferences such as language and theme. A temporary cookie ties Google sign-in to the browser that initiated it. The service keeps operational logs to diagnose problems and monitor account and game operations. Some log entries may contain identifiers, such as the email used at registration.</source>
+        <target>O EI Dungeon usa o armazenamento do navegador para manter sua sessão e lembrar preferências como idioma e tema. Um cookie temporário vincula o login com Google ao navegador que iniciou a operação. O serviço mantém registros operacionais para diagnosticar problemas e acompanhar operações de conta e de jogo. Alguns registros podem conter identificadores, como o e-mail usado no cadastro.</target>
+      </trans-unit>
+      <trans-unit id="privacyDeletionTitle" datatype="html">
+        <source>Retention and account deletion</source>
+        <target>Retenção e exclusão da conta</target>
+      </trans-unit>
+      <trans-unit id="privacyDeletionText" datatype="html">
+        <source>You can delete your account in Settings. This removes your account, adventures, and the support tickets you opened from the active database. Earlier copies can remain in backups, and some information can remain in operational logs or with service providers under their applicable retention rules. The beta’s production backup retention period is still being confirmed for the published Policy.</source>
+        <target>Você pode excluir sua conta em Configurações. Isso remove sua conta, suas aventuras e os chamados que você abriu do banco de dados ativo. Cópias anteriores podem permanecer em backups, e algumas informações podem continuar em registros operacionais ou com provedores do serviço, conforme as regras de retenção aplicáveis. O prazo de retenção dos backups de produção do beta ainda está sendo confirmado para a publicação desta Política.</target>
+      </trans-unit>
+      <trans-unit id="privacyProvidersTitle" datatype="html">
+        <source>External processing and location</source>
+        <target>Processamento externo e localização</target>
+      </trans-unit>
+      <trans-unit id="privacyProvidersText" datatype="html">
+        <source>External providers may process data outside your country. This draft describes the flow to OpenRouter and its model providers. The production rules for provider retention, model training, and processing regions are still being confirmed for the published Policy.</source>
+        <target>Provedores externos podem processar dados fora do seu país. Esta minuta descreve o fluxo para o OpenRouter e seus provedores de modelo. As regras efetivas de retenção, treinamento de modelos e regiões de processamento em produção ainda estão sendo confirmadas para a publicação desta Política.</target>
+      </trans-unit>
+      <trans-unit id="privacyRightsTitle" datatype="html">
+        <source>Privacy requests and contact</source>
+        <target>Pedidos de privacidade e contato</target>
+      </trans-unit>
+      <trans-unit id="privacyRightsText" datatype="html">
+        <source>You can contact the EI Dungeon team to ask about your data or request confirmation of processing, access, correction, or deletion, as applicable. The team may need to confirm your identity before acting on a request. If you cannot sign in, you can use the developer’s email address below.</source>
+        <target>Você pode entrar em contato com a equipe do EI Dungeon para tirar dúvidas ou pedir confirmação do tratamento, acesso, correção ou exclusão dos seus dados, conforme o caso. A equipe pode precisar confirmar sua identidade antes de atender ao pedido. Se não conseguir entrar no jogo, use o e-mail do desenvolvedor abaixo.</target>
       </trans-unit>
     </body>
   </file>

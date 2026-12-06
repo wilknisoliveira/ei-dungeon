@@ -1,3 +1,4 @@
+using ei_back.Core.Application.Utils;
 using ei_back.Core.Application.Repository;
 using ei_back.Core.Application.Service.Auth;
 using ei_back.Core.Application.Service.Auth.Interfaces;
@@ -46,7 +47,7 @@ public class GoogleIdentityPersistenceTests
         await using var db = VerificationTestSupport.Open();
         var useCase = Build(db, subject, email);
         var challenge = await useCase.Issue.Handler(GoogleAuthPurpose.SignIn, null, "browser", CancellationToken.None);
-        var request = new GoogleAuthRequestDto { ChallengeId = challenge.ChallengeId, Credential = challenge.Nonce };
+        var request = new GoogleAuthRequestDto { ChallengeId = challenge.ChallengeId, Credential = challenge.Nonce, AcceptedTermsVersion = RegistrationTerms.CurrentVersion };
         (await useCase.Signin.Handler(request, "browser", CancellationToken.None)).AccessToken.Should().NotBeNullOrEmpty();
         Func<Task> replay = () => useCase.Signin.Handler(request, "browser", CancellationToken.None);
         await replay.Should().ThrowAsync<GoogleAuthenticationException>();
@@ -56,6 +57,8 @@ public class GoogleIdentityPersistenceTests
         (await db.ExternalIdentities.CountAsync(x => x.Subject == subject)).Should().Be(1);
         (await db.RefreshTokens.CountAsync(x => x.UserId == user.Id)).Should().Be(2);
         user.Password.Should().BeNull();
+        user.AcceptedTermsVersion.Should().Be(RegistrationTerms.CurrentVersion);
+        user.TermsAcceptedAtUtc.Should().Be(user.CreatedAt);
         db.Users.Remove(user);
         await db.SaveChangesAsync();
         (await db.ExternalIdentities.AnyAsync(x => x.Subject == subject)).Should().BeFalse();
@@ -71,7 +74,7 @@ public class GoogleIdentityPersistenceTests
             await using var db = VerificationTestSupport.Open();
             var useCase = Build(db, subject, email);
             var challenge = await useCase.Issue.Handler(GoogleAuthPurpose.SignIn, null, "browser", CancellationToken.None);
-            await useCase.Signin.Handler(new() { ChallengeId = challenge.ChallengeId, Credential = challenge.Nonce }, "browser", CancellationToken.None);
+            await useCase.Signin.Handler(new() { ChallengeId = challenge.ChallengeId, Credential = challenge.Nonce, AcceptedTermsVersion = RegistrationTerms.CurrentVersion }, "browser", CancellationToken.None);
         }
         await Task.WhenAll(Register(), Register());
         await using var check = VerificationTestSupport.Open();
@@ -89,7 +92,7 @@ public class GoogleIdentityPersistenceTests
         {
             var useCase = Build(db, subject, email);
             var challenge = await useCase.Issue.Handler(GoogleAuthPurpose.SignIn, null, "browser", CancellationToken.None);
-            await useCase.Signin.Handler(new() { ChallengeId = challenge.ChallengeId, Credential = challenge.Nonce }, "browser", CancellationToken.None);
+            await useCase.Signin.Handler(new() { ChallengeId = challenge.ChallengeId, Credential = challenge.Nonce, AcceptedTermsVersion = RegistrationTerms.CurrentVersion }, "browser", CancellationToken.None);
             userId = (await db.Users.SingleAsync(x => x.Email == email)).Id;
         }
         async Task<bool> Create(string password)

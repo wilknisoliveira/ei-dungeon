@@ -172,7 +172,7 @@ export class SettingsComponent implements OnInit {
     openDeleteAccountDialog(): void {
         const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
             width: '400px',
-            data: $localize`Are you sure you want to delete your account? This action is irreversible and all your data will be permanently lost.`,
+            data: $localize`:@@deleteAccountConfirmation:Are you sure you want to delete your account? This action cannot be undone.`,
         });
 
         dialogRef.afterClosed().subscribe((result: boolean) => {

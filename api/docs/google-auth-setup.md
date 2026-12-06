@@ -8,7 +8,7 @@ Sign in to the [Google Cloud Console](https://console.cloud.google.com/) with yo
 
 Create one project for development and another for production. In the project selector, choose the environment you want to configure. Find **Google Auth Platform** in the menu or through the console search. Option names may vary with the console language.
 
-Under **Branding**, configure the EI Dungeon name, support email and developer contacts. For production, provide the homepage, privacy policy and other information requested by Google using actual public project pages. Register the authorized domains and complete domain verification when requested. Check the console for current publishing and brand verification requirements.
+Under **Branding**, configure the EI Dungeon name, support email and developer contacts. For production, provide the homepage and the approved public Privacy Policy and Terms of Use URLs. Use the public localized equivalents of `/privacy` and `/terms` on the application domain. Complete the review of the provisional legal copy before configuring these URLs for publication. Register the authorized domains and complete domain verification when requested. Check the console for current publishing and brand verification requirements.
 
 Under **Audience**, choose **External** to allow players outside a Workspace organization. During test setup, follow the console instructions about test users. Add test accounts when required. Public sign-in availability depends on the project's publishing status.
 
@@ -90,7 +90,7 @@ Detailed operational instructions remain in the runbook. Configuring the Google 
 
 ## 7. Check the flows
 
-1. Use a Google Account with Gmail that does not yet have an account in the game. Click Continue with Google and complete account selection/consent. Home should open without asking for a name, username or password.
+1. Use a Google Account with Gmail that does not yet have an account in the game. Click Continue with Google at login and complete account selection. Follow the signup prompt, accept the EI Dungeon Terms, then select Google again. Home should open after registration without asking for a name, username or password.
 2. Sign out and sign in again with the same Google Account. Check that the same games and permissions are available.
 3. Use an email already registered traditionally, without a Google link. The site prompts you to sign in to the existing account. In Settings, link the Google Account with the same verified local email.
 4. Use an unlinked Google Account with an email outside Gmail/Workspace. The site offers traditional registration and email confirmation through a code. After signing in, link the account in Settings.

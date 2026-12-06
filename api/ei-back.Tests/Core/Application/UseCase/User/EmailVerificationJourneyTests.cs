@@ -1,3 +1,4 @@
+using ei_back.Core.Application.Utils;
 using ei_back.Core.Application.Service.Auth;
 using ei_back.Infrastructure.Context;
 using AutoMapper;
@@ -31,7 +32,7 @@ public class EmailVerificationJourneyTests
                 new UnitOfWork(db), VerificationTestSupport.Flow(db, sender));
             try
             {
-                await create.Handler(new UserDtoRequest { Email = email, Password = "password123" });
+                await create.Handler(new UserDtoRequest { Email = email, Password = "password123", AcceptedTermsVersion = RegistrationTerms.CurrentVersion });
                 return true;
             }
             catch (RegistrationConflictException) { return false; }
@@ -55,7 +56,7 @@ public class EmailVerificationJourneyTests
         {
             var create = new CreateUserUseCase(new UserRepository(db), mapper,
                 new UnitOfWork(db), VerificationTestSupport.Flow(db, sender));
-            var response = await create.Handler(new UserDtoRequest { Email = email, Password = "old-password" });
+            var response = await create.Handler(new UserDtoRequest { Email = email, Password = "old-password", AcceptedTermsVersion = RegistrationTerms.CurrentVersion });
             response.Email.Should().Be(email);
         }
         await using (var db = VerificationTestSupport.Open())
@@ -63,6 +64,8 @@ public class EmailVerificationJourneyTests
             var user = await db.Users.SingleAsync(x => x.Email == email);
             user.EmailVerifiedAt.Should().BeNull();
             user.NormalizedEmail.Should().Be(email.ToUpperInvariant());
+            user.AcceptedTermsVersion.Should().Be(RegistrationTerms.CurrentVersion);
+            user.TermsAcceptedAtUtc.Should().Be(user.CreatedAt);
             var tokens = A.Fake<ITokenService>();
             var signin = new SigninUseCase(new UserRepository(db), new EncryptionService(),
                 new ApplicationSessionService(tokens, new RefreshTokenRepository(db), new EncryptionService(), new TokenConfiguration { Minutes = 30, DaysToExpiry = 7 }));
