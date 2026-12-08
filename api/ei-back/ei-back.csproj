@@ -45,6 +45,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Infrastructure/Utils/CharacterCatalogSrd.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Infrastructure\ExternalAPIs\Dtos\Request\" />
     <Folder Include="Infrastructure\ExternalAPIs\Dtos\Response\" />
     <Folder Include="Infrastructure\ExternalAPIs\Interfaces\" />

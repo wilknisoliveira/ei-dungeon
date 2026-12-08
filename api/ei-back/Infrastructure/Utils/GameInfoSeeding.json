@@ -240,34 +240,6 @@
     "value": "Gnome"
   },
   {
-    "type": 1,
-    "value": "Aasimar"
-  },
-  {
-    "type": 1,
-    "value": "Genasi"
-  },
-  {
-    "type": 1,
-    "value": "Firbolg"
-  },
-  {
-    "type": 1,
-    "value": "Tabaxi"
-  },
-  {
-    "type": 1,
-    "value": "Kenku"
-  },
-  {
-    "type": 1,
-    "value": "Triton"
-  },
-  {
-    "type": 1,
-    "value": "Goliath"
-  },
-  {
     "type": 2,
     "value": "Barbarian"
   },
@@ -317,10 +289,6 @@
   },
   {
     "type": 3,
-    "value": "Alaric"
-  },
-  {
-    "type": 3,
     "value": "Dungeons & Dragons (D&D)"
   },
   {
@@ -338,6 +306,85 @@
   {
     "type": 3,
     "value": "GURPS (Generic Universal RolePlaying System)"
+  },
+  {
+    "type": 4,
+    "value": "Takes the initiative when others hesitate"
+  },
+  {
+    "type": 4,
+    "value": "Só confia em quem cumpre a palavra"
+  },
+  {
+    "type": 4,
+    "value": "Observa antes de hablar"
+  },
+  {
+    "type": 4,
+    "value": "Finds humor in tense moments"
+  },
+  {
+    "type": 5,
+    "value": "Cartógrafa"
+  },
+  {
+    "type": 5,
+    "value": "Bookbinder"
+  },
+  {
+    "type": 5,
+    "value": "Herborista ambulante"
+  },
+  {
+    "type": 5,
+    "value": "Barqueiro"
+  },
+  {
+    "type": 6,
+    "value": "Aprendeu o ofício numa caravana itinerante"
+  },
+  {
+    "type": 6,
+    "value": "Spent years maintaining a lighthouse"
+  },
+  {
+    "type": 6,
+    "value": "Se crio entre los artesanos de un puerto"
+  },
+  {
+    "type": 6,
+    "value": "Once guided travelers across isolated mountain passes"
+  },
+  {
+    "type": 7,
+    "value": "Quer quitar uma dívida antiga"
+  },
+  {
+    "type": 7,
+    "value": "Hopes to recover a lost family heirloom"
+  },
+  {
+    "type": 7,
+    "value": "Quiere encontrar a su hermana"
+  },
+  {
+    "type": 7,
+    "value": "Wants to clear a mentor’s name"
+  },
+  {
+    "type": 8,
+    "value": "Falsificou um mapa importante"
+  },
+  {
+    "type": 8,
+    "value": "Owes a favor to a former rival"
+  },
+  {
+    "type": 8,
+    "value": "Oculta que perdió una carta importante"
+  },
+  {
+    "type": 8,
+    "value": "Made a promise that conflicts with a new friendship"
   }
 ]
-

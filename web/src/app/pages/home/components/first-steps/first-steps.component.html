@@ -2,6 +2,19 @@
 <div class="first-steps atmospheric-bg" *ngIf="!loading">
     <h1 i18n="@@firstStepsHeading">First steps</h1>
     <h2 i18n="@@firstStepsSubtitle">Create a new game!</h2>
+    <div class="random-fill-actions">
+        <button mat-stroked-button type="button" (click)="generateCharacter()"
+            [disabled]="generatingCharacter || gameFormGroup.get('gameLanguageControl')?.invalid">
+            <mat-icon>casino</mat-icon>
+            <span i18n="@@generateCharacterButton">Fill randomly</span>
+            @if (isCommonUser) {
+                <span i18n="@@generateCharacterCost"> · 1 Spark</span>
+            }
+        </button>
+        @if (generatingCharacter) {
+            <span role="status" i18n="@@characterGenerationPending">Filling the form…</span>
+        }
+    </div>
     <form
         [formGroup]="gameFormGroup"
         #gameNgForm="ngForm"
@@ -16,13 +29,13 @@
                             matInput
                             #nameInput
                             minlength="2"
-                            maxlength="50"
+                            maxlength="20"
                             id="gameName"
                             formControlName="gameNameControl"
                             placeholder="Game name"
                         />
                         <mat-hint align="end"
-                            >{{ nameInput.value.length }} / 50</mat-hint
+                            >{{ nameInput.value.length }} / 20</mat-hint
                         >
                     </mat-form-field>
                     <mat-form-field>
@@ -169,7 +182,7 @@
             </mat-card>
             <div class="form-actions full-width">
                 @let showSparkCost = isCommonUser;
-                @let startDisabled = gameFormGroup.invalid || loading || creationBlocked ||
+                @let startDisabled = gameFormGroup.invalid || loading || generatingCharacter || creationBlocked ||
                     currentSkillPointsDistributed > maxSkillPointsToDistribute;
                 <div class="start-game-actions">
                     <span

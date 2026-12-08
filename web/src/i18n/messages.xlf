@@ -411,7 +411,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
-          <context context-type="linenumber">193,194</context>
+          <context context-type="linenumber">206,208</context>
         </context-group>
       </trans-unit>
       <trans-unit id="chatGameReady" datatype="html">
@@ -443,7 +443,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">59</context>
+          <context context-type="linenumber">62</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5866254605255506989" datatype="html">
@@ -454,7 +454,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">63</context>
+          <context context-type="linenumber">66</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5190825892106392539" datatype="html">
@@ -465,7 +465,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">64</context>
+          <context context-type="linenumber">67</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3084566329643999642" datatype="html">
@@ -549,210 +549,238 @@
         <source>Create a new game!</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
-          <context context-type="linenumber">4,6</context>
+          <context context-type="linenumber">4,5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="generateCharacterButton" datatype="html">
+        <source>Fill randomly</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
+          <context context-type="linenumber">9,10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="generateCharacterCost" datatype="html">
+        <source> · 1 Spark</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
+          <context context-type="linenumber">11,13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="characterGenerationPending" datatype="html">
+        <source>Filling the form…</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
+          <context context-type="linenumber">15,19</context>
         </context-group>
       </trans-unit>
       <trans-unit id="gameNameLabel" datatype="html">
         <source>Game name</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
-          <context context-type="linenumber">14,15</context>
+          <context context-type="linenumber">27,28</context>
         </context-group>
       </trans-unit>
       <trans-unit id="gameLanguageLabel" datatype="html">
         <source>Game language</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
-          <context context-type="linenumber">30,31</context>
+          <context context-type="linenumber">43,44</context>
         </context-group>
       </trans-unit>
       <trans-unit id="gameLanguageHint" datatype="html">
         <source>Language used by the Game Master for narration and dialogue</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
-          <context context-type="linenumber">41,42</context>
+          <context context-type="linenumber">54,55</context>
         </context-group>
       </trans-unit>
       <trans-unit id="characterNameLabel" datatype="html">
         <source>Character name</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
-          <context context-type="linenumber">51,52</context>
+          <context context-type="linenumber">64,65</context>
         </context-group>
       </trans-unit>
       <trans-unit id="raceLabel" datatype="html">
         <source>Race</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
-          <context context-type="linenumber">68,69</context>
+          <context context-type="linenumber">81,82</context>
         </context-group>
       </trans-unit>
       <trans-unit id="characterDescriptionLabel" datatype="html">
         <source>Character description</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
-          <context context-type="linenumber">82,84</context>
+          <context context-type="linenumber">95,97</context>
         </context-group>
       </trans-unit>
       <trans-unit id="skillsHeading" datatype="html">
         <source>Skills</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
-          <context context-type="linenumber">100,101</context>
+          <context context-type="linenumber">113,114</context>
         </context-group>
       </trans-unit>
       <trans-unit id="racialBonusTooltip" datatype="html">
         <source>Racial Bonus</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
-          <context context-type="linenumber">117,118</context>
+          <context context-type="linenumber">130,131</context>
         </context-group>
       </trans-unit>
       <trans-unit id="pointsToDistribute" datatype="html">
         <source>Points to distribute:</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
-          <context context-type="linenumber">145,146</context>
+          <context context-type="linenumber">158,159</context>
         </context-group>
       </trans-unit>
       <trans-unit id="exceededMaxPoints" datatype="html">
         <source>You have exceeded the maximum skill points</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
-          <context context-type="linenumber">164,165</context>
+          <context context-type="linenumber">177,178</context>
         </context-group>
       </trans-unit>
       <trans-unit id="startGameButton" datatype="html">
         <source> Start game </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.html</context>
-          <context context-type="linenumber">189,190</context>
+          <context context-type="linenumber">202,203</context>
         </context-group>
       </trans-unit>
       <trans-unit id="sparksCreateCost" datatype="html">
         <source>Creating the game costs 1 Spark. Starting the first scene costs 1 more.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">47</context>
+          <context context-type="linenumber">48</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7800061171704298797" datatype="html">
         <source>Human</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">68</context>
+          <context context-type="linenumber">71</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4895190846964146304" datatype="html">
         <source>Elf</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">69</context>
+          <context context-type="linenumber">72</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6487984047699114430" datatype="html">
         <source>Dwarf</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">70</context>
+          <context context-type="linenumber">73</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1148914934735638586" datatype="html">
         <source>Half Elf</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">71</context>
+          <context context-type="linenumber">74</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6003309338635897937" datatype="html">
         <source>Halfling</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">72</context>
+          <context context-type="linenumber">75</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5931157710888126589" datatype="html">
         <source>Tiefling</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">73</context>
+          <context context-type="linenumber">76</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6984581431061216462" datatype="html">
         <source>Dragonborn</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">74</context>
+          <context context-type="linenumber">77</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1956337344618882908" datatype="html">
         <source>Half Orc</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">75</context>
+          <context context-type="linenumber">78</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4019184240939181903" datatype="html">
         <source>Gnome</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">76</context>
+          <context context-type="linenumber">79</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6632040223751981101" datatype="html">
         <source>Strength</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">80</context>
+          <context context-type="linenumber">83</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5465529649433457628" datatype="html">
         <source>Dexterity</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">81</context>
+          <context context-type="linenumber">84</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8489670130200267808" datatype="html">
         <source>Intelligence</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">82</context>
+          <context context-type="linenumber">85</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1632323077493059273" datatype="html">
         <source>Constitution</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">83</context>
+          <context context-type="linenumber">86</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6828638344650593860" datatype="html">
         <source>Charisma</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">84</context>
+          <context context-type="linenumber">87</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6753176961354636644" datatype="html">
         <source>Wisdom</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">85</context>
+          <context context-type="linenumber">88</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="characterGenerationFailed" datatype="html">
+        <source>The form could not be filled. Please try again.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
+          <context context-type="linenumber">215</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2549518094568275321" datatype="html">
         <source>Game &apos;<x id="PH" equiv-text="newGame.name"/>&apos; created!</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">203</context>
+          <context context-type="linenumber">266</context>
         </context-group>
       </trans-unit>
       <trans-unit id="sparksCreateFailed" datatype="html">
         <source>The game could not be created. Please try again.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/home/components/first-steps/first-steps.component.ts</context>
-          <context context-type="linenumber">215</context>
+          <context context-type="linenumber">278</context>
         </context-group>
       </trans-unit>
       <trans-unit id="sparksPanelTitle" datatype="html">

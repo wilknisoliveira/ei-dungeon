@@ -1,0 +1,121 @@
+:host {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.catalog-panel {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: var(--mat-sys-corner-medium);
+    background: var(--mat-sys-surface-container-low);
+    color: var(--mat-sys-on-surface);
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+
+    mat-form-field {
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+.entry-editor {
+    margin-block: 1rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--mat-sys-outline-variant);
+}
+
+.search-field {
+    flex: 1 1 14rem;
+}
+
+.quantity-field {
+    width: min(8rem, 100%);
+}
+
+.selection {
+    margin-block-end: 0.75rem;
+}
+
+.table-scroll {
+    overflow-x: auto;
+
+    &:focus-visible {
+        outline: 2px solid var(--mat-sys-primary);
+        outline-offset: 2px;
+    }
+}
+
+table {
+    width: 100%;
+    min-width: 36rem;
+    border-collapse: collapse;
+    text-align: start;
+}
+
+th,
+td {
+    padding: 0.75rem;
+    border-block-end: 1px solid var(--mat-sys-outline-variant);
+    text-align: start;
+}
+
+.selection-column {
+    width: 1%;
+    min-width: 5rem;
+}
+
+.entry-text {
+    min-width: 12rem;
+}
+
+.source-column {
+    min-width: 12rem;
+}
+
+.actions-column {
+    min-width: 5.5rem;
+}
+
+th,
+.selection-column,
+.type-column,
+.source-name,
+.actions-column {
+    white-space: nowrap;
+}
+
+.entry-text,
+.source-column details {
+    overflow-wrap: anywhere;
+}
+
+.preview-list {
+    max-height: 28rem;
+    overflow: auto;
+    margin-block: 0.5rem 1rem;
+}
+
+.candidate {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-block-end: 1px solid var(--mat-sys-outline-variant);
+
+    mat-form-field {
+        flex: 1 1 14rem;
+    }
+}
+
+.action-error,
+.delete-action {
+    color: var(--mat-sys-error);
+}

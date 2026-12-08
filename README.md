@@ -81,4 +81,4 @@ When configuring branch protection, account for these path filters: GitHub can l
 
 Read [Repository Guidelines](AGENTS.md) and the module guide before making changes. Keep secrets in ignored environment files or .NET User Secrets; frontend build variables are public. Include validation results and screenshots for UI changes in pull requests.
 
-Created by [Wilknis Deyvis](https://www.linkedin.com/in/wilknis/). Distributed under the [MIT License](LICENSE); original module license notices are preserved in `api/LICENSE` and `web/LICENSE`.
+Created by [Wilknis Deyvis](https://www.linkedin.com/in/wilknis/). Distributed under the [MIT License](LICENSE); original module license notices are preserved in `api/LICENSE` and `web/LICENSE`. Catalog source notices are documented in the [API Character Catalog guide](api/README.md#character-catalog).

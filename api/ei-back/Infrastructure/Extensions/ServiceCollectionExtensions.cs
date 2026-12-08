@@ -1,3 +1,4 @@
+using ei_back.Infrastructure.Services.CharacterCatalog;
 using ei_back.Infrastructure.Authentication;
 using ei_back.Core.Application.Service.Auth;
 using ei_back.Core.Application.Service.Auth.Interfaces;
@@ -52,6 +53,7 @@ namespace ei_back.Infrastructure.Extensions
             services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 
             services.AddScoped<IGameRepository, GameRepository>();
+            services.AddScoped<ICharacterSuggestionRepository, CharacterSuggestionRepository>();
             services.AddScoped<IPlayRepository, PlayRepository>();
             services.AddScoped<IGameInfoRepository, GameInfoRepository>();
             services.AddScoped<ISparkRepository, SparkRepository>();
@@ -62,6 +64,11 @@ namespace ei_back.Infrastructure.Extensions
         public static IServiceCollection AddServices(this IServiceCollection services)
         {
             services.AddSingleton(TimeProvider.System);
+            services.AddHttpClient<ICharacterCatalogSource, CharacterCatalogSource>(client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(10);
+                client.MaxResponseContentBufferSize = 256 * 1024;
+            });
             services.AddOptions<SparkOptions>().BindConfiguration("Sparks");
             services.AddOptions<AdministrativeNotificationOptions>()
                 .BindConfiguration(AdministrativeNotificationOptions.SectionName)
@@ -142,6 +149,7 @@ namespace ei_back.Infrastructure.Extensions
             services.AddScoped<IApplyRolesUseCase, ApplyRolesUseCase>();
             services.AddScoped<IGetAllRoleUseCase, GetAllRoleUseCase>();
             services.AddScoped<ICreateGameUseCase, CreateGameUseCase>();
+            services.AddScoped<IGenerateCharacterUseCase, GenerateCharacterUseCase>();
             services.AddScoped<IGetGamesUseCase, GetGamesUseCase>();
             services.AddScoped<IGetPlaysUseCase, GetPlaysUseCase>();
 
@@ -152,6 +160,11 @@ namespace ei_back.Infrastructure.Extensions
                 services.AddScoped<INewUserPlayUseCase, NewUserPlayUseCase>();
 
             services.AddScoped<ICreateGameInfoUseCase, CreateGameInfoUseCase>();
+            services.AddScoped<IListGameInfoUseCase, ListGameInfoUseCase>();
+            services.AddScoped<IUpdateGameInfoUseCase, UpdateGameInfoUseCase>();
+            services.AddScoped<IDeleteGameInfoUseCase, DeleteGameInfoUseCase>();
+            services.AddScoped<IPreviewGameInfoImportUseCase, PreviewGameInfoImportUseCase>();
+            services.AddScoped<IImportGameInfoUseCase, ImportGameInfoUseCase>();
             services.AddScoped<IGetGameByIdAndUserUseCase, GetGameByIdAndUserUseCase>();
             services.AddScoped<IDeleteGameUseCase, DeleteGameUseCase>();
             services.AddScoped<IUpdateGameUseCase, UpdateGameUseCase>();
