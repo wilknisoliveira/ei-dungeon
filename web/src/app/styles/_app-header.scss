@@ -35,3 +35,30 @@
         padding-inline: 1rem;
     }
 }
+
+.section-heading {
+    margin-bottom: 1.5rem;
+    overflow-wrap: anywhere;
+
+    h1 {
+        margin: 0 0 0.5rem;
+        font: var(--mat-sys-headline-small);
+        color: var(--mat-sys-on-surface);
+    }
+
+    h2 {
+        margin: 0;
+        font: var(--mat-sys-title-medium);
+        color: var(--mat-sys-on-surface-variant);
+    }
+}
+
+.campaign-return {
+    min-height: 44px;
+    margin-bottom: 0.5rem;
+
+    &:focus-visible {
+        outline: 2px solid var(--mat-sys-primary);
+        outline-offset: -2px;
+    }
+}

@@ -42,9 +42,9 @@ The user directory returns only ID and email. There is no administrative user-de
 
 Each page is loaded through its own route using `loadComponent`, without background preloading. `PagesModule` only organizes the routes. Visiting the landing page no longer loads Home, Settings and Admin implementations together; shared dependencies can still be shared. The landing remains prerendered, while authenticated routes render in the browser. Build size budgets are unchanged; code splitting is not a guarantee that every preexisting warning disappears.
 
-## Home and Settings navigation
+## Home, Settings, and Administration navigation
 
-Home and Settings share the toolbar layout. Settings shows the current Account or Security section below its page heading and uses the drawer for section navigation. The Campaigns link above the Settings heading opens the campaign list on Home, including the mobile overlay.
+Home, Settings, and Administration share the toolbar layout. Settings and Administration show the active section below their page headings and use drawers for section navigation. The Campaigns link above either heading opens the campaign list on Home, including the mobile overlay.
 
 ## Free Sparks
 
