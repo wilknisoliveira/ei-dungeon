@@ -95,12 +95,10 @@ export class HomeComponent implements OnInit {
         private router: Router,
         private authService: AuthService,
     ) {
+        let showCampaignList = this.router.currentNavigation()?.extras.info === 'show-campaign-list';
         effect(() => {
-            if (this.isHandset()) {
-                this.drawerOpened.set(false);
-            } else {
-                this.drawerOpened.set(true);
-            }
+            this.drawerOpened.set(!this.isHandset() || showCampaignList);
+            showCampaignList = false;
         });
         this.destroyRef.onDestroy(() => this.sparks.clear());
     }

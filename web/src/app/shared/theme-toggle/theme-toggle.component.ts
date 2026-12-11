@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,6 +12,7 @@ import { ThemeService } from 'src/app/service/theme/theme.service';
     styleUrls: ['./theme-toggle.component.scss'],
 })
 export class ThemeToggleComponent implements OnInit {
+    readonly accessibleLabel = input($localize`:@@toggleColorTheme:Toggle color theme`);
     isDarkMode = new FormControl(true);
 
     private themeService = inject(ThemeService);
