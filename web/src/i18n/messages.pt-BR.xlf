@@ -83,12 +83,6 @@
         <source>Security</source>
         <target>Segurança</target>
       </trans-unit>
-      <trans-unit id="settingsTitle" datatype="html">
-        <source><x id="INTERPOLATION" equiv-text="{{
-                        activeSection === &apos;account&apos; ? &apos;Account&apos; : &apos;Security&apos;
-                    }}"/></source>
-        <target>Configurações</target>
-      </trans-unit>
       <trans-unit id="accountHeading" datatype="html">
         <source>Account</source>
         <target>Conta</target>
@@ -1227,6 +1221,46 @@
       <trans-unit id="guildMailSaveFailed" datatype="html">
         <source>Could not save your update. Please try again.</source>
         <target>Não foi possível salvar sua atualização. Tente novamente.</target>
+      </trans-unit>
+      <trans-unit id="campaignDrawerClose" datatype="html">
+        <source>Close campaign list</source>
+        <target>Fechar lista de campanhas</target>
+      </trans-unit>
+      <trans-unit id="campaignDrawerToggle" datatype="html">
+        <source>Campaign list</source>
+        <target>Lista de campanhas</target>
+      </trans-unit>
+      <trans-unit id="profileMenuLabel" datatype="html">
+        <source>Profile menu</source>
+        <target>Menu do perfil</target>
+      </trans-unit>
+      <trans-unit id="settingsDrawerClose" datatype="html">
+        <source>Close settings navigation</source>
+        <target>Fechar menu de configurações</target>
+      </trans-unit>
+      <trans-unit id="settingsDrawerToggle" datatype="html">
+        <source>Settings navigation</source>
+        <target>Menu de configurações</target>
+      </trans-unit>
+      <trans-unit id="selectInterfaceLanguage" datatype="html">
+        <source>Select language</source>
+        <target>Selecionar idioma</target>
+      </trans-unit>
+      <trans-unit id="toggleColorTheme" datatype="html">
+        <source>Toggle color theme</source>
+        <target>Alternar tema de cores</target>
+      </trans-unit>
+      <trans-unit id="showPassword" datatype="html">
+        <source>Show password</source>
+        <target>Mostrar senha</target>
+      </trans-unit>
+      <trans-unit id="showPasswordConfirmation" datatype="html">
+        <source>Show password confirmation</source>
+        <target>Mostrar confirmação de senha</target>
+      </trans-unit>
+      <trans-unit id="showCurrentPassword" datatype="html">
+        <source>Show current password</source>
+        <target>Mostrar senha atual</target>
       </trans-unit>
     </body>
   </file>

@@ -1,6 +1,10 @@
 <mat-drawer-container class="admin-shell">
-    <mat-drawer [mode]="isHandset() ? 'over' : 'side'" [opened]="drawerOpened()"
-        (openedChange)="drawerOpened.set($event)">
+    <mat-drawer
+        id="admin-drawer"
+        [mode]="isHandset() ? 'over' : 'side'"
+        [opened]="drawerOpened()"
+        (closedStart)="drawerOpened.set(false)"
+    >
         <div class="sidebar-heading">
             <span class="wordmark">EI-DUNGEON</span>
             <span>Administration</span>
@@ -26,30 +30,42 @@
         </mat-nav-list>
     </mat-drawer>
     <mat-drawer-content>
-        <header class="admin-header">
-            <div class="header-navigation">
-                <button mat-icon-button (click)="drawerOpened.set(!drawerOpened())" aria-label="Toggle navigation">
+        <header class="app-header">
+            <div class="header-group">
+                <button
+                    type="button"
+                    mat-icon-button
+                    class="header-control"
+                    aria-label="Administration navigation"
+                    aria-controls="admin-drawer"
+                    [attr.aria-expanded]="drawerOpened()"
+                    (click)="drawerOpened.set(!drawerOpened())"
+                >
                     <mat-icon>menu</mat-icon>
                 </button>
-                <a mat-icon-button routerLink="/home" aria-label="Back to game"><mat-icon>arrow_back</mat-icon></a>
-                <span class="header-title">Administration</span>
             </div>
-            <div class="header-preferences"><app-theme-toggle /></div>
+            <div class="header-group">
+                <app-theme-toggle accessibleLabel="Toggle color theme" />
+            </div>
         </header>
         <main>
-            <div class="page-heading">
-                <span class="eyebrow">Administration</span>
+            <div class="section-heading">
+                <a mat-button class="campaign-return" routerLink="/home" info="show-campaign-list">
+                    <mat-icon>arrow_back</mat-icon>
+                    <span>Campaigns</span>
+                </a>
+                <h1>Administration</h1>
                 @if (section() === 'users') {
-                    <h1>Users</h1>
+                    <h2>Users</h2>
                     <p>Find accounts and manage their access.</p>
                 } @else if (section() === 'roles') {
-                    <h1>Permissions</h1>
+                    <h2>Permissions</h2>
                     <p>View the accounts assigned to each role.</p>
                 } @else if (section() === 'sparks') {
-                    <h1>Sparks</h1>
+                    <h2>Sparks</h2>
                     <p>Monitor and manage the Free pool.</p>
                 } @else {
-                    <h1>Support tickets</h1>
+                    <h2>Support tickets</h2>
                 }
             </div>
             @if ((section() === 'users' || section() === 'roles') && rolesLoading()) {

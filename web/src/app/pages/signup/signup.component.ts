@@ -8,6 +8,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { EmailAuthFlowService } from 'src/app/service/auth/email-auth-flow.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from 'src/app/service/auth/auth.service';
@@ -24,6 +25,7 @@ import { ThemeToggleComponent } from 'src/app/shared/theme-toggle/theme-toggle.c
         MatFormFieldModule,
         MatInputModule,
         MatButtonModule,
+        MatIconModule,
         LoadingComponent,
         LanguageSelectorComponent,
         ThemeToggleComponent,
@@ -40,7 +42,8 @@ export class SignupComponent {
     private readonly flow = inject(EmailAuthFlowService);
     private readonly route = inject(ActivatedRoute);
     error = '';
-    hide = signal(true);
+    readonly hidePassword = signal(true);
+    readonly hideConfirmation = signal(true);
     formGroup: FormGroup;
     loading: boolean = false;
 
@@ -69,6 +72,8 @@ export class SignupComponent {
 
     async onGoogle(credential: GoogleCredential): Promise<void> {
         if (this.loading) return;
+        this.hidePassword.set(true);
+        this.hideConfirmation.set(true);
         this.loading = true;
         this.googleAction = '';
         try {
@@ -89,6 +94,8 @@ export class SignupComponent {
             this.formGroup.markAllAsTouched();
             return;
         }
+        this.hidePassword.set(true);
+        this.hideConfirmation.set(true);
         this.loading = true;
         this.error = '';
         try {

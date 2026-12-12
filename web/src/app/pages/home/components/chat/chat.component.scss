@@ -10,7 +10,7 @@
 }
 
 .game-ready {
-    height: 90dvh;
+    min-height: 100%;
 
     display: flex;
     flex-direction: column;
@@ -18,7 +18,7 @@
     align-items: center;
 
     border-radius: 0.5rem;
-    margin: 1rem;
+    margin-inline: 1rem;
 
     p {
         font-size: 1.5rem;
