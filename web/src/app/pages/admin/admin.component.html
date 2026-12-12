@@ -27,6 +27,9 @@
             <a mat-list-item href="#support-tickets" (click)="$event.preventDefault(); selectSection('support-tickets')" [activated]="section() === 'support-tickets'">
                 <mat-icon matListItemIcon>support_agent</mat-icon><span matListItemTitle>Support tickets</span>
             </a>
+            <a mat-list-item href="#character-catalog" (click)="$event.preventDefault(); selectSection('character-catalog')" [activated]="section() === 'character-catalog'">
+                <mat-icon matListItemIcon>casino</mat-icon><span matListItemTitle>Character catalog</span>
+            </a>
         </mat-nav-list>
     </mat-drawer>
     <mat-drawer-content>
@@ -64,6 +67,8 @@
                 } @else if (section() === 'sparks') {
                     <h2>Sparks</h2>
                     <p>Monitor and manage the Free pool.</p>
+                } @else if (section() === 'character-catalog') {
+                    <h2>Character catalog</h2>
                 } @else {
                     <h2>Support tickets</h2>
                 }
@@ -81,6 +86,7 @@
             <app-admin-users [hidden]="section() !== 'users'" [roles]="roles()" [rolesReady]="rolesReady()" (changed)="loadRoles()" />
             @if (section() === 'roles' && rolesReady()) { <app-admin-roles [roles]="roles()" /> }
             @if (section() === 'sparks') { <app-admin-sparks /> }
+            @if (section() === 'character-catalog') { <app-admin-character-catalog /> }
             @if (section() === 'support-tickets') { <app-admin-support-tickets [initialTicketId]="initialSupportTicket()" /> }
         </main>
     </mat-drawer-content>

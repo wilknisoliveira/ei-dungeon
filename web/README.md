@@ -40,6 +40,8 @@ The account administration sections expose these operations:
 
 The user directory returns only ID and email. There is no administrative user-detail endpoint, audit dashboard, privacy-request workflow or global game/AI metrics view in this feature. The UI prevents deleting or demoting the last Admin according to loaded memberships and disables writes if membership cannot be determined. This protection exists only in the frontend; it does not prevent direct API calls or concurrent changes. Role changes take effect on subsequent JWT renewal, without forcing immediate logout or revocation.
 
+The English-only Character catalog section supports server-side text and type filters, individual edits and deletion of selected entries. Preview and edit candidates from Skeeto, IPIP and D&D SRD 5.2.1 before importing the selected rows. Results report added and skipped entries.
+
 Each page is loaded through its own route using `loadComponent`, without background preloading. `PagesModule` only organizes the routes. Visiting the landing page no longer loads Home, Settings and Admin implementations together; shared dependencies can still be shared. The landing remains prerendered, while authenticated routes render in the browser. Build size budgets are unchanged; code splitting is not a guarantee that every preexisting warning disappears.
 
 ## Home, Settings, and Administration navigation
@@ -49,6 +51,8 @@ Home, Settings, and Administration share the toolbar layout. Settings and Admini
 ## Free Sparks
 
 The landing page offers a direct route through sign-in to the Home balance panel and reads the configured initial grant from the API. The panel shows grant balance, expiration and queue status. Adventure creation, first scene generation and turns use the existing gameplay surfaces. The server authorizes each Free operation, and the chat reconciles saved outcomes before treating a charge as complete.
+
+The adventure form has a Fill randomly action before its fields. It fills the adventure title and the protagonist name, description, race and six base attributes. All filled fields can be edited before starting the adventure. The suggested title and description use the selected adventure language. A successful generation costs one Spark for Free players. Creating the adventure uses its own Spark operation.
 
 The English-only Sparks section in Administration shows a cycle history, provider credit observations and queue metrics. It also provides settings for future cycles, capacity increases for the current cycle and reset after a confirmed credit deficit.
 

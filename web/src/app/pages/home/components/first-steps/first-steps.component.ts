@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, EventEmitter, Output, ViewChild, input, output } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Output, ViewChild, inject, input, output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import {
     FormBuilder,
@@ -48,6 +49,8 @@ export class FirstStepsComponent {
     readonly sparkBalance = input(0);
     readonly sparksRequested = output<void>();
     readonly sparkStateChanged = output<void>();
+    private readonly destroyRef = inject(DestroyRef);
+    private pendingGeneration?: { gameLanguage: string; operationId: string };
     private pendingCreation?: { fingerprint: string; id: string };
 
     @ViewChild('gameNgForm') gameNgForm!: NgForm;
@@ -108,6 +111,7 @@ export class FirstStepsComponent {
     ];
 
     loading: boolean = false;
+    generatingCharacter = false;
 
     minSkillPoints: number = 8;
     maxSkillPointsToDistribute: number = 30;
@@ -155,8 +159,67 @@ export class FirstStepsComponent {
         this.sumSkillPoints();
     }
 
+    generateCharacter(): void {
+        const language = this.gameFormGroup.get('gameLanguageControl')!;
+        const gameLanguage = language.value as string;
+        if (this.loading || this.generatingCharacter || !gameLanguage) return;
+
+        if (this.isCommonUser && this.pendingGeneration?.gameLanguage !== gameLanguage) {
+            if (this.sparkBalance() < 1) {
+                this.sparksRequested.emit();
+                return;
+            }
+            this.pendingGeneration = { gameLanguage, operationId: crypto.randomUUID() };
+        }
+
+        this.generatingCharacter = true;
+        language.disable();
+        this.gameService.generateCharacter({
+            gameLanguage,
+            operationId: this.isCommonUser ? this.pendingGeneration?.operationId : undefined,
+        }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+            next: result => {
+                this.pendingGeneration = undefined;
+                this.pendingCreation = undefined;
+                this.generatingCharacter = false;
+                language.enable();
+                this.gameFormGroup.patchValue({
+                    ...(result.gameName != null ? { gameNameControl: result.gameName } : {}),
+                    characterNameControl: result.protagonistName,
+                    characterDescriptionControl: result.protagonistDescription,
+                    characterRaceControl: result.protagonistRace,
+                    skillsGroup: {
+                        Strength: result.skills.strength,
+                        Dexterity: result.skills.dexterity,
+                        Constitution: result.skills.constitution,
+                        Intelligence: result.skills.intelligence,
+                        Wisdom: result.skills.wisdom,
+                        Charisma: result.skills.charisma,
+                    },
+                });
+                if (result.sparkCharged) this.sparkStateChanged.emit();
+            },
+            error: (error: HttpErrorResponse) => {
+                this.generatingCharacter = false;
+                language.enable();
+                if (this.isCommonUser) this.sparkStateChanged.emit();
+                const code = error.error?.code;
+                if (['sparks_insufficient', 'sparks_invalid_operation', 'sparks_conflict', 'character_catalog_incomplete'].includes(code)) {
+                    this.pendingGeneration = undefined;
+                }
+                if (code === 'sparks_insufficient') {
+                    this.sparksRequested.emit();
+                    return;
+                }
+                this.snackBar.addError(
+                    $localize`:@@characterGenerationFailed:The form could not be filled. Please try again.`,
+                );
+            },
+        });
+    }
+
     onSubmit(): void {
-        if (this.loading || this.creationBlocked || this.gameFormGroup.invalid ||
+        if (this.loading || this.generatingCharacter || this.creationBlocked || this.gameFormGroup.invalid ||
             this.currentSkillPointsDistributed > this.maxSkillPointsToDistribute) return;
 
         const newGame: NewGame = {

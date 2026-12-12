@@ -1222,6 +1222,22 @@
         <source>Could not save your update. Please try again.</source>
         <target>No se pudo guardar tu actualización. Inténtalo de nuevo.</target>
       </trans-unit>
+      <trans-unit id="generateCharacterButton" datatype="html">
+        <source>Fill randomly</source>
+        <target>Rellenar al azar</target>
+      </trans-unit>
+      <trans-unit id="generateCharacterCost" datatype="html">
+        <source> · 1 Spark</source>
+        <target> · 1 Spark</target>
+      </trans-unit>
+      <trans-unit id="characterGenerationPending" datatype="html">
+        <source>Filling the form…</source>
+        <target>Rellenando el formulario…</target>
+      </trans-unit>
+      <trans-unit id="characterGenerationFailed" datatype="html">
+        <source>The form could not be filled. Please try again.</source>
+        <target>No se pudo rellenar el formulario. Inténtalo de nuevo.</target>
+      </trans-unit>
       <trans-unit id="campaignDrawerClose" datatype="html">
         <source>Close campaign list</source>
         <target>Cerrar lista de campañas</target>

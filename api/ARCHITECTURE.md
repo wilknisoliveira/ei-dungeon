@@ -47,6 +47,14 @@ Spark allocation, queue distribution and administrative changes share a PostgreS
 
 Rollover checks OpenRouter coverage against full cycle capacity plus outstanding commitments from earlier cycles. A manual reset of a deficit-blocked cycle uses the current control line rounded up to whole Sparks plus those commitments. Resetting the cycle preserves its capacity.
 
+## Character catalog and suggestions
+
+`POST /api/game/character-suggestion` draws a name and narrative inputs from `game_infos`, a race from `CharacterRace`, and six base attributes. The base values total 78 and each is between 8 and 18. One LLM call returns a title of 2–20 characters and a character description in the requested `GameLanguage`. The API validates both before completing generation. The form applies the result as an editable draft. Adventure creation applies the existing racial bonuses.
+
+Free requests reserve a Spark before inference. The Application use case commits the suggestion and debit together and uses the saved user-owned suggestion, including the title, to replay a completed operation. Suggestions stored before title generation return a null title, so the form keeps its current title when replaying those results. Failures release the reservation. Admin and Premium generation use the existing role exemption.
+
+The Admin-only GameInfo controller lists, edits and deletes catalog entries and offers source preview and confirmed import. Catalog writes serialize in a PostgreSQL transaction, deduplicate normalized values per type and retain source metadata. The original creation endpoint remains available. The initial migration adds valid starter names and original narrative material. The catalog keeps source-language text, while descriptions follow the adventure language.
+
 ## Support Tickets
 
 The support ticket API owns private conversations keyed by the player's internal user ID. The player-facing endpoints expose only the caller's tickets. Admin endpoints provide cross-user listings, server-side filters and stable pagination, and status, type, and reply updates. Tickets and messages live in PostgreSQL.
