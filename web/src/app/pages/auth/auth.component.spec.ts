@@ -34,6 +34,27 @@ describe('AuthComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    it('uses the same unchecked-by-default setting for email and Google', async () => {
+        const login = spyOn(TestBed.inject(AuthService), 'login').and.resolveTo({
+            authenticated: true, created: '', expiration: '', accessToken: 'access',
+        });
+        const google = spyOn(component.google, 'signin').and.resolveTo();
+        spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+        const checkbox: HTMLInputElement = fixture.nativeElement.querySelector('input[type="checkbox"]');
+        const proof = { challengeId: 'challenge', credential: 'credential' };
+        expect(checkbox.checked).toBeFalse();
+        component.userLogin.email = 'player@example.com';
+        component.userLogin.password = 'password';
+
+        for (const rememberMe of [false, true]) {
+            component.userLogin.rememberMe = rememberMe;
+            await component.onSubmit();
+            expect(login).toHaveBeenCalledWith(jasmine.objectContaining({ rememberMe }));
+            await component.onGoogle(proof);
+            expect(google).toHaveBeenCalledWith(proof, rememberMe);
+        }
+    });
+
     it('reveals and masks the password without submitting or changing its value', async () => {
         const submit = spyOn(component, 'onSubmit');
         await fixture.whenStable();
@@ -66,7 +87,7 @@ describe('AuthComponent', () => {
         spyOnProperty(route.snapshot, 'queryParamMap').and.returnValue(convertToParamMap({ sparks: '1' }));
         const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
         spyOn(TestBed.inject(AuthService), 'login').and.resolveTo({
-            authenticated: true, created: '', expiration: '', accessToken: 'access', refreshToken: 'refresh',
+            authenticated: true, created: '', expiration: '', accessToken: 'access',
         });
         spyOn(component.google, 'signin').and.resolveTo();
         component.userLogin = { email: 'player@example.com', password: 'password' };
@@ -84,7 +105,7 @@ describe('AuthComponent', () => {
         spyOnProperty(route.snapshot, 'queryParamMap').and.returnValue(convertToParamMap({ ticket }));
         const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
         spyOn(TestBed.inject(AuthService), 'login').and.resolveTo({
-            authenticated: true, created: '', expiration: '', accessToken: 'access', refreshToken: 'refresh',
+            authenticated: true, created: '', expiration: '', accessToken: 'access',
         });
         spyOn(component.google, 'signin').and.resolveTo();
         component.userLogin = { email: 'player@example.com', password: 'password' };

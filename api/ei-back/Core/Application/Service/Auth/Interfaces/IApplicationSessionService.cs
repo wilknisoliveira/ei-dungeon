@@ -4,5 +4,6 @@ namespace ei_back.Core.Application.Service.Auth.Interfaces;
 
 public interface IApplicationSessionService
 {
-    TokenDtoReponse Create(User user);
+    TokenDtoReponse Create(User user, bool rememberMe = false);
+    TokenDtoReponse Rotate(User user, RefreshToken session, DateTimeOffset now);
 }

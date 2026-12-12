@@ -58,8 +58,8 @@ describe('Page loading and access policy', () => {
 
     it('keeps only the private conversation ID when a signed-out visitor opens its direct link', async () => {
         const ticket = '3617ec15-fae5-4cfc-a613-ddc845970b80';
-        const auth = jasmine.createSpyObj<AuthService>('AuthService', ['isUserLoggedIn']);
-        auth.isUserLoggedIn.and.returnValue(false);
+        const auth = jasmine.createSpyObj<AuthService>('AuthService', ['restoreSession']);
+        auth.restoreSession.and.resolveTo(false);
         TestBed.configureTestingModule({ providers: [
             provideRouter([
                 { path: 'support-tickets', component: RouteDestinationComponent, canActivate: [AuthGuard] },
@@ -89,9 +89,9 @@ describe('Page loading and access policy', () => {
         it(`allows only Admin to activate the admin page (${role})`, async () => {
             const admin = routes.find(route => route.path === 'admin')!;
             const loadAdmin = jasmine.createSpy('loadAdmin').and.callFake(async () => RouteDestinationComponent);
-            const auth = jasmine.createSpyObj<AuthService>('AuthService', ['getRole', 'isUserLoggedIn']);
+            const auth = jasmine.createSpyObj<AuthService>('AuthService', ['getRole', 'restoreSession']);
             auth.getRole.and.returnValue(role);
-            auth.isUserLoggedIn.and.returnValue(role !== 'anonymous');
+            auth.restoreSession.and.resolveTo(role !== 'anonymous');
             TestBed.configureTestingModule({
                 providers: [
                     provideRouter([

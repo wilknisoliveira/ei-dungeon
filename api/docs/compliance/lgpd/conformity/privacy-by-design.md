@@ -13,7 +13,7 @@
 | Aspect | Evidence | Status |
 |--------|----------|--------|
 | Password handling | Never returned in API responses; BCrypt hashed | CONFORMING |
-| Refresh tokens | SHA256 hash stored; plaintext returned only once | CONFORMING |
+| Refresh tokens | SHA-256 hash stored. The browser receives the credential through an HttpOnly cookie. | CONFORMING |
 | Play analysis results | Not persisted (in-memory only) | CONFORMING |
 | Account PII excluded from LLM | Username, email, full name not sent to OpenRouter | CONFORMING |
 | JWT tokens | Not stored server-side | CONFORMING |
@@ -56,7 +56,7 @@
 |-----------|----------|--------|
 | Game ownership validation | `GetGameByIdUseCase.cs` checks `OwnerUser.UserName == userName` | CONFORMING |
 | Play access scoped to game owner | `GetPlaysUseCase.cs` validates ownership | CONFORMING |
-| Refresh tokens scoped to user | `RefreshTokenRepository.FindAllByUserId` | CONFORMING |
+| Refresh tokens scoped to user | `RefreshTokenUseCase.cs` and `RefreshTokenMap.cs` | CONFORMING |
 | Role-based access control | `[Authorize(Roles)]` on all endpoints | CONFORMING |
 
 ### 3.2 What is NOT Isolated
@@ -84,7 +84,7 @@
 | Mechanism | Evidence | Status |
 |-----------|----------|--------|
 | BCrypt password hashing | `EncryptionService.cs` | CONFORMING |
-| Refresh token hashing | `SigninUseCase.cs:75` | CONFORMING |
+| Refresh token hashing | `ApplicationSessionService.cs` | CONFORMING |
 | JWT full validation | `Program.cs:69-72` | CONFORMING |
 | HTTPS redirect | `Program.cs:196` | CONFORMING |
 | Rate limiting on auth endpoints | `ServiceCollectionExtensions.cs` | CONFORMING |

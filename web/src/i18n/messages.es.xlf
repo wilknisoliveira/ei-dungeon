@@ -622,6 +622,14 @@
         <source>Session expired. Please log in again.</source>
         <target>Tu sesión ha caducado. Inicia sesión de nuevo.</target>
       </trans-unit>
+      <trans-unit id="rememberMe" datatype="html">
+        <source>Keep me signed in on this browser</source>
+        <target>Mantener mi sesión iniciada en este navegador</target>
+      </trans-unit>
+      <trans-unit id="signOutFailed" datatype="html">
+        <source>Could not sign out. Please try again.</source>
+        <target>No se pudo cerrar la sesión. Inténtalo de nuevo.</target>
+      </trans-unit>
       <trans-unit id="forgotPasswordLink" datatype="html">
         <source>Forgot password?</source>
         <target>¿Olvidaste tu contraseña?</target>

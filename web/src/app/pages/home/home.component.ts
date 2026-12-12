@@ -304,8 +304,12 @@ export class HomeComponent implements OnInit {
     }
 
     async logout(): Promise<void> {
-        await this.authService.serverLogout();
-        this.router.navigate(['login']);
+        try {
+            await this.authService.serverLogout();
+            await this.router.navigate(['login']);
+        } catch {
+            this.snackBar.addError($localize`:@@signOutFailed:Could not sign out. Please try again.`);
+        }
     }
 
     navigateToSettings(): void {

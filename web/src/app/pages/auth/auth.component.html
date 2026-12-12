@@ -50,6 +50,7 @@
                     </button>
                 </mat-form-field>
 
+                <mat-checkbox [(ngModel)]="userLogin.rememberMe" name="rememberMe" i18n="@@rememberMe">Keep me signed in on this browser</mat-checkbox>
                 <a class="login__forgot-password" routerLink="/forgot-password" i18n="@@forgotPasswordLink">Forgot password?</a>
                 <div class="login-button">
                     <button

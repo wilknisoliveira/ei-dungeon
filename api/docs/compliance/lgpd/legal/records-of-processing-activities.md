@@ -34,11 +34,11 @@
 | **Purpose** | NOT_VERIFIABLE — requires organizational input | — |
 | **Legal Basis** | NOT_VERIFIABLE — requires organizational input | — |
 | **Data Subjects** | Authenticated application users | — |
-| **Personal Data** | Refresh token (SHA256 hash), User ID link, Expiry timestamp | Evidence: `RefreshToken.cs` |
+| **Personal Data** | Current and previous refresh token hashes (SHA-256), user ID, idle expiry and optional absolute expiry | Evidence: `RefreshToken.cs` |
 | **Collection** | Generated during login, validated during refresh | Evidence: `SigninUseCase.cs:62-80` |
 | **Processing** | Token generation, hashing, storage, validation, rotation, revocation | Evidence: `RefreshTokenUseCase.cs`, `LogoutUseCase.cs` |
 | **Storage** | PostgreSQL `refresh_tokens` table | Evidence: `RefreshTokenMap.cs` |
-| **Retention** | 7 days (TTL), but expired tokens not proactively cleaned | Evidence: `appsettings.json:21` |
+| **Retention** | 7 days between renewals and up to 30 days for persistent sessions. Expired rows remain in the database. | Evidence: `appsettings.json` |
 | **Deletion** | On logout (single or all) and on refresh (rotation) | Evidence: `LogoutUseCase.cs`, `RefreshTokenUseCase.cs` |
 | **Recipients** | None (internal only) | — |
 | **International Transfer** | NOT_VERIFIABLE | — |

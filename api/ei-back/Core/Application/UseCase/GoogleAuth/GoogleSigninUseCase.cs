@@ -24,7 +24,7 @@ public class GoogleSigninUseCase(IUserRepository userRepository,
             await verificationCodeRepository.AcquireLockAsync("google:" + identity.Subject, ct);
             var link = await externalIdentityRepository.FindBySubjectAsync(identity.Subject, ct);
             if (link != null)
-                return sessionService.Create(await authFlowService.GetVerifiedUserAsync(link.UserId, ct));
+                return sessionService.Create(await authFlowService.GetVerifiedUserAsync(link.UserId, ct), request.RememberMe);
             if (!identity.HasAuthoritativeEmail || !System.Net.Mail.MailAddress.TryCreate(identity.Email, out _))
                 throw Error("google_registration_required");
             var normalized = EmailNormalizer.Normalize(identity.Email!);
@@ -39,7 +39,7 @@ public class GoogleSigninUseCase(IUserRepository userRepository,
             };
             await userRepository.CreateAsync(user, ct);
             authFlowService.AddLink(user.Id, identity.Subject);
-            return sessionService.Create(user);
+            return sessionService.Create(user, request.RememberMe);
         }, cancellationToken);
     }
 
