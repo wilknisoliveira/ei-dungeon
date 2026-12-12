@@ -1,6 +1,5 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
 import { lastValueFrom } from 'rxjs';
 import { PagedSearch } from 'src/app/types/general/paged-search';
 import { NewPlay } from 'src/app/types/play/new-play';
@@ -8,7 +7,6 @@ import { Play } from 'src/app/types/play/play';
 import { StreamPlay } from 'src/app/types/play/stream-play';
 import { environment } from 'src/environments/environment';
 import { AuthService } from '../auth/auth.service';
-import { SnackbarService } from '../snackbar/snackbar.service';
 
 @Injectable({
     providedIn: 'root',
@@ -19,8 +17,6 @@ export class PlayService {
     constructor(
         private http: HttpClient,
         private authService: AuthService,
-        private snackBar: SnackbarService,
-        private router: Router,
     ) {}
 
     async getPlays(
@@ -48,40 +44,14 @@ export class PlayService {
         onChunk: (chunk: StreamPlay) => void,
     ): Promise<void> {
         let token = this.authService.getAuthToken();
-        if (!token) {
-            return Promise.reject(new Error('No token found'));
+        if (this.authService.isTokenExpired(token)) {
+            token = await this.requireAccessToken(token);
         }
 
+        const sessionVersion = this.authService.sessionVersion;
         let response = await this.fetchStream(newPlay, token);
-
-        if (!response.ok && response.status === 401) {
-            const refreshToken = this.getStoredRefreshToken();
-            if (refreshToken) {
-                try {
-                    const tokenObject = await this.authService.refreshToken(
-                        token,
-                        refreshToken,
-                    );
-                    token = tokenObject.accessToken;
-                    response = await this.fetchStream(newPlay, token);
-                } catch {
-                    this.authService.logout();
-                    this.snackBar.addError(
-                        'Session expired. Please log in again.',
-                    );
-                    this.router.navigate(['login']);
-                    return Promise.reject(new Error('Session expired'));
-                }
-            } else {
-                this.authService.logout();
-                this.snackBar.addError(
-                    'Session expired. Please log in again.',
-                );
-                this.router.navigate(['login']);
-                return Promise.reject(
-                    new Error(`Request failed with status ${response.status}`),
-                );
-            }
+        if (response.status === 401 && sessionVersion === this.authService.sessionVersion) {
+            response = await this.fetchStream(newPlay, await this.requireAccessToken(token));
         }
 
         if (!response.ok) {
@@ -148,11 +118,10 @@ export class PlayService {
         });
     }
 
-    private getStoredRefreshToken(): string {
-        const tokenJson = localStorage.getItem('tokenInfo');
-        if (tokenJson) {
-            return JSON.parse(tokenJson).refreshToken;
-        }
-        return '';
+    private async requireAccessToken(rejectedToken: string): Promise<string> {
+        const token = await this.authService.refreshSession(rejectedToken);
+        if (token) return token;
+        this.authService.reportSessionExpired();
+        throw new Error('Session expired');
     }
 }

@@ -17,9 +17,9 @@ The following controls were verified through code audit:
 | Password hashing | BCrypt (with legacy SHA256 migration) | `EncryptionService.cs` |
 | JWT signing | HMAC-SHA256 | `TokenService.cs:29` |
 | Token validation | Issuer, Audience, Lifetime, Signing Key | `Program.cs:69-72` |
-| Refresh token hashing | SHA256 | `SigninUseCase.cs:75` |
-| Refresh token rotation | Old token deleted, new token created | `RefreshTokenUseCase.cs:53,69-76` |
-| Refresh token revocation | Single-session and full logout | `LogoutUseCase.cs:30-40` |
+| Refresh token hashing | SHA-256 | `ApplicationSessionService.cs` |
+| Refresh token rotation | Atomic replacement of the current hash on the session row | `RefreshTokenUseCase.cs` |
+| Refresh token revocation | Current session on logout. Account sessions on password recovery. | `LogoutUseCase.cs`, `ConfirmPasswordRecoveryUseCase.cs` |
 | User enumeration protection | Generic errors on duplicate username and failed login | `CreateUserUseCase.cs:23-25`, `SigninUseCase.cs:40` |
 
 ### 1.2 Authorization

@@ -40,6 +40,33 @@ describe('SignupComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    it('toggles the password and confirmation independently without changing form values', () => {
+        const submit = spyOn(component, 'onSubmit');
+        component.formGroup.patchValue({ password: 'example-password', confirmPassword: 'example-password' });
+        fixture.detectChanges();
+
+        const password: HTMLInputElement = fixture.nativeElement.querySelector('[formControlName="password"]');
+        const confirmation: HTMLInputElement = fixture.nativeElement.querySelector('[formControlName="confirmPassword"]');
+        const toggle = password.closest('mat-form-field')!.querySelector('button')!;
+        const toggleConfirmation = confirmation.closest('mat-form-field')!.querySelector('button')!;
+        expect(password.type).toBe('password');
+        expect(confirmation.type).toBe('password');
+
+        toggle.click();
+        fixture.detectChanges();
+        expect(password.type).toBe('text');
+        expect(confirmation.type).toBe('password');
+
+        toggleConfirmation.click();
+        toggle.click();
+        fixture.detectChanges();
+        expect(password.type).toBe('password');
+        expect(confirmation.type).toBe('text');
+        expect(component.formGroup.value.password).toBe('example-password');
+        expect(component.formGroup.value.confirmPassword).toBe('example-password');
+        expect(submit).not.toHaveBeenCalled();
+    });
+
     it('routes to verification with returned context and no immediate duplicate request', async () => {
         const auth = TestBed.inject(AuthService);
         spyOn(auth, 'signup').and.resolveTo({ email: 'p@example.com' });

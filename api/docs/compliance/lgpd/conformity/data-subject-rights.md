@@ -65,8 +65,7 @@
 
 | Mechanism | Endpoint | What it does |
 |-----------|----------|-------------|
-| Logout (all sessions) | `POST /api/user/auth/logout` (no body) | Revokes all refresh tokens |
-| Logout (single session) | `POST /api/user/auth/logout` {RefreshToken} | Revokes specific refresh token |
+| Logout from this browser | `POST /api/user/auth/logout` with trusted origin and refresh cookie | Revokes the current refresh session and clears its cookie |
 
 **Status:** PARTIALLY_CONFORMING — Logout revokes authentication tokens, but there is no mechanism to:
 - Revoke consent for data processing

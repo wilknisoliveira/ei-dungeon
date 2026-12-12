@@ -30,13 +30,27 @@
                     <mat-label i18n="@@passwordLabel">Enter your password</mat-label>
                     <input
                         matInput
-                        [type]="hide() ? 'password' : 'text'"
+                        class="password-with-toggle"
+                        [type]="hidePassword() ? 'password' : 'text'"
                         [(ngModel)]="userLogin.password"
                         name="password"
+                        autocomplete="current-password"
                         required
                     />
+                    <button
+                        mat-icon-button
+                        matIconSuffix
+                        type="button"
+                        (click)="hidePassword.set(!hidePassword())"
+                        [attr.aria-pressed]="!hidePassword()"
+                        aria-label="Show password"
+                        i18n-aria-label="@@showPassword"
+                    >
+                        <mat-icon aria-hidden="true">{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+                    </button>
                 </mat-form-field>
 
+                <mat-checkbox [(ngModel)]="userLogin.rememberMe" name="rememberMe" i18n="@@rememberMe">Keep me signed in on this browser</mat-checkbox>
                 <a class="login__forgot-password" routerLink="/forgot-password" i18n="@@forgotPasswordLink">Forgot password?</a>
                 <div class="login-button">
                     <button

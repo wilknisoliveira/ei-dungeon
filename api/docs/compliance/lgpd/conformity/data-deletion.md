@@ -27,12 +27,9 @@
 ### 1.2 Refresh Token Revocation (Logout)
 
 - **Endpoint:** `POST /api/user/auth/logout`
-- **Authorization:** `Admin, CommonUser, PremiumUser`
-- **Use Case:** `LogoutUseCase.cs`
-- **Modes:**
-  1. **Single session:** Deletes the specific refresh token by hash
-  2. **Full logout:** Deletes ALL refresh tokens for the user
-- **Evidence:** `LogoutUseCase.cs:24-41`
+- **Authorization:** Trusted browser origin and refresh cookie for the current session
+- **Behavior:** Revokes that session and clears the cookie
+- **Evidence:** `AuthController.cs`, `LogoutUseCase.cs`
 
 ### 1.3 User Account Deletion
 
@@ -56,12 +53,12 @@
 - **Result:** Deleting a user removes the user account and all associated data (games, players, plays, refresh tokens)
 - **Evidence:** `DeleteUserUseCase.cs`, `IDeleteUserUseCase.cs`, `UserController.cs:141-190`, `ServiceCollectionExtensions.cs:66`
 
-### 1.4 Refresh Token Rotation (Implicit Deletion)
+### 1.4 Refresh Token Rotation
 
 - **Endpoint:** `POST /api/user/auth/refresh`
 - **Use Case:** `RefreshTokenUseCase.cs`
-- **Behavior:** On valid refresh, old token is deleted and new one is created
-- **Evidence:** `RefreshTokenUseCase.cs:53`
+- **Behavior:** Replaces the current credential hash on the locked session row. Retains the previous hash to detect competing requests.
+- **Evidence:** `RefreshTokenUseCase.cs` and `ApplicationSessionService.cs`
 
 ---
 
@@ -73,7 +70,7 @@
 - **Evidence:**
   - No background services, scheduled tasks, or cleanup jobs
   - Expired tokens that are never refreshed remain in the database indefinitely
-  - `RefreshTokenUseCase.cs:50` rejects expired tokens but does not delete them
+  - `RefreshTokenUseCase.cs` rejects expired sessions. Expired rows remain subject to the existing retention policy.
 
 ### 2.3 Game Info Cleanup
 

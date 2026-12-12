@@ -3,32 +3,22 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../service/auth/auth.service';
 import { getSupportTicketId } from 'src/app/types/support-tickets/support-ticket';
 
-export const AuthGuard: CanActivateFn = (route, state) => {
-    const router: Router = inject(Router);
-    const authService: AuthService = inject(AuthService);
-
+export const AuthGuard: CanActivateFn = async (route) => {
+    const router = inject(Router);
+    const authService = inject(AuthService);
+    const signedIn = await authService.restoreSession();
     const path = route.routeConfig?.path;
     const ticket = getSupportTicketId(route.queryParamMap.get('ticket'));
-    if (ticket && path === 'support-tickets' && !authService.isUserLoggedIn()) {
-        return router.createUrlTree(['/login'], { queryParams: { ticket } });
-    }
-    if (ticket && path === 'login' && authService.isUserLoggedIn()) {
-        return router.createUrlTree(['/support-tickets'], { queryParams: { ticket } });
+
+    if (path === 'login') {
+        if (!signedIn) return true;
+        if (ticket) return router.createUrlTree(['/support-tickets'], { queryParams: { ticket } });
+        const sparks = route.queryParamMap.get('sparks') === '1';
+        return router.createUrlTree(['/home'], { queryParams: sparks ? { sparks: '1' } : undefined });
     }
 
-    if (authService.isUserLoggedIn() && route.url.toString() == 'login') {
-        if (route.queryParams?.['sparks'] === '1') router.navigate(['home'], { queryParams: { sparks: '1' } });
-        else router.navigate(['home']);
-        return false;
-    } else if (
-        !authService.isUserLoggedIn() &&
-        route.url.toString() == 'login'
-    ) {
-        return true;
-    } else if (authService.isUserLoggedIn()) {
-        return true;
-    } else {
-        router.navigate(['login']);
-        return false;
-    }
+    if (signedIn) return true;
+    return router.createUrlTree(['/login'], {
+        queryParams: path === 'support-tickets' && ticket ? { ticket } : undefined,
+    });
 };

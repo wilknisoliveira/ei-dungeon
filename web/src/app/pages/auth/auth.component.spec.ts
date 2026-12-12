@@ -34,12 +34,60 @@ describe('AuthComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    it('uses the same unchecked-by-default setting for email and Google', async () => {
+        const login = spyOn(TestBed.inject(AuthService), 'login').and.resolveTo({
+            authenticated: true, created: '', expiration: '', accessToken: 'access',
+        });
+        const google = spyOn(component.google, 'signin').and.resolveTo();
+        spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+        const checkbox: HTMLInputElement = fixture.nativeElement.querySelector('input[type="checkbox"]');
+        const proof = { challengeId: 'challenge', credential: 'credential' };
+        expect(checkbox.checked).toBeFalse();
+        component.userLogin.email = 'player@example.com';
+        component.userLogin.password = 'password';
+
+        for (const rememberMe of [false, true]) {
+            component.userLogin.rememberMe = rememberMe;
+            await component.onSubmit();
+            expect(login).toHaveBeenCalledWith(jasmine.objectContaining({ rememberMe }));
+            await component.onGoogle(proof);
+            expect(google).toHaveBeenCalledWith(proof, rememberMe);
+        }
+    });
+
+    it('reveals and masks the password without submitting or changing its value', async () => {
+        const submit = spyOn(component, 'onSubmit');
+        await fixture.whenStable();
+
+        const field = fixture.nativeElement.querySelector('input[name="password"]').closest('mat-form-field');
+        const password: HTMLInputElement = field.querySelector('input');
+        const toggle: HTMLButtonElement = field.querySelector('button');
+        password.value = 'example-password';
+        password.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+
+        expect(field.querySelectorAll('button').length).toBe(1);
+        expect(password.type).toBe('password');
+        expect(toggle.getAttribute('aria-pressed')).toBe('false');
+
+        toggle.click();
+        fixture.detectChanges();
+        expect(password.type).toBe('text');
+        expect(toggle.getAttribute('aria-pressed')).toBe('true');
+
+        toggle.click();
+        fixture.detectChanges();
+        expect(password.type).toBe('password');
+        expect(password.value).toBe('example-password');
+        expect(submit).not.toHaveBeenCalled();
+    });
+
     it('preserves the Sparks panel intent through email and Google sign-in', async () => {
         const route = TestBed.inject(ActivatedRoute);
         spyOnProperty(route.snapshot, 'queryParamMap').and.returnValue(convertToParamMap({ sparks: '1' }));
         const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
         spyOn(TestBed.inject(AuthService), 'login').and.resolveTo({
-            authenticated: true, created: '', expiration: '', accessToken: 'access', refreshToken: 'refresh',
+            authenticated: true, created: '', expiration: '', accessToken: 'access',
         });
         spyOn(component.google, 'signin').and.resolveTo();
         component.userLogin = { email: 'player@example.com', password: 'password' };
@@ -57,7 +105,7 @@ describe('AuthComponent', () => {
         spyOnProperty(route.snapshot, 'queryParamMap').and.returnValue(convertToParamMap({ ticket }));
         const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
         spyOn(TestBed.inject(AuthService), 'login').and.resolveTo({
-            authenticated: true, created: '', expiration: '', accessToken: 'access', refreshToken: 'refresh',
+            authenticated: true, created: '', expiration: '', accessToken: 'access',
         });
         spyOn(component.google, 'signin').and.resolveTo();
         component.userLogin = { email: 'player@example.com', password: 'password' };

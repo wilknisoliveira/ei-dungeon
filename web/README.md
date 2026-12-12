@@ -44,6 +44,10 @@ The English-only Character catalog section supports server-side text and type fi
 
 Each page is loaded through its own route using `loadComponent`, without background preloading. `PagesModule` only organizes the routes. Visiting the landing page no longer loads Home, Settings and Admin implementations together; shared dependencies can still be shared. The landing remains prerendered, while authenticated routes render in the browser. Build size budgets are unchanged; code splitting is not a guarantee that every preexisting warning disappears.
 
+## Home, Settings, and Administration navigation
+
+Home, Settings, and Administration share the toolbar layout. Settings and Administration show the active section below their page headings and use drawers for section navigation. The Campaigns link above either heading opens the campaign list on Home, including the mobile overlay.
+
 ## Free Sparks
 
 The landing page offers a direct route through sign-in to the Home balance panel and reads the configured initial grant from the API. The panel shows grant balance, expiration and queue status. Adventure creation, first scene generation and turns use the existing gameplay surfaces. The server authorizes each Free operation, and the chat reconciles saved outcomes before treating a charge as complete.
@@ -193,10 +197,18 @@ Login and signup place the official Google button below the local form, separate
 
 The shared Google button prepares `outline` and `outline_dark` once per attempt in overlapping grid cells. Theme changes only switch visibility; the hidden version is inert and excluded from accessibility navigation. This preserves the button DOM, challenge, nonce and credential callback without re-rendering the SDK on each toggle. Both versions use the same type, size and text. Only initial rendering, explicit retry and periodic challenge renewal initialize a new authentication attempt. The Google script's `hl` query parameter and both buttons' `locale` use the current page language from LocaleService (`en`, `pt-BR` or `es`), rather than the browser's preferred language. Language selection loads the corresponding localized application.
 
-Anonymous authentication calls use `PUBLIC_AUTH` and omit application Bearer tokens. Authenticated Google link/password calls retain their Bearer token and send browser credentials (`withCredentials: true`). Never automatically refresh and replay a rejected Google proof. Keep Google credentials only in memory for the current operation; persist only the application's token pair under the existing `tokenInfo` key. Show localized application messages instead of raw server/provider errors.
+Anonymous authentication calls use `PUBLIC_AUTH` and omit application Bearer tokens. Authenticated Google link/password calls retain their Bearer token and send browser credentials (`withCredentials: true`). Never automatically refresh and replay a rejected Google proof. Keep Google credentials only in memory for the current operation. Show localized application messages instead of raw server/provider errors.
 
 After traditional signup, open email verification; confirmation does not automatically sign in. Password recovery displays the same generic acknowledgement and Google login reminder for every address. Only verified accounts with an existing local password are eligible for recovery. A Google-only account creates its first password in authenticated Settings. Preserve six-digit code validation and the shared resend cooldown; handle HTTP 429 and `Retry-After` when present. Request acknowledgements do not establish account existence or guarantee email delivery.
 
 Set googleClientId in src/environments/environment.ts for npm start. For production/Docker builds, set the public GOOGLE_CLIENT_ID environment/build variable or the Actions repository variable with that name. It is optional and empty disables the Google actions. Changing a production Client ID requires rebuilding the web image. Configure the identical Client ID on the API.
 
 Read the [Google setup tutorial](../api/docs/google-auth-setup.md) for console settings, origins, matching environments and smoke tests. The frontend forwards browser-bound proof cookies with Google operations. Local development should consistently use localhost for both services. The current production frontend and API share the wildforges.com site.
+
+## Session restoration
+
+Login offers **Keep me signed in on this browser** for email/password and Google sign-in. It starts unchecked. The API uses a browser-session refresh cookie in the unchecked mode and a persistent refresh cookie in the checked mode. Both can restore a session while the cookie is available and valid. Some browsers retain session cookies when configured to restore the previous session.
+
+The Angular service holds the access JWT in memory and sends it through `Authorization: Bearer`. Full page loads and new tabs recover access through the API's `HttpOnly` refresh cookie. Credentialed requests carry the cookie. Angular routes reuse an unexpired access JWT and share renewal with the HTTP interceptor and gameplay streaming. Sign-out revokes the refresh session and clears the cookie. Auth writes use Web Locks across supported tabs, and session changes invalidate other tabs' in-memory state through BroadcastChannel.
+
+The frontend and API must be released together. Existing `tokenInfo` credentials are removed on startup, so existing users sign in again. Keep app and API origins same-site, and use a configured trusted frontend origin for cookie-backed authentication requests.

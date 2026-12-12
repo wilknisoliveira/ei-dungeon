@@ -36,60 +36,19 @@ PostgreSQL (users table)
 
 ## 2. Authentication Flow
 
-```
-Client
-    |
-    | POST /api/user/auth/signin { UserName, Password }
-    | [No auth required, Rate limit: 5/min per IP]
-    ↓
-AuthController.Signin()
-    ↓
-SigninUseCase.Handler()
-    |-- UserRepository.ValidateCredentials(userName, password)
-    |   |-- If hash starts with "$2" → BCrypt verify
-    |   |-- Else → SHA256 verify, then re-hash to BCrypt (migration)
-    |-- If valid:
-    |   |-- Generate JWT access token (30 min, HMAC-SHA256)
-    |   |-- Generate refresh token (32 random bytes, Base64)
-    |   |-- Hash refresh token with SHA256
-    |   |-- Store RefreshToken entity (UserId, TokenHash, ExpiresAt=7 days)
-    |   |-- Return { AccessToken, RefreshToken (plaintext), Expiration }
-    ↓
-PostgreSQL (refresh_tokens table)
-```
+The browser signs in with email and password through `POST /api/user/auth/signin` or with a Google proof through `POST /api/user/auth/google`. Both browser sign-in paths require a trusted origin and accept the persistence choice. The API verifies the account and creates a browser refresh session.
 
-**Data stored:** TokenHash (SHA256 of refresh token), UserId, ExpiresAt
-**Data returned:** AccessToken (JWT), RefreshToken (plaintext), Expiration timestamp
-**Evidence:** `SigninUseCase.cs:31-80`, `TokenService.cs:25-52`
+- **PostgreSQL:** The session row links the user ID to a SHA-256 refresh token hash and records idle expiry and the optional absolute deadline.
+- **Response:** The browser receives the short-lived access JWT in JSON and keeps it in Angular memory. The refresh credential is sent in a host-only `HttpOnly` cookie. The persistent mode sets its expiry. The cookie is scoped to authentication routes.
+- **Evidence:** `AuthController.cs`, `GoogleAuthController.cs`, `ApplicationSessionService.cs`, `RefreshSessionCookie.cs`
 
 ---
 
 ## 3. Token Refresh Flow
 
-```
-Client
-    |
-    | POST /api/user/auth/refresh { AccessToken, RefreshToken }
-    | [No auth required, Rate limit: 10/min per IP]
-    ↓
-AuthController.Refresh()
-    ↓
-RefreshTokenUseCase.Handler()
-    |-- Parse expired access token (ValidateLifetime=false, validate signing key)
-    |-- Extract username from claims
-    |-- Hash provided refresh token with SHA256
-    |-- Look up stored token by hash
-    |-- If expired: reject (401)
-    |-- If valid:
-    |   |-- Delete old refresh token (rotation)
-    |   |-- Generate new access token + refresh token
-    |   |-- Store new RefreshToken entity
-    |   |-- Return new token pair
-    ↓
-PostgreSQL (refresh_tokens: delete old, insert new)
-```
+The browser calls `POST /api/user/auth/refresh` with the refresh cookie and a trusted origin. The API hashes the credential and locks the matching session row, checks expiration and account eligibility, then rotates the current hash and issues a new access JWT and cookie. Invalid or expired sessions return 401. A competing request with the recently rotated credential can receive 409 and leave the winning cookie intact.
 
-**Evidence:** `RefreshTokenUseCase.cs:37-88`
+**Evidence:** `RefreshTokenUseCase.cs`, `RefreshTokenRepository.cs`, `AuthController.cs`
 
 ---
 
@@ -203,8 +162,10 @@ PostgreSQL Database (ei_db schema)
 ├── refresh_tokens
 │   ├── id (UUID, PK)
 │   ├── user_id (UUID, FK → users.id, CASCADE DELETE)
-│   ├── token_hash (VARCHAR, UNIQUE — SHA256)
+│   ├── token_hash (VARCHAR, UNIQUE — SHA-256)
+│   ├── previous_token_hash (TEXT, nullable — SHA-256)
 │   ├── expires_at (TIMESTAMPTZ)
+│   ├── absolute_expires_at (TIMESTAMPTZ, nullable)
 │   ├── created_at (TIMESTAMPTZ)
 │   └── updated_at (TIMESTAMPTZ)
 │

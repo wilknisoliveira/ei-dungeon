@@ -1,5 +1,7 @@
+import { signal } from '@angular/core';
+import { IsHandsetService } from 'src/app/shared/responsive/is-handset.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { RouterTestingHarness, RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
@@ -14,17 +16,20 @@ import { GameService } from 'src/app/service/game/game.service';
 describe('HomeComponent', () => {
     let component: HomeComponent;
     let fixture: ComponentFixture<HomeComponent>;
+    let handset: ReturnType<typeof signal<boolean>>;
 
     beforeEach(() => {
+        handset = signal(false);
         TestBed.configureTestingModule({
             imports: [
                 HomeComponent,
-                RouterTestingModule,
+                RouterTestingModule.withRoutes([{ path: 'home', component: HomeComponent }, { path: 'empty', children: [] }]),
                 HttpClientTestingModule,
                 MatDialogModule,
                 MatMenuModule,
                 NoopAnimationsModule,
             ],
+            providers: [{ provide: IsHandsetService, useValue: { isHandset: handset } }],
         });
         spyOn(TestBed.inject(GameService), 'getGames').and.resolveTo({
             currentPage: 1, pageSize: 10, totalResults: 0, sortDirection: 'desc', items: [],
@@ -36,6 +41,28 @@ describe('HomeComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
+    });
+
+    for (const isHandset of [false, true]) {
+        it(`opens the campaign list when returning on ${isHandset ? 'mobile' : 'desktop'}`, async () => {
+            handset.set(isHandset);
+            const harness = await RouterTestingHarness.create('/empty');
+            await TestBed.inject(Router).navigateByUrl('/home', { info: 'show-campaign-list' });
+            harness.detectChanges();
+
+            const home = harness.routeDebugElement?.componentInstance as HomeComponent;
+            expect(home.drawerOpened()).toBeTrue();
+            expect(harness.routeNativeElement?.querySelector('#campaign-drawer')?.classList)
+                .toContain('mat-drawer-opened');
+        });
+    }
+
+    it('keeps the campaign drawer closed on ordinary mobile entry', async () => {
+        handset.set(true);
+        const harness = await RouterTestingHarness.create();
+        const home = await harness.navigateByUrl('/home', HomeComponent);
+
+        expect(home.drawerOpened()).toBeFalse();
     });
 
     for (const [minutes, expected] of [[60, '60 min left'], [61, '1 h 1 min left'], [120, '2 h left']] as const) {

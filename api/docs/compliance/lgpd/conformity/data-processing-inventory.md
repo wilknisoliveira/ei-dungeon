@@ -23,6 +23,8 @@
 | Data Category | Field | Entity | Table | Column | Sensitivity | Evidence |
 |---------------|-------|--------|-------|--------|-------------|----------|
 | Refresh Token Hash | `TokenHash` | `RefreshToken` | `refresh_tokens` | `token_hash` | HIGH | `Core/Domain/Entity/RefreshToken.cs` |
+| Previous Refresh Token Hash | `PreviousTokenHash` | `RefreshToken` | `refresh_tokens` | `previous_token_hash` | HIGH | `Core/Domain/Entity/RefreshToken.cs` |
+| Persistent Session Deadline | `AbsoluteExpiresAt` | `RefreshToken` | `refresh_tokens` | `absolute_expires_at` | LOW | `Core/Domain/Entity/RefreshToken.cs` |
 | Refresh Token User Link | `UserId` | `RefreshToken` | `refresh_tokens` | `user_id` | MEDIUM | `Core/Domain/Entity/RefreshToken.cs` |
 | Token Expiry | `ExpiresAt` | `RefreshToken` | `refresh_tokens` | `expires_at` | LOW | `Core/Domain/Entity/RefreshToken.cs` |
 

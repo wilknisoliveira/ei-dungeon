@@ -1,78 +1,110 @@
-import { CurrentAccount } from 'src/app/types/auth/google-auth';
-import { HttpClient, HttpContext } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { CurrentAccount, GoogleCredential } from 'src/app/types/auth/google-auth';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
+import { DestroyRef, Injectable, Injector, PLATFORM_ID, inject } from '@angular/core';
 import { UserLogin } from 'src/app/types/auth/user-login';
-import { BehaviorSubject, Observable, lastValueFrom, tap } from 'rxjs';
+import { Observable, lastValueFrom } from 'rxjs';
 import { TokenObject } from 'src/app/types/auth/token-object';
 import { environment } from 'src/environments/environment';
 import { jwtDecode } from 'jwt-decode';
 import { UserSignUp } from 'src/app/types/auth/user-signup';
 import { PUBLIC_AUTH, EmailRequest, EmailConfirmation, RecoveryConfirmation, RegistrationResponse } from 'src/app/types/auth/email-auth';
 import { LOCAL_STORAGE } from 'src/app/core/storage/app-storage';
+import { Router } from '@angular/router';
+import { SnackbarService } from 'src/app/service/snackbar/snackbar.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class AuthService {
-    private http = inject(HttpClient);
-    private storage = inject(LOCAL_STORAGE);
-    private baseUrl = environment.api;
-    private tokenSubject = new BehaviorSubject<any>(null);
+    private readonly http = inject(HttpClient);
+    private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+    private readonly window = this.browser ? inject(DOCUMENT).defaultView : null;
+    private readonly injector = inject(Injector);
+    private readonly baseUrl = environment.api;
+    private readonly sessionUpdates = typeof BroadcastChannel === 'function' && this.window
+        ? new BroadcastChannel('ei-dungeon-auth') : null;
 
-    private tokenInfo: any;
+    private accessToken = '';
+    private canRestore = true;
+    private expirationReported = false;
+    private sessionRevision = 0;
+    private pendingRefresh?: Promise<string | null>;
+    private authWrite?: Promise<unknown>;
 
-    async login(userLogin: UserLogin): Promise<TokenObject> {
-        const tokenObject$ = this.http
-            .post<TokenObject>(
-                `${this.baseUrl}/api/user/auth/signin`,
-                userLogin,
-                this.publicOptions()
-            )
-            .pipe(
-                tap((tokenObject) => {
-                    this.tokenInfo = tokenObject;
-                    this.setTokenSubject(tokenObject);
-                })
-            );
-
-        return lastValueFrom(tokenObject$);
+    constructor() {
+        inject(LOCAL_STORAGE).removeItem('tokenInfo');
+        if (this.sessionUpdates) {
+            this.sessionUpdates.onmessage = ({ data }) => {
+                if (data === 'signed-out') this.logout();
+                if (data === 'signed-in') {
+                    this.clearSession();
+                    this.canRestore = true;
+                    this.expirationReported = false;
+                }
+            };
+            inject(DestroyRef).onDestroy(() => this.sessionUpdates?.close());
+        }
     }
 
-    private setTokenSubject(token: TokenObject) {
-        this.storage.setItem('tokenInfo', JSON.stringify(token));
-        this.tokenSubject.next(token);
+    login(userLogin: UserLogin): Promise<TokenObject> {
+        return this.signIn('signin', userLogin);
+    }
+
+    loginWithGoogle(credential: GoogleCredential, rememberMe: boolean): Promise<TokenObject> {
+        return this.signIn('google', { ...credential, rememberMe });
+    }
+
+    private signIn(path: string, body: UserLogin | (GoogleCredential & { rememberMe: boolean })): Promise<TokenObject> {
+        return this.withAuthWrite(async () => {
+            const tokens = await lastValueFrom(this.http.post<TokenObject>(
+                `${this.baseUrl}/api/user/auth/${path}`, body, this.sessionOptions(),
+            ));
+            this.sessionRevision++;
+            this.canRestore = true;
+            this.expirationReported = false;
+            this.accessToken = tokens.accessToken;
+            this.sessionUpdates?.postMessage('signed-in');
+            return tokens;
+        });
     }
 
     logout(): void {
-        this.storage.removeItem('tokenInfo');
-        this.tokenSubject.next(null);
+        this.clearSession();
+        this.canRestore = false;
+    }
+
+    private clearSession(): void {
+        this.sessionRevision++;
+        this.accessToken = '';
+        this.pendingRefresh = undefined;
+    }
+
+    get sessionVersion(): number {
+        return this.sessionRevision;
     }
 
     getAuthToken(): string {
-        const tokenJson = this.storage.getItem('tokenInfo');
-
-        if (tokenJson) {
-            try {
-                const tokenObject: TokenObject = JSON.parse(tokenJson);
-                return tokenObject.accessToken || '';
-            } catch {
-                this.storage.removeItem('tokenInfo');
-            }
-        } else return '';
-
-        return '';
+        return this.accessToken;
     }
 
     isUserLoggedIn(): boolean {
-        const token = this.getAuthToken();
+        return !this.isTokenExpired(this.accessToken);
+    }
 
-        if (!token) {
-            return false;
-        } else if (this.isTokenExpired(token)) {
+    async restoreSession(): Promise<boolean> {
+        try {
+            return !!await this.refreshSession();
+        } catch {
             return false;
         }
+    }
 
-        return true;
+    reportSessionExpired(): void {
+        if (this.expirationReported) return;
+        this.expirationReported = true;
+        this.injector.get(SnackbarService).addError($localize`:@@sessionExpired:Session expired. Please log in again.`);
+        void this.injector.get(Router).navigate(['/login']);
     }
 
     isTokenExpired(token?: string): boolean {
@@ -81,24 +113,16 @@ export class AuthService {
         }
 
         const expirationDate = this.getTokenExpirationDate(token);
-        if (expirationDate === undefined || expirationDate == null) {
-            return false;
-        }
-
-        let date: Date = expirationDate;
-        return !(date.valueOf() > new Date().valueOf());
+        return !expirationDate || expirationDate.valueOf() <= Date.now();
     }
 
     getTokenExpirationDate(token: string) {
-        const decoded: any = jwtDecode(token);
-
-        if (decoded.exp === undefined) {
+        try {
+            const { exp } = jwtDecode(token);
+            return typeof exp === 'number' && Number.isFinite(exp) ? new Date(exp * 1000) : null;
+        } catch {
             return null;
         }
-
-        const date = new Date(0);
-        date.setUTCSeconds(decoded.exp);
-        return date;
     }
 
     getRole(): string {
@@ -144,18 +168,65 @@ export class AuthService {
         await lastValueFrom(this.http.post<void>(`${this.baseUrl}/api/user/auth/password-recovery/confirm`, body, this.publicOptions()));
     }
 
-    async refreshToken(accessToken: string, refreshToken: string): Promise<TokenObject> {
-        const result$ = this.http
-            .post<TokenObject>(`${this.baseUrl}/api/user/auth/refresh`, {
-                accessToken,
-                refreshToken,
-            })
-            .pipe(
-                tap((tokenObject) => {
-                    this.setTokenSubject(tokenObject);
-                })
-            );
-        return lastValueFrom(result$);
+    refreshSession(rejectedToken?: string): Promise<string | null> {
+        if (!this.browser || !this.canRestore) return Promise.resolve(null);
+        if (this.isUserLoggedIn() && this.accessToken !== rejectedToken) return Promise.resolve(this.accessToken);
+        if (this.pendingRefresh) return this.pendingRefresh;
+
+        const revision = this.sessionRevision;
+        const pending = this.withAuthWrite(async () => {
+            if (revision !== this.sessionRevision) return null;
+            try {
+                const tokens = await this.requestRefresh();
+                if (revision !== this.sessionRevision) return null;
+                this.accessToken = tokens.accessToken;
+                this.expirationReported = false;
+                return this.accessToken;
+            } catch (failure) {
+                if (revision !== this.sessionRevision) return null;
+                if (failure instanceof HttpErrorResponse && failure.status === 401) {
+                    this.logout();
+                    return null;
+                }
+                throw failure;
+            }
+        }).finally(() => {
+            if (this.pendingRefresh === pending) this.pendingRefresh = undefined;
+        });
+        this.pendingRefresh = pending;
+        return pending;
+    }
+
+    private async requestRefresh(): Promise<TokenObject> {
+        const request = () => lastValueFrom(this.http.post<TokenObject>(
+            `${this.baseUrl}/api/user/auth/refresh`, null, this.sessionOptions(),
+        ));
+        try {
+            return await request();
+        } catch (failure) {
+            // A concurrent tab may have rotated the browser cookie just before this request.
+            if (!(failure instanceof HttpErrorResponse) || failure.status !== 409) throw failure;
+            await new Promise(resolve => setTimeout(resolve, 100));
+            return request();
+        }
+    }
+
+    private sessionOptions() {
+        return { ...this.publicOptions(), withCredentials: true };
+    }
+
+    private withAuthWrite<T>(action: () => Promise<T>): Promise<T> {
+        const run = () => {
+            const locks = this.window?.navigator.locks;
+            return locks ? locks.request('ei-dungeon-auth', action) : action();
+        };
+        const operation = this.authWrite ? this.authWrite.then(run, run) : run();
+        this.authWrite = operation;
+        const clear = () => {
+            if (this.authWrite === operation) this.authWrite = undefined;
+        };
+        void operation.then(clear, clear);
+        return operation;
     }
 
     getUserInfo(): { id: string; role: string; email: string } | null {
@@ -175,10 +246,6 @@ export class AuthService {
         ));
     }
 
-    setTokens(tokenObject: TokenObject): void {
-        this.setTokenSubject(tokenObject);
-    }
-
     async changePassword(currentPassword: string, newPassword: string): Promise<any> {
         const result$ = this.http.patch<any>(
             `${this.baseUrl}/api/user/auth/change-password`,
@@ -191,23 +258,13 @@ export class AuthService {
         return this.http.delete(`${this.baseUrl}/api/user/${id}`);
     }
 
-    async serverLogout(): Promise<void> {
-        const tokenJson = this.storage.getItem('tokenInfo');
-        let refreshToken = '';
-        if (tokenJson) {
-            const tokenObject: TokenObject = JSON.parse(tokenJson);
-            refreshToken = tokenObject.refreshToken;
-        }
-        try {
-            if (refreshToken) {
-                await lastValueFrom(
-                    this.http.post(`${this.baseUrl}/api/user/auth/logout`, {
-                        refreshToken,
-                    })
-                );
-            }
-        } finally {
+    serverLogout(): Promise<void> {
+        return this.withAuthWrite(async () => {
+            await lastValueFrom(this.http.post<void>(
+                `${this.baseUrl}/api/user/auth/logout`, null, this.sessionOptions(),
+            ));
             this.logout();
-        }
+            this.sessionUpdates?.postMessage('signed-out');
+        });
     }
 }
