@@ -8,6 +8,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { HttpErrorResponse } from '@angular/common/http';
 import { EmailAuthFlowService } from 'src/app/service/auth/email-auth-flow.service';
 import { AuthService } from 'src/app/service/auth/auth.service';
@@ -26,6 +27,7 @@ import { getSupportTicketId } from 'src/app/types/support-tickets/support-ticket
         MatFormFieldModule,
         MatInputModule,
         MatButtonModule,
+        MatIconModule,
         LoadingComponent,
         LanguageSelectorComponent,
         ThemeToggleComponent,
@@ -42,7 +44,7 @@ export class AuthComponent {
     private readonly route = inject(ActivatedRoute);
     readonly error = signal('');
     private loginDeadline = 0;
-    hide = signal(true);
+    readonly hidePassword = signal(true);
     userLogin: UserLogin = {
         email: '',
         password: '',
@@ -61,6 +63,7 @@ export class AuthComponent {
 
     async onGoogle(credential: GoogleCredential): Promise<void> {
         if (this.loading()) return;
+        this.hidePassword.set(true);
         this.loading.set(true);
         this.googleAction = '';
         try {
@@ -78,6 +81,7 @@ export class AuthComponent {
     async onSubmit() {
         this.userLogin.email = this.userLogin.email.trim();
         if (this.loading() || !this.userLogin.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.userLogin.email) || !this.userLogin.password || this.loginDeadline > Date.now()) return;
+        this.hidePassword.set(true);
         this.loading.set(true);
         this.error.set('');
         try {

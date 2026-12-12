@@ -1242,6 +1242,18 @@
         <source>Toggle color theme</source>
         <target>Cambiar tema de color</target>
       </trans-unit>
+      <trans-unit id="showPassword" datatype="html">
+        <source>Show password</source>
+        <target>Mostrar contraseña</target>
+      </trans-unit>
+      <trans-unit id="showPasswordConfirmation" datatype="html">
+        <source>Show password confirmation</source>
+        <target>Mostrar confirmación de contraseña</target>
+      </trans-unit>
+      <trans-unit id="showCurrentPassword" datatype="html">
+        <source>Show current password</source>
+        <target>Mostrar contraseña actual</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
