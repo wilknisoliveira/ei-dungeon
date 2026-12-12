@@ -1,3 +1,5 @@
+import { By } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
 import { AuthService } from 'src/app/service/auth/auth.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -43,6 +45,38 @@ describe('SettingsComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
+    });
+
+    it('shows the Settings title and the current section above the cards', () => {
+        component.userInfo = null;
+        fixture.detectChanges();
+
+        const page: HTMLElement = fixture.nativeElement;
+        expect(page.querySelector('main h1')?.textContent?.trim()).toBe('Settings');
+        expect(page.querySelector('main h2')?.textContent?.trim()).toBe('Account');
+        expect(page.querySelector('header.app-header h1, header.app-header h2')).toBeNull();
+
+        spyOn(component, 'isHandset').and.returnValue(true);
+        component.drawerOpened.set(true);
+        const security = page.querySelectorAll<HTMLElement>('mat-nav-list mat-list-item')[1];
+        security.click();
+        fixture.detectChanges();
+
+        expect(page.querySelector('main h2')?.textContent?.trim()).toBe('Security');
+        expect(component.drawerOpened()).toBeFalse();
+    });
+
+    it('places the drawer trigger at the start of the header and the campaign link above the title', () => {
+        const page: HTMLElement = fixture.nativeElement;
+        const firstControl = page.querySelector('header.app-header .header-group > :first-child');
+        expect(firstControl?.getAttribute('aria-controls')).toBe('settings-drawer');
+        expect(page.querySelector('header.app-header a')).toBeNull();
+
+        const link = fixture.debugElement.query(By.css('main .section-heading > a'));
+        expect(link.nativeElement.textContent).toContain('Campaigns');
+        expect(link.nativeElement.nextElementSibling?.tagName).toBe('H1');
+        expect(link.nativeElement.getAttribute('href')).toBe('/home');
+        expect(link.injector.get(RouterLink).info).toBe('show-campaign-list');
     });
 
     it('shows first-password creation for Google-only accounts and requires a proof', async () => {

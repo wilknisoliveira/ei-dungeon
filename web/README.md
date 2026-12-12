@@ -42,6 +42,10 @@ The user directory returns only ID and email. There is no administrative user-de
 
 Each page is loaded through its own route using `loadComponent`, without background preloading. `PagesModule` only organizes the routes. Visiting the landing page no longer loads Home, Settings and Admin implementations together; shared dependencies can still be shared. The landing remains prerendered, while authenticated routes render in the browser. Build size budgets are unchanged; code splitting is not a guarantee that every preexisting warning disappears.
 
+## Home, Settings, and Administration navigation
+
+Home, Settings, and Administration share the toolbar layout. Settings and Administration show the active section below their page headings and use drawers for section navigation. The Campaigns link above either heading opens the campaign list on Home, including the mobile overlay.
+
 ## Free Sparks
 
 The landing page offers a direct route through sign-in to the Home balance panel and reads the configured initial grant from the API. The panel shows grant balance, expiration and queue status. Adventure creation, first scene generation and turns use the existing gameplay surfaces. The server authorizes each Free operation, and the chat reconciles saved outcomes before treating a charge as complete.

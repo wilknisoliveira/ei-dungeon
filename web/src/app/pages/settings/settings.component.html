@@ -1,8 +1,10 @@
 <section class="main-container atmospheric-bg">
     <mat-drawer-container autosize>
         <mat-drawer
+            id="settings-drawer"
             [mode]="isHandset() ? 'over' : 'side'"
             [opened]="drawerOpened()"
+            (closedStart)="drawerOpened.set(false)"
         >
             <div class="sidebar-header">
                 <span class="brand" i18n="@@appWordmark">EI-DUNGEON</span>
@@ -10,6 +12,8 @@
                 <button
                     mat-icon-button
                     class="drawer-close"
+                    aria-label="Close settings navigation"
+                    i18n-aria-label="@@settingsDrawerClose"
                     (click)="drawerOpened.set(false)"
                     *ngIf="isHandset()"
                 >
@@ -35,34 +39,50 @@
         </mat-drawer>
 
         <mat-drawer-content>
-            <div class="header-menu">
-                <div class="left">
+            <header class="app-header">
+                <div class="header-group">
                     <button
-                        mat-button
+                        type="button"
+                        mat-icon-button
+                        class="header-control"
+                        aria-label="Settings navigation"
+                        i18n-aria-label="@@settingsDrawerToggle"
+                        [attr.aria-expanded]="drawerOpened()"
+                        aria-controls="settings-drawer"
                         (click)="drawerOpened.set(!drawerOpened())"
                     >
                         <mat-icon fontIcon="menu"></mat-icon>
                     </button>
-                    <button mat-button routerLink="/home">
-                        <mat-icon fontIcon="arrow_back"></mat-icon>
-                    </button>
-                    <span class="title" i18n="@@settingsTitle">{{
-                        activeSection === 'account' ? 'Account' : 'Security'
-                    }}</span>
                 </div>
-                <div class="right">
+                <div class="header-group">
                     <app-language-selector></app-language-selector>
                     <app-theme-toggle></app-theme-toggle>
                 </div>
-            </div>
+            </header>
 
-            <div class="main-content">
+            <main class="main-content">
+                <div class="section-heading">
+                    <a
+                        mat-button
+                        class="campaign-return"
+                        routerLink="/home"
+                        info="show-campaign-list"
+                    >
+                        <mat-icon fontIcon="arrow_back"></mat-icon>
+                        <span i18n="@@homeSubtitle">Campaigns</span>
+                    </a>
+                    <h1 i18n="@@settingsSubtitle">Settings</h1>
+                    @if (activeSection === 'account') {
+                        <h2 i18n="@@accountHeading">Account</h2>
+                    } @else {
+                        <h2 i18n="@@securityMenuItem">Security</h2>
+                    }
+                </div>
                 <div
                     *ngIf="activeSection === 'account'"
                     class="section-content"
                 >
                     <div class="settings-card" *ngIf="userInfo">
-                        <h2 i18n="@@accountHeading">Account</h2>
                         <div class="info-row">
                             <span class="label" i18n="@@emailLabel">Email</span>
                             <span class="value">{{ userInfo.email }}</span>
@@ -104,7 +124,7 @@
                 >
                     @if (userInfo && !userInfo.hasPassword) {
                         <div class="settings-card">
-                            <h2 i18n="@@createPasswordHeading">Create password</h2>
+                            <h3 i18n="@@createPasswordHeading">Create password</h3>
                             <p i18n="@@createPasswordExplanation">You sign in with Google. Confirm your Google Account to create a password and also sign in with your email.</p>
                             @if (!passwordProof) {
                                 <app-google-signin-button purpose="CreatePassword" [disabled]="loading" (credential)="passwordProof = $event" />
@@ -128,7 +148,7 @@
                         </div>
                     }
                     <div class="settings-card" *ngIf="userInfo?.hasPassword">
-                        <h2 i18n="@@changePasswordHeading">Change Password</h2>
+                        <h3 i18n="@@changePasswordHeading">Change Password</h3>
                         <form
                             [formGroup]="changePasswordForm"
                             (ngSubmit)="onChangePassword()"
@@ -206,7 +226,7 @@
                         </form>
                     </div>
                 </div>
-            </div>
+            </main>
         </mat-drawer-content>
     </mat-drawer-container>
 </section>
