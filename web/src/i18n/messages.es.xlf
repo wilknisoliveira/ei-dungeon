@@ -1250,6 +1250,10 @@
         <source>Show password confirmation</source>
         <target>Mostrar confirmación de contraseña</target>
       </trans-unit>
+      <trans-unit id="showCurrentPassword" datatype="html">
+        <source>Show current password</source>
+        <target>Mostrar contraseña actual</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

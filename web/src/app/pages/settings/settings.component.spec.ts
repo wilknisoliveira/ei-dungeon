@@ -101,6 +101,80 @@ describe('SettingsComponent', () => {
         await component.onChangePassword();
         expect(change).toHaveBeenCalledWith('current', 'new-password');
     });
+
+    for (const scenario of [
+        {
+            name: 'changing a password',
+            hasPassword: true,
+            fields: [
+                { control: 'currentPassword', label: 'Show current password' },
+                { control: 'newPassword', label: 'Show new password' },
+            ],
+        },
+        {
+            name: 'creating a first password',
+            hasPassword: false,
+            fields: [
+                { control: 'password', label: 'Show new password' },
+                { control: 'confirmPassword', label: 'Show password confirmation' },
+            ],
+        },
+    ]) {
+        it(`toggles each field independently without submitting when ${scenario.name}`, () => {
+            component.userInfo = { ...component.userInfo!, hasPassword: scenario.hasPassword };
+            if (!scenario.hasPassword) {
+                component.passwordProof = { challengeId: 'id', credential: 'proof' };
+            }
+            const change = spyOn(component, 'onChangePassword');
+            const create = spyOn(component, 'onCreatePassword');
+            const page: HTMLElement = fixture.nativeElement;
+            const [account, security] = page.querySelectorAll<HTMLElement>('mat-nav-list mat-list-item');
+            security.click();
+            fixture.detectChanges();
+
+            const fields = scenario.fields.map(({ control, label }) => ({
+                input: page.querySelector<HTMLInputElement>(`input[formControlName="${control}"]`)!,
+                toggle: page.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!,
+            }));
+            for (const { input, toggle } of fields) {
+                expect(input.type).toBe('password');
+                expect(input.classList.contains('password-with-toggle')).toBeTrue();
+                expect(toggle.closest('mat-form-field')).toBe(input.closest('mat-form-field'));
+                expect(toggle.type).toBe('button');
+                expect(toggle.getAttribute('aria-pressed')).toBe('false');
+                input.value = 'example-password';
+                input.dispatchEvent(new Event('input'));
+            }
+
+            for (const { input, toggle } of fields) {
+                toggle.click();
+                fixture.detectChanges();
+                expect(toggle.getAttribute('aria-pressed')).toBe('true');
+                expect(fields.map(field => field.input.type)).toEqual(
+                    fields.map(field => field.input === input ? 'text' : 'password'),
+                );
+                expect(input.value).toBe('example-password');
+                toggle.click();
+                fixture.detectChanges();
+                expect(input.type).toBe('password');
+                expect(input.value).toBe('example-password');
+            }
+
+            fields[0].toggle.click();
+            account.click();
+            fixture.detectChanges();
+            security.click();
+            fixture.detectChanges();
+            for (const { control } of scenario.fields) {
+                const input = page.querySelector<HTMLInputElement>(`input[formControlName="${control}"]`)!;
+                expect(input.type).toBe('password');
+                expect(input.value).toBe('example-password');
+            }
+            expect(change).not.toHaveBeenCalled();
+            expect(create).not.toHaveBeenCalled();
+        });
+    }
+
     it('links explicitly and refreshes authoritative account capabilities', async () => {
         const proof = { challengeId: 'id', credential: 'proof' };
         const link = spyOn(component.google, 'link').and.resolveTo();

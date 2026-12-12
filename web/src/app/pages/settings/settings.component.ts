@@ -50,6 +50,9 @@ export class SettingsComponent implements OnInit {
         confirmPassword: ['', [Validators.required]],
     }, { validators: group => group.get('password')?.value === group.get('confirmPassword')?.value ? null : { passwordMismatch: true } });
     changePasswordForm: FormGroup;
+    protected readonly hideCurrentPassword = signal(true);
+    protected readonly hideNewPassword = signal(true);
+    protected readonly hidePasswordConfirmation = signal(true);
     loading = false;
     activeSection = 'account';
 
@@ -136,6 +139,8 @@ export class SettingsComponent implements OnInit {
         } finally {
             this.passwordProof = null;
             this.createPasswordForm.reset();
+            this.hideNewPassword.set(true);
+            this.hidePasswordConfirmation.set(true);
             this.loading = false;
             this.changeDetector.markForCheck();
         }
@@ -143,6 +148,11 @@ export class SettingsComponent implements OnInit {
 
     selectSection(section: string): void {
         this.activeSection = section;
+        if (section !== 'security') {
+            this.hideCurrentPassword.set(true);
+            this.hideNewPassword.set(true);
+            this.hidePasswordConfirmation.set(true);
+        }
         if (this.isHandset()) {
             this.drawerOpened.set(false);
         }
@@ -157,6 +167,8 @@ export class SettingsComponent implements OnInit {
             await this.authService.changePassword(currentPassword, newPassword);
             this.snackBar.addSuccess($localize`:@@passwordChangedSuccess:Password changed successfully.`);
             this.changePasswordForm.reset();
+            this.hideCurrentPassword.set(true);
+            this.hideNewPassword.set(true);
         } catch (error: any) {
             if (error.status === 400) {
                 this.snackBar.addError($localize`:@@currentPasswordIncorrect:Current password is incorrect.`);

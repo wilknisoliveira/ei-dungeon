@@ -1508,6 +1508,14 @@
           <context context-type="sourcefile">src/app/pages/reset-password/reset-password.component.html</context>
           <context context-type="linenumber">30,31</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
+          <context context-type="linenumber">149,150</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
+          <context context-type="linenumber">251,252</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="emailAuthConfirmPasswordLabel" datatype="html">
         <source>Repeat new password</source>
@@ -1690,32 +1698,43 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">186,187</context>
+          <context context-type="linenumber">236,237</context>
         </context-group>
       </trans-unit>
       <trans-unit id="newLocalPasswordHint" datatype="html">
         <source>Use 8–50 characters.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">136,137</context>
+          <context context-type="linenumber">154,155</context>
         </context-group>
       </trans-unit>
       <trans-unit id="confirmPasswordLabel" datatype="html">
         <source>Confirm password</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">139,140</context>
+          <context context-type="linenumber">157,158</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
           <context context-type="linenumber">72,73</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="showPasswordConfirmation" datatype="html">
+        <source>Show password confirmation</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
+          <context context-type="linenumber">172,173</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
+          <context context-type="linenumber">86,87</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="passwordMismatch" datatype="html">
         <source>Passwords must match.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">143,144</context>
+          <context context-type="linenumber">179,180</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
@@ -1726,102 +1745,109 @@
         <source>Create password</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">145,146</context>
+          <context context-type="linenumber">181,182</context>
         </context-group>
       </trans-unit>
       <trans-unit id="changePasswordHeading" datatype="html">
         <source>Change Password</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">151,153</context>
+          <context context-type="linenumber">187,188</context>
         </context-group>
       </trans-unit>
       <trans-unit id="currentPasswordLabel" datatype="html">
         <source>Current Password</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">157,158</context>
+          <context context-type="linenumber">193,194</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="showCurrentPassword" datatype="html">
+        <source>Show current password</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
+          <context context-type="linenumber">208,209</context>
         </context-group>
       </trans-unit>
       <trans-unit id="currentPasswordRequiredError" datatype="html">
         <source> Current password is required </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">171,172</context>
+          <context context-type="linenumber">221,222</context>
         </context-group>
       </trans-unit>
       <trans-unit id="passwordMinLengthError" datatype="html">
         <source> Minimum 4 characters </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">181,182</context>
+          <context context-type="linenumber">231</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">210,211</context>
+          <context context-type="linenumber">274</context>
         </context-group>
       </trans-unit>
       <trans-unit id="newPasswordRequiredError" datatype="html">
         <source> New password is required </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">200,201</context>
+          <context context-type="linenumber">264,265</context>
         </context-group>
       </trans-unit>
       <trans-unit id="changePasswordButton" datatype="html">
         <source> Change Password </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
-          <context context-type="linenumber">223</context>
+          <context context-type="linenumber">287</context>
         </context-group>
       </trans-unit>
       <trans-unit id="accountLoadFailed" datatype="html">
         <source>Could not load account settings. Please reload the page.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.ts</context>
-          <context context-type="linenumber">105</context>
+          <context context-type="linenumber">108</context>
         </context-group>
       </trans-unit>
       <trans-unit id="googleLinkedSuccess" datatype="html">
         <source>Google Account linked successfully.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.ts</context>
-          <context context-type="linenumber">117</context>
+          <context context-type="linenumber">120</context>
         </context-group>
       </trans-unit>
       <trans-unit id="passwordCreated" datatype="html">
         <source>Password created. You can now also sign in with email and password.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.ts</context>
-          <context context-type="linenumber">132</context>
+          <context context-type="linenumber">135</context>
         </context-group>
       </trans-unit>
       <trans-unit id="passwordChangedSuccess" datatype="html">
         <source>Password changed successfully.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.ts</context>
-          <context context-type="linenumber">158</context>
+          <context context-type="linenumber">168</context>
         </context-group>
       </trans-unit>
       <trans-unit id="currentPasswordIncorrect" datatype="html">
         <source>Current password is incorrect.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.ts</context>
-          <context context-type="linenumber">162</context>
+          <context context-type="linenumber">174</context>
         </context-group>
       </trans-unit>
       <trans-unit id="settingsFailure" datatype="html">
         <source>Something went wrong. Please try again.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.ts</context>
-          <context context-type="linenumber">164</context>
+          <context context-type="linenumber">176</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6472107528361453618" datatype="html">
         <source>Are you sure you want to delete your account? This action is irreversible and all your data will be permanently lost.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/settings/settings.component.ts</context>
-          <context context-type="linenumber">175</context>
+          <context context-type="linenumber">187</context>
         </context-group>
       </trans-unit>
       <trans-unit id="signupDescription" datatype="html">
@@ -1871,13 +1897,6 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
           <context context-type="linenumber">67,68</context>
-        </context-group>
-      </trans-unit>
-      <trans-unit id="showPasswordConfirmation" datatype="html">
-        <source>Show password confirmation</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
-          <context context-type="linenumber">86,87</context>
         </context-group>
       </trans-unit>
       <trans-unit id="signupButton" datatype="html">
