@@ -47,10 +47,18 @@ describe('SettingsComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('links both public documents from Settings', () => {
+    it('links both public documents from an Account card before the Danger Zone', () => {
+        component.userInfo = { id: 'user', email: 'player@example.com', role: 'CommonUser', hasPassword: true, googleLinked: false };
+        fixture.detectChanges();
         const view: HTMLElement = fixture.nativeElement;
-        expect(view.querySelector('a[href="/terms"]')?.textContent?.trim()).toBe('Terms of Use');
-        expect(view.querySelector('a[href="/privacy"]')?.textContent?.trim()).toBe('Privacy Policy');
+        const card = view.querySelector('.settings-card[aria-labelledby="settings-legal-title"]')!;
+        expect(card.querySelector('a[href="/terms"]')?.textContent?.trim()).toBe('Terms of Use');
+        expect(card.querySelector('a[href="/privacy"]')?.textContent?.trim()).toBe('Privacy Policy');
+        expect(card.nextElementSibling?.classList.contains('danger-zone')).toBeTrue();
+
+        view.querySelectorAll<HTMLElement>('mat-nav-list mat-list-item')[1].click();
+        fixture.detectChanges();
+        expect(view.querySelector('#settings-legal-title')).toBeNull();
     });
 
     it('shows the Settings title and the current section above the cards', () => {

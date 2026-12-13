@@ -8,7 +8,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatCheckboxModule } from '@angular/material/checkbox';
+import { RegistrationTermsFlowService } from 'src/app/service/auth/registration-terms-flow.service';
 import { TERMS_VERSION } from 'src/app/types/auth/user-signup';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -28,7 +28,6 @@ import { ThemeToggleComponent } from 'src/app/shared/theme-toggle/theme-toggle.c
         MatFormFieldModule,
         MatInputModule,
         MatButtonModule,
-        MatCheckboxModule,
         MatIconModule,
         LoadingComponent,
         LanguageSelectorComponent,
@@ -43,6 +42,7 @@ export class SignupComponent {
     readonly google = inject(GoogleAuthService);
     googleAction = '';
 
+    private readonly termsFlow = inject(RegistrationTermsFlowService);
     private readonly flow = inject(EmailAuthFlowService);
     private readonly route = inject(ActivatedRoute);
     error = '';
@@ -73,24 +73,20 @@ export class SignupComponent {
                 ],
             ],
             confirmPassword: ['', [Validators.required]],
-            acceptedTerms: [false, [Validators.requiredTrue]],
         }, { validators: group => group.get('password')?.value === group.get('confirmPassword')?.value ? null : { passwordMismatch: true } });
     }
 
-    get acceptedTerms(): boolean {
-        return this.formGroup.controls['acceptedTerms'].value === true;
-    }
-
     async onGoogle(credential: GoogleCredential): Promise<void> {
-        if (this.loading || !this.acceptedTerms) return;
+        if (this.loading) return;
         this.hidePassword.set(true);
         this.hideConfirmation.set(true);
         this.loading = true;
         this.googleAction = '';
         this.error = '';
         try {
-            await this.google.signin(credential, false, TERMS_VERSION);
-            await this.continueTo('/home');
+            if (await this.termsFlow.signInWithGoogle(credential, false)) {
+                await this.continueTo('/home');
+            }
         } catch (error) {
             const code = error instanceof HttpErrorResponse ? error.error?.code : '';
             if (!this.handleOutdatedTerms(code)) {
@@ -112,10 +108,12 @@ export class SignupComponent {
         this.hideConfirmation.set(true);
         this.loading = true;
         this.error = '';
+        const { email, password } = this.formGroup.getRawValue();
         try {
+            if (!await this.termsFlow.confirm()) return;
             const result = await this.authService.signup({
-                email: this.formGroup.value.email.trim(),
-                password: this.formGroup.value.password,
+                email: email.trim(),
+                password,
                 acceptedTermsVersion: TERMS_VERSION,
             });
             this.flow.registered(result.email);
@@ -136,7 +134,6 @@ export class SignupComponent {
     private handleOutdatedTerms(code: string): boolean {
         if (code !== 'terms_version_outdated') return false;
 
-        this.formGroup.controls['acceptedTerms'].reset(false);
         this.error = $localize`:@@termsVersionOutdated:The Terms of Use have changed. Reload this page and review the current terms before signing up.`;
         return true;
     }

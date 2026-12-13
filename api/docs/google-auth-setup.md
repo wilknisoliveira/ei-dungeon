@@ -90,7 +90,7 @@ Detailed operational instructions remain in the runbook. Configuring the Google 
 
 ## 7. Check the flows
 
-1. Use a Google Account with Gmail that does not yet have an account in the game. Click Continue with Google at login and complete account selection. Follow the signup prompt, accept the EI Dungeon Terms, then select Google again. Home should open after registration without asking for a name, username or password.
+1. Use a Google Account with Gmail that does not yet have an account in the game. Click Continue with Google at login and complete account selection. In the EI Dungeon dialog, review the documents and choose **Accept the Terms and create account**. Home should open without another Google account selection or a prompt for a name, username or password.
 2. Sign out and sign in again with the same Google Account. Check that the same games and permissions are available.
 3. Use an email already registered traditionally, without a Google link. The site prompts you to sign in to the existing account. In Settings, link the Google Account with the same verified local email.
 4. Use an unlinked Google Account with an email outside Gmail/Workspace. The site offers traditional registration and email confirmation through a code. After signing in, link the account in Settings.

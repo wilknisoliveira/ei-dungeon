@@ -1,10 +1,18 @@
 section {
+    position: relative;
     min-height: 100vh;
     overflow-y: auto;
 
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+section > app-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
 }
 
 .main-container {
@@ -78,17 +86,6 @@ section {
                 font-size: 0.75rem;
                 margin: -1rem 0 0.5rem 0;
                 padding-left: 0.5rem;
-            }
-
-            .legal-links {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 0.5rem 1rem;
-                margin: 0.25rem 0;
-
-                a {
-                    color: var(--mat-sys-primary);
-                }
             }
 
             .login-button {

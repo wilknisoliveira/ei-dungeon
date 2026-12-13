@@ -47,7 +47,11 @@ public class GoogleIdentityPersistenceTests
         await using var db = VerificationTestSupport.Open();
         var useCase = Build(db, subject, email);
         var challenge = await useCase.Issue.Handler(GoogleAuthPurpose.SignIn, null, "browser", CancellationToken.None);
-        var request = new GoogleAuthRequestDto { ChallengeId = challenge.ChallengeId, Credential = challenge.Nonce, AcceptedTermsVersion = RegistrationTerms.CurrentVersion };
+        var request = new GoogleAuthRequestDto { ChallengeId = challenge.ChallengeId, Credential = challenge.Nonce };
+        Func<Task> start = () => useCase.Signin.Handler(request, "browser", CancellationToken.None);
+        (await start.Should().ThrowAsync<TermsAcceptanceException>()).Which.Code.Should().Be("terms_acceptance_required");
+        (await db.Users.AnyAsync(x => x.Email == email)).Should().BeFalse();
+        request.AcceptedTermsVersion = RegistrationTerms.CurrentVersion;
         (await useCase.Signin.Handler(request, "browser", CancellationToken.None)).AccessToken.Should().NotBeNullOrEmpty();
         Func<Task> replay = () => useCase.Signin.Handler(request, "browser", CancellationToken.None);
         await replay.Should().ThrowAsync<GoogleAuthenticationException>();

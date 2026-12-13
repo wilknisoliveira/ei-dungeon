@@ -162,10 +162,6 @@
         <source> Maximum 50 characters </source>
         <target> Máximo de 50 caracteres </target>
       </trans-unit>
-      <trans-unit id="signupButton" datatype="html">
-        <source> Sign Up </source>
-        <target> Inscrever-se </target>
-      </trans-unit>
       <trans-unit id="alreadyHaveAccountPrompt" datatype="html">
         <source>Do you already have an account?</source>
         <target>Já tem uma conta?</target>
@@ -1238,10 +1234,6 @@
         <source>Version</source>
         <target>Versão</target>
       </trans-unit>
-      <trans-unit id="termsAcceptanceLabel" datatype="html">
-        <source> I accept the Terms of Use </source>
-        <target> Aceito os Termos de Uso </target>
-      </trans-unit>
       <trans-unit id="termsVersionOutdated" datatype="html">
         <source>The Terms of Use have changed. Reload this page and review the current terms before signing up.</source>
         <target>Os Termos de Uso mudaram. Recarregue a página e confira os termos atuais antes de se cadastrar.</target>
@@ -1417,6 +1409,26 @@
       <trans-unit id="showCurrentPassword" datatype="html">
         <source>Show current password</source>
         <target>Mostrar senha atual</target>
+      </trans-unit>
+      <trans-unit id="registrationEmailContinue" datatype="html">
+        <source> Continue </source>
+        <target> Continuar </target>
+      </trans-unit>
+      <trans-unit id="registrationTermsTitle" datatype="html">
+        <source>Before creating your account</source>
+        <target>Antes de criar sua conta</target>
+      </trans-unit>
+      <trans-unit id="registrationTermsInstructions" datatype="html">
+        <source>Review the documents before creating your EI Dungeon account.</source>
+        <target>Consulte os documentos antes de criar sua conta no EI Dungeon.</target>
+      </trans-unit>
+      <trans-unit id="registrationTermsBack" datatype="html">
+        <source>Back</source>
+        <target>Voltar</target>
+      </trans-unit>
+      <trans-unit id="registrationTermsConfirm" datatype="html">
+        <source>Accept the Terms and create account</source>
+        <target>Aceitar os Termos e criar conta</target>
       </trans-unit>
     </body>
   </file>

@@ -1934,13 +1934,6 @@
           <context context-type="linenumber">67,68</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="signupButton" datatype="html">
-        <source> Sign Up </source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
-          <context context-type="linenumber">103,104</context>
-        </context-group>
-      </trans-unit>
       <trans-unit id="alreadyHaveAccountPrompt" datatype="html">
         <source>Do you already have an account?</source>
         <context-group purpose="location">
@@ -2497,13 +2490,6 @@
           <context context-type="linenumber">4,5</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="termsAcceptanceLabel" datatype="html">
-        <source> I accept the Terms of Use </source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/pages/signup/signup.component.html</context>
-          <context context-type="linenumber">66,67</context>
-        </context-group>
-      </trans-unit>
       <trans-unit id="termsVersionOutdated" datatype="html">
         <source>The Terms of Use have changed. Reload this page and review the current terms before signing up.</source>
         <context-group purpose="location">
@@ -2604,6 +2590,21 @@
           <context context-type="sourcefile">src/app/shared/theme-toggle/theme-toggle.component.ts</context>
           <context context-type="linenumber">15</context>
         </context-group>
+      </trans-unit>
+      <trans-unit id="registrationEmailContinue" datatype="html">
+        <source> Continue </source>
+      </trans-unit>
+      <trans-unit id="registrationTermsTitle" datatype="html">
+        <source>Before creating your account</source>
+      </trans-unit>
+      <trans-unit id="registrationTermsInstructions" datatype="html">
+        <source>Review the documents before creating your EI Dungeon account.</source>
+      </trans-unit>
+      <trans-unit id="registrationTermsBack" datatype="html">
+        <source>Back</source>
+      </trans-unit>
+      <trans-unit id="registrationTermsConfirm" datatype="html">
+        <source>Accept the Terms and create account</source>
       </trans-unit>
     </body>
   </file>

@@ -1,6 +1,6 @@
 <section class="atmospheric-bg">
     <app-loading [isLoading]="loading"></app-loading>
-    <div class="main-container" *ngIf="!loading">
+    <div class="main-container" [attr.aria-busy]="loading">
         <div class="login">
             <div class="header-actions">
                 <div class="language-button">
@@ -92,27 +92,20 @@
                 @if (formGroup.hasError('passwordMismatch') && formGroup.get('confirmPassword')?.touched) {
                     <p role="alert" i18n="@@passwordMismatch">Passwords must match.</p>
                 }
-                <mat-checkbox formControlName="acceptedTerms" i18n="@@termsAcceptanceLabel">
-                    I accept the Terms of Use
-                </mat-checkbox>
-                <div class="legal-links">
-                    <a routerLink="/terms" target="_blank" rel="noopener" i18n="@@termsTitle">Terms of Use</a>
-                    <a routerLink="/privacy" target="_blank" rel="noopener" i18n="@@privacyTitle">Privacy Policy</a>
-                </div>
                 <div class="login-button">
                     <button
                         type="submit"
                         mat-flat-button
                         color="primary"
-                        [disabled]="formGroup.invalid"
-                        i18n="@@signupButton"
+                        [disabled]="loading || formGroup.invalid"
+                        i18n="@@registrationEmailContinue"
                     >
-                        Sign Up
+                        Continue
                     </button>
                 </div>
                 @if (error) { <p role="alert">{{ error }}</p> }
             </form>
-            <app-google-signin-button (credential)="onGoogle($event)" [disabled]="loading || !acceptedTerms" [showSeparator]="true" />
+            <app-google-signin-button (credential)="onGoogle($event)" [disabled]="loading" [showSeparator]="true" />
             @if (googleAction === 'signup') { <a routerLink="/signup" i18n="@@googleGoToSignup">Go to registration</a> }
             @if (googleAction === 'login') { <a routerLink="/login" [queryParams]="returnIntent" i18n="@@googleGoToLogin">Sign in to your existing account</a> }
         </div>

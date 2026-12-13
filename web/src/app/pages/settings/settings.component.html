@@ -104,6 +104,13 @@
                             }
                         </div>
                     }
+                    <section class="settings-card" aria-labelledby="settings-legal-title">
+                        <h3 id="settings-legal-title" i18n="@@legalLinksLabel">Terms and privacy</h3>
+                        <div class="legal-links">
+                            <a mat-button routerLink="/terms" i18n="@@termsTitle">Terms of Use</a>
+                            <a mat-button routerLink="/privacy" i18n="@@privacyTitle">Privacy Policy</a>
+                        </div>
+                    </section>
                     <div class="danger-zone" *ngIf="userInfo">
                         <h3 i18n="@@dangerZoneHeading">Danger Zone</h3>
                         <p i18n="@@deleteAccountWarning">Delete your account, games, and support tickets from the active database. Copies may remain in backups and logs. This action cannot be undone.</p>
@@ -290,10 +297,6 @@
                         </form>
                     </div>
                 </div>
-                <nav class="legal-links" i18n-aria-label="@@legalLinksLabel" aria-label="Terms and privacy">
-                    <a mat-button routerLink="/terms" i18n="@@termsTitle">Terms of Use</a>
-                    <a mat-button routerLink="/privacy" i18n="@@privacyTitle">Privacy Policy</a>
-                </nav>
             </main>
         </mat-drawer-content>
     </mat-drawer-container>

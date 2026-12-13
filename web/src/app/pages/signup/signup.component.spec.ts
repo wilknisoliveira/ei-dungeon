@@ -1,8 +1,10 @@
+import { RegistrationTermsFlowService } from 'src/app/service/auth/registration-terms-flow.service';
 import { TERMS_VERSION } from 'src/app/types/auth/user-signup';
 import { AuthService } from 'src/app/service/auth/auth.service';
 import { EmailAuthFlowService } from 'src/app/service/auth/email-auth-flow.service';
 import { SESSION_STORAGE } from 'src/app/core/storage/app-storage';
 import { HttpErrorResponse } from '@angular/common/http';
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { Router } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -32,6 +34,7 @@ describe('SignupComponent', () => {
                 NoopAnimationsModule,
             ],
         });
+        spyOn(TestBed.inject(RegistrationTermsFlowService), 'confirm').and.resolveTo(true);
         fixture = TestBed.createComponent(SignupComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -74,7 +77,7 @@ describe('SignupComponent', () => {
         spyOn(auth, 'requestEmailVerification');
         const router = TestBed.inject(Router);
         spyOn(router, 'navigate').and.resolveTo(true);
-        component.formGroup.setValue({ email: 'p@example.com', password: 'password123', confirmPassword: 'password123', acceptedTerms: true });
+        component.formGroup.setValue({ email: 'p@example.com', password: 'password123', confirmPassword: 'password123' });
         await component.onSubmit();
         expect(router.navigate).toHaveBeenCalledWith(['/email-verification']);
         expect(TestBed.inject(EmailAuthFlowService).context('verification').email).toBe('p@example.com');
@@ -86,7 +89,7 @@ describe('SignupComponent', () => {
         spyOn(auth, 'signup').and.rejectWith(new HttpErrorResponse({ status: 400 }));
         await component.onSubmit();
         expect(auth.signup).not.toHaveBeenCalled();
-        component.formGroup.setValue({ email: 'p@example.com', password: 'password123', confirmPassword: 'password123', acceptedTerms: true });
+        component.formGroup.setValue({ email: 'p@example.com', password: 'password123', confirmPassword: 'password123' });
         await component.onSubmit();
         expect(component.error).toContain('Check your registration details');
     });
@@ -95,39 +98,64 @@ describe('SignupComponent', () => {
         const auth = TestBed.inject(AuthService);
         spyOn(auth, 'signup').and.resolveTo({ email: 'p@example.com' });
         spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
-        component.formGroup.setValue({ email: 'p@example.com', password: 'password123', confirmPassword: 'different', acceptedTerms: true });
+        component.formGroup.setValue({ email: 'p@example.com', password: 'password123', confirmPassword: 'different' });
         await component.onSubmit();
         expect(auth.signup).not.toHaveBeenCalled();
         component.formGroup.controls['confirmPassword'].setValue('password123');
         await component.onSubmit();
         expect(auth.signup).toHaveBeenCalledWith({ email: 'p@example.com', password: 'password123', acceptedTermsVersion: TERMS_VERSION });
     });
-    it('requires email acceptance and resets the checkbox after a stale version response', async () => {
+    it('creates an email account after confirmation in the shared dialog', async () => {
+        const confirm = TestBed.inject(RegistrationTermsFlowService).confirm as jasmine.Spy;
+        confirm.and.callThrough();
+        const signup = spyOn(TestBed.inject(AuthService), 'signup').and.resolveTo({ email: 'p@example.com' });
+        spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+        component.formGroup.setValue({ email: 'p@example.com', password: 'password123', confirmPassword: 'password123' });
+
+        const registration = component.onSubmit();
+        const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const dialog = overlay.querySelector('[role="dialog"]')!;
+        expect(dialog.querySelector('a[href="/terms"]')?.textContent).toBe('Terms of Use');
+        expect(dialog.querySelector('a[href="/privacy"]')?.textContent).toBe('Privacy Policy');
+        expect(signup).not.toHaveBeenCalled();
+        const accept = Array.from(dialog.querySelectorAll('button')).find(button =>
+            button.textContent?.trim() === 'Accept the Terms and create account');
+        expect(accept).toBeDefined();
+        accept?.click();
+
+        await registration;
+        expect(signup).toHaveBeenCalledOnceWith({
+            email: 'p@example.com', password: 'password123', acceptedTermsVersion: TERMS_VERSION,
+        });
+    });
+
+    it('preserves the email form on cancellation and handles a stale Terms version', async () => {
         const signup = spyOn(TestBed.inject(AuthService), 'signup').and.rejectWith(
             new HttpErrorResponse({ status: 400, error: { code: 'terms_version_outdated' } }),
         );
         component.formGroup.setValue({
-            email: 'p@example.com', password: 'password123', confirmPassword: 'password123', acceptedTerms: false,
+            email: 'p@example.com', password: 'password123', confirmPassword: 'password123',
         });
 
+        const confirm = TestBed.inject(RegistrationTermsFlowService).confirm as jasmine.Spy;
+        confirm.and.resolveTo(false);
         await component.onSubmit();
         expect(signup).not.toHaveBeenCalled();
+        expect(component.formGroup.value.email).toBe('p@example.com');
 
-        component.formGroup.controls['acceptedTerms'].setValue(true);
+        confirm.and.resolveTo(true);
         await component.onSubmit();
         expect(signup).toHaveBeenCalledTimes(1);
-        expect(component.acceptedTerms).toBeFalse();
         expect(component.error).toContain('Reload this page');
     });
 
     it('takes Google users directly home or to explicit registration guidance', async () => {
         const signin = spyOn(component.google, 'signin').and.resolveTo();
         const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
-        await component.onGoogle({ challengeId: 'unaccepted', credential: 'proof' });
-        expect(signin).not.toHaveBeenCalled();
-        component.formGroup.controls['acceptedTerms'].setValue(true);
         await component.onGoogle({ challengeId: 'id', credential: 'proof' });
-        expect(signin).toHaveBeenCalledWith({ challengeId: 'id', credential: 'proof' }, false, TERMS_VERSION);
+        expect(signin).toHaveBeenCalledWith({ challengeId: 'id', credential: 'proof' }, false);
         expect(navigate).toHaveBeenCalledWith(['/home']);
         signin.and.rejectWith(new HttpErrorResponse({ status: 422, error: { code: 'google_registration_required' } }));
         await component.onGoogle({ challengeId: 'next', credential: 'proof' });
