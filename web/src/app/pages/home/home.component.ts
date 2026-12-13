@@ -95,12 +95,10 @@ export class HomeComponent implements OnInit {
         private router: Router,
         private authService: AuthService,
     ) {
+        let showCampaignList = this.router.currentNavigation()?.extras.info === 'show-campaign-list';
         effect(() => {
-            if (this.isHandset()) {
-                this.drawerOpened.set(false);
-            } else {
-                this.drawerOpened.set(true);
-            }
+            this.drawerOpened.set(!this.isHandset() || showCampaignList);
+            showCampaignList = false;
         });
         this.destroyRef.onDestroy(() => this.sparks.clear());
     }
@@ -306,8 +304,12 @@ export class HomeComponent implements OnInit {
     }
 
     async logout(): Promise<void> {
-        await this.authService.serverLogout();
-        this.router.navigate(['login']);
+        try {
+            await this.authService.serverLogout();
+            await this.router.navigate(['login']);
+        } catch {
+            this.snackBar.addError($localize`:@@signOutFailed:Could not sign out. Please try again.`);
+        }
     }
 
     navigateToSettings(): void {

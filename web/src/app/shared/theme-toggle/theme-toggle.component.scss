@@ -1,1 +1,9 @@
-/* Add any component-specific styles here if needed */
+:host-context(.app-header) button {
+    min-width: var(--app-header-control-size);
+    min-height: var(--app-header-control-size);
+
+    &:focus-visible {
+        outline: 2px solid var(--mat-sys-primary);
+        outline-offset: -2px;
+    }
+}

@@ -1,8 +1,10 @@
 <section class="main-container">
     <mat-drawer-container autosize>
         <mat-drawer
+            id="campaign-drawer"
             [mode]="isHandset() ? 'over' : 'side'"
             [opened]="drawerOpened()"
+            (closedStart)="drawerOpened.set(false)"
         >
             <div class="sidebar-header">
                 <span class="brand" i18n="@@appWordmark">EI-DUNGEON</span>
@@ -10,6 +12,8 @@
                 <button
                     mat-icon-button
                     class="drawer-close"
+                    aria-label="Close campaign list"
+                    i18n-aria-label="@@campaignDrawerClose"
                     (click)="drawerOpened.set(false)"
                     *ngIf="isHandset()"
                 >
@@ -121,23 +125,24 @@
         </mat-drawer>
 
         <mat-drawer-content class="atmospheric-bg">
-            <div class="header-menu">
-                <div class="nav-btn-container">
+            <header class="app-header">
+                <div class="header-group">
                     <button
                         type="button"
-                        mat-button
+                        mat-icon-button
+                        class="header-control"
+                        aria-label="Campaign list"
+                        i18n-aria-label="@@campaignDrawerToggle"
+                        [attr.aria-expanded]="drawerOpened()"
+                        aria-controls="campaign-drawer"
                         (click)="drawerOpened.set(!drawerOpened())"
                     >
-                        <mat-icon
-                            aria-hidden="false"
-                            aria-label="logo"
-                            fontIcon="menu"
-                        ></mat-icon>
+                        <mat-icon fontIcon="menu"></mat-icon>
                     </button>
                 </div>
-                <div class="header-actions">
+                <div class="header-group">
                     @if (isCommonUser) {
-                        <button type="button" mat-stroked-button class="spark-button"
+                        <button type="button" mat-stroked-button class="header-control spark-button"
                             [attr.aria-label]="sparkBalanceLabel()"
                             (click)="openSparks()">
                             <mat-icon aria-hidden="true">auto_awesome</mat-icon>
@@ -151,23 +156,18 @@
                             }
                         </button>
                     }
-                    <div class="language-button">
-                        <app-language-selector></app-language-selector>
-                    </div>
-                    <div class="theme-button">
-                        <app-theme-toggle></app-theme-toggle>
-                    </div>
+                    <app-language-selector></app-language-selector>
+                    <app-theme-toggle></app-theme-toggle>
                     <div class="profile-button">
                         <button
                             type="button"
                             mat-icon-button
+                            class="header-control"
+                            aria-label="Profile menu"
+                            i18n-aria-label="@@profileMenuLabel"
                             [matMenuTriggerFor]="profileMenu"
                         >
-                            <mat-icon
-                                aria-hidden="false"
-                                aria-label="profile"
-                                fontIcon="account_circle"
-                            ></mat-icon>
+                            <mat-icon fontIcon="account_circle"></mat-icon>
                         </button>
                         <mat-menu #profileMenu="matMenu">
                             @if (isAdmin) {
@@ -194,7 +194,7 @@
                         </mat-menu>
                     </div>
                 </div>
-            </div>
+            </header>
 
             <div class="main-content">
                 <app-chat

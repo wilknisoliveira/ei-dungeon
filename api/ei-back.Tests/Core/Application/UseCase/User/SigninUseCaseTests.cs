@@ -22,7 +22,7 @@ public class SigninUseCaseTests
     {
         A.CallTo(() => users.FindByEmail(request.Email, CancellationToken.None)).Returns(new UserEntity(request.Email, password, UserRole.CommonUser));
         (await new SigninUseCase(users, encryption, sessions).Handler(request)).Should().BeNull();
-        A.CallTo(() => sessions.Create(A<UserEntity>._)).MustNotHaveHappened();
+        A.CallTo(() => sessions.Create(A<UserEntity>._, A<bool>._)).MustNotHaveHappened();
     }
 
     [Theory]
@@ -40,13 +40,13 @@ public class SigninUseCaseTests
             await action.Should().ThrowAsync<EmailVerificationRequiredException>();
         }
         else (await useCase.Handler(request)).Should().BeNull();
-        A.CallTo(() => sessions.Create(A<UserEntity>._)).MustNotHaveHappened();
+        A.CallTo(() => sessions.Create(A<UserEntity>._, A<bool>._)).MustNotHaveHappened();
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task Handler_VerifiedCredentials_IssuesSessionAndUpgradesLegacyHash(bool bcrypt)
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task Handler_VerifiedCredentials_IssuesSessionAndUpgradesLegacyHash(bool bcrypt, bool rememberMe)
     {
         var user = new UserEntity(request.Email, bcrypt ? "$2a$hash" : "legacy", UserRole.CommonUser) { EmailVerifiedAt = DateTimeOffset.UtcNow };
         A.CallTo(() => users.FindByEmail(request.Email, CancellationToken.None)).Returns(user);
@@ -54,7 +54,8 @@ public class SigninUseCaseTests
         A.CallTo(() => encryption.ComputeSha256(request.Password)).Returns("legacy");
         A.CallTo(() => encryption.ComputeBcryptHash(request.Password)).Returns("$2a$upgraded");
         var token = new TokenDtoReponse(true, "created", "expires", "access", "refresh");
-        A.CallTo(() => sessions.Create(user)).Returns(token);
+        request.RememberMe = rememberMe;
+        A.CallTo(() => sessions.Create(user, rememberMe)).Returns(token);
         (await new SigninUseCase(users, encryption, sessions).Handler(request)).Should().BeSameAs(token);
         user.Password.Should().Be(bcrypt ? "$2a$hash" : "$2a$upgraded");
     }

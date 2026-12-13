@@ -1,6 +1,6 @@
 # Set up Google sign-in for EI Dungeon
 
-This tutorial configures Google Identity Services for registration, sign-in and account linking. Google identifies the user, and the API issues EI Dungeon session tokens. The Client ID used in the browser must match the one configured in the API for that environment.
+This tutorial configures Google Identity Services for registration, sign-in and account linking. Google identifies the user, and the API issues an EI Dungeon access JWT and a browser refresh cookie. The Client ID used in the browser must match the one configured in the API for that environment.
 
 ## 1. Prepare the Google project
 
@@ -113,6 +113,6 @@ The link associates Google's `sub` with the internal user ID. The `sub` in the E
 | External user cannot sign in | Audience type, testing/publishing status and any test users configured in the console |
 | Configuration unavailable error | `GoogleAuth:ClientId` in the API process. Check the container's effective environment |
 
-Google calls use HttpOnly cookies to bind the attempt to the browser. In production, these require HTTPS. The current deployment places the frontend and API on the same `wildforges.com` site, with different subdomains. Moving these services to different sites requires reviewing the cookie policy before using this configuration.
+Google calls use HttpOnly cookies to bind the attempt to the browser. Successful Google sign-in also sets the separate application refresh cookie and honors the same Remember me option as password sign-in. The frontend uses credentialed requests and the sign-in endpoint checks the trusted origin. In production, these require HTTPS. The current deployment places the frontend and API on the same `wildforges.com` site, with different subdomains. Moving these services to different sites requires reviewing the cookie policy before using this configuration.
 
 Never copy ID tokens, passwords or email codes into logs or tickets. Record only the API status and error code. Automated tests use a substituted verifier and an isolated database. Real Google validation requires a configured project and an available test account.

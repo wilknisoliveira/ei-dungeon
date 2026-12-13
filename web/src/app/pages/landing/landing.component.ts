@@ -61,10 +61,14 @@ export class LandingComponent implements OnInit, OnDestroy {
 
     constructor() {
         afterNextRender(async () => {
-            this.isLoggedIn.set(this.authService.isUserLoggedIn());
-            const initialGrant = await this.sparks.getInitialGrant();
-            if (this.destroyRef.destroyed) return;
-            this.initialGrant.set(initialGrant);
+            await Promise.all([
+                this.authService.restoreSession().then(signedIn => {
+                    if (!this.destroyRef.destroyed) this.isLoggedIn.set(signedIn);
+                }),
+                this.sparks.getInitialGrant().then(initialGrant => {
+                    if (!this.destroyRef.destroyed) this.initialGrant.set(initialGrant);
+                }),
+            ]);
         });
     }
 

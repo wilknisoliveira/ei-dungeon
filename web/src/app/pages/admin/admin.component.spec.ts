@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { RouterLink, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { Subject, of } from 'rxjs';
@@ -43,6 +44,30 @@ describe('AdminComponent', () => {
         expect(fixture.nativeElement.querySelector('a[href="#sparks"]')?.textContent).toContain('Sparks');
         requests[0].next([{ name: 'Admin', users: ['admin@example.com'] }]); fixture.detectChanges();
         expect(component.rolesReady()).toBeTrue(); expect(component.rolesLoading()).toBeFalse();
+    });
+
+    it('keeps navigation in the header and puts the campaign return above the page title', () => {
+        handset.set(true);
+        const fixture = TestBed.createComponent(AdminComponent);
+        fixture.detectChanges();
+
+        const page: HTMLElement = fixture.nativeElement;
+        const trigger = page.querySelector<HTMLButtonElement>('header.app-header button[aria-controls="admin-drawer"]');
+        expect(trigger?.getAttribute('aria-expanded')).toBe('false');
+        trigger?.click();
+        fixture.detectChanges();
+        expect(trigger?.getAttribute('aria-expanded')).toBe('true');
+        expect(page.querySelector('header.app-header a')).toBeNull();
+        expect(page.querySelector('header.app-header app-theme-toggle button')?.getAttribute('aria-label'))
+            .toBe('Toggle color theme');
+        expect(page.querySelector('main .section-heading h1')?.textContent).toBe('Administration');
+        expect(page.querySelector('main .section-heading h2')?.textContent).toBe('Users');
+
+        const link = fixture.debugElement.query(By.css('main .section-heading > a'));
+        expect(link.nativeElement.textContent).toContain('Campaigns');
+        expect(link.nativeElement.nextElementSibling?.tagName).toBe('H1');
+        expect(link.nativeElement.getAttribute('href')).toBe('/home');
+        expect(link.injector.get(RouterLink).info).toBe('show-campaign-list');
     });
 
     it('clears a stale membership snapshot on refresh and exposes a retry after failure', () => {
@@ -89,7 +114,7 @@ describe('AdminComponent', () => {
         link.click();
         fixture.detectChanges();
         expect(supportTickets.list).toHaveBeenCalledTimes(1);
-        expect(fixture.nativeElement.querySelector('h1').textContent).toBe('Support tickets');
+        expect(fixture.nativeElement.querySelector('.section-heading h2').textContent).toBe('Support tickets');
         expect(fixture.nativeElement.querySelector('[aria-label="Loading permissions"]')).toBeNull();
     });
 
@@ -102,6 +127,6 @@ describe('AdminComponent', () => {
         const harness = await RouterTestingHarness.create(`/admin?section=support-tickets&ticket=${id}`);
 
         expect(supportTickets.get).toHaveBeenCalledOnceWith(id);
-        expect(harness.routeNativeElement?.querySelector('h2')?.textContent).toBe('Reported issue');
+        expect(harness.routeNativeElement?.querySelector('app-admin-support-tickets h2')?.textContent).toBe('Reported issue');
     });
 });

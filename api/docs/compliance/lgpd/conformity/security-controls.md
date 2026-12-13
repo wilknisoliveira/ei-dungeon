@@ -45,17 +45,17 @@
 - **Algorithm:** HMAC-SHA256 (`TokenService.cs:29`)
 - **Lifetime:** 30 minutes (configurable)
 - **Validation:** Issuer, Audience, Lifetime, Signing Key all validated (`Program.cs:69-72`)
-- **Storage:** Client-side only (not stored server-side)
+- **Storage:** Angular memory for browser clients
 - **Status:** CONFORMING
 
 ### 2.2 Refresh Tokens
 
 - **Generation:** 32 random bytes via `RandomNumberGenerator.Create()` (`TokenService.cs:44-52`)
-- **Storage:** SHA256 hash stored in `refresh_tokens` table; plaintext returned to client
-- **Lifetime:** 7 days
-- **Rotation:** Implemented — old token deleted, new token created on each refresh (`RefreshTokenUseCase.cs:53,69-76`)
-- **Revocation:** Single-session or full logout (`LogoutUseCase.cs:30-40`)
-- **Expiry check:** Validated on refresh (`RefreshTokenUseCase.cs:50`)
+- **Storage:** SHA-256 hashes in `refresh_tokens` and a host-only `HttpOnly`, `SameSite=Strict` cookie in the browser. The cookie uses `Secure` over HTTPS.
+- **Lifetime:** 7 days between renewals, with a 30-day absolute limit for persistent sessions
+- **Rotation:** Atomic rotation of the credential on the session row (`RefreshTokenUseCase.cs`)
+- **Revocation:** Current browser session on logout. Password recovery revokes all sessions for the account.
+- **Expiry check:** Validated on refresh (`RefreshTokenUseCase.cs`)
 - **Status:** CONFORMING
 
 ### 2.3 Token Revocation Limitations

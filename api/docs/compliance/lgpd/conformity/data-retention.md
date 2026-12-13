@@ -18,11 +18,11 @@
 
 ### 1.2 Refresh Token TTL
 
-- **Mechanism:** `ExpiresAt` timestamp stored in `refresh_tokens` table
-- **Lifetime:** 7 days (configurable via `TokenConfigurations:DaysToExpiry`)
-- **Enforcement:** Checked in `RefreshTokenUseCase.cs:50`
+- **Mechanism:** `ExpiresAt` and the optional `AbsoluteExpiresAt` stored in `refresh_tokens`
+- **Lifetime:** 7 days between renewals and a 30-day absolute limit for persistent sessions. See `TokenConfigurations`.
+- **Enforcement:** Checked in `RefreshTokenUseCase.cs`
 - **Cleanup:** Expired tokens are NOT proactively deleted. They accumulate indefinitely.
-- **Evidence:** `RefreshTokenUseCase.cs:50`, `RefreshToken.cs`, `appsettings.json:21`
+- **Evidence:** `RefreshTokenUseCase.cs`, `RefreshToken.cs`, `appsettings.json:21`
 
 ### 1.3 Log File Retention
 
@@ -63,9 +63,9 @@
 
 Expired refresh tokens accumulate in the `refresh_tokens` table because:
 
-1. When a refresh token is used, it is deleted (rotation) — `RefreshTokenUseCase.cs:53`
-2. When a refresh token expires without being used, it is rejected but NOT deleted — `RefreshTokenUseCase.cs:50`
-3. When a user logs out, their tokens are deleted — `LogoutUseCase.cs:30-40`
+1. A successful refresh updates the existing session row and replaces the current hash — `RefreshTokenUseCase.cs`
+2. When a refresh token expires without being used, it is rejected but NOT deleted — `RefreshTokenUseCase.cs`
+3. Sign-out deletes the current browser session row — `LogoutUseCase.cs`
 4. No cleanup job removes expired tokens that were never used again
 
 **Result:** Any session that expires without a refresh or logout leaves an orphaned record.
@@ -97,7 +97,7 @@ The `GeneratePlaysSummaryService` creates summary plays when the total token cou
 | Retention Mechanism | Status | Evidence |
 |--------------------|--------|----------|
 | JWT access token TTL (30 min) | IMPLEMENTED | `Program.cs:71`, `appsettings.json:20` |
-| Refresh token TTL (7 days) | PARTIALLY IMPLEMENTED — no proactive cleanup | `RefreshTokenUseCase.cs:50`, `appsettings.json:21` |
+| Refresh TTL (7-day idle, 30-day persistent maximum) | PARTIALLY IMPLEMENTED — no proactive cleanup | `RefreshTokenUseCase.cs`, `appsettings.json:21` |
 | Log file rotation (7 days, 10 MB) | IMPLEMENTED | `Program.cs:29-34` |
 | User account TTL | NOT IMPLEMENTED | No TTL columns, no scheduled tasks |
 | Game/Player/Play TTL | NOT IMPLEMENTED | No TTL columns, no scheduled tasks |

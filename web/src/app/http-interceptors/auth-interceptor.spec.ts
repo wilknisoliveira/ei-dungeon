@@ -4,7 +4,6 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter, Router } from '@angular/router';
 import { AuthService } from 'src/app/service/auth/auth.service';
 import { SnackbarService } from 'src/app/service/snackbar/snackbar.service';
-import { LOCAL_STORAGE } from 'src/app/core/storage/app-storage';
 import { environment } from 'src/environments/environment';
 import { authInterceptor } from './auth-interceptor';
 
@@ -12,17 +11,11 @@ describe('authInterceptor', () => {
     let auth: AuthService;
     let http: HttpClient;
     let controller: HttpTestingController;
-    let values: Map<string, string>;
     let router: Router;
     beforeEach(() => {
-        values = new Map([['tokenInfo', JSON.stringify({ accessToken: 'old-token-string', refreshToken: 'refresh' })]]);
+        spyOnProperty(navigator, 'locks').and.returnValue(undefined as unknown as LockManager);
         TestBed.configureTestingModule({ providers: [
             provideRouter([]), provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting(),
-            { provide: LOCAL_STORAGE, useValue: {
-                getItem: (key: string) => values.get(key) ?? null,
-                setItem: (key: string, value: string) => values.set(key, value),
-                removeItem: (key: string) => values.delete(key),
-            } },
             { provide: SnackbarService, useValue: { addError: jasmine.createSpy('addError') } },
         ] });
         auth = TestBed.inject(AuthService);
@@ -32,6 +25,13 @@ describe('authInterceptor', () => {
         spyOn(router, 'navigate').and.resolveTo(true);
     });
     afterEach(() => controller.verify());
+
+    async function signIn(): Promise<void> {
+        const login = auth.login({ email: 'player@example.com', password: 'password' });
+        controller.expectOne(environment.api + '/api/user/auth/signin').flush({ accessToken: 'old-token-string' });
+        await login;
+    }
+
     it('preserves public login failures without Authorization or refresh', async () => {
         const result = auth.login({ email: 'player@example.com', password: 'password' }).catch(e => e);
         const req = controller.expectOne(environment.api + '/api/user/auth/signin');
@@ -42,9 +42,10 @@ describe('authInterceptor', () => {
         const second = auth.login({ email: 'player@example.com', password: 'wrong' }).catch(e => e);
         controller.expectOne(environment.api + '/api/user/auth/signin').flush(null, { status: 401, statusText: 'Unauthorized' });
         expect((await second).status).toBe(401);
-        expect(values.has('tokenInfo')).toBeTrue();
+        expect(auth.getAuthToken()).toBe('');
     });
     it('shares failed refresh and terminates both concurrent requests', async () => {
+        await signIn();
         const first = new Promise(resolve => http.get('/private/one').subscribe({ error: resolve }));
         const second = new Promise(resolve => http.get('/private/two').subscribe({ error: resolve }));
         const one = controller.expectOne('/private/one');
@@ -55,13 +56,13 @@ describe('authInterceptor', () => {
         expect(refresh.request.headers.has('Authorization')).toBeFalse();
         refresh.flush(null, { status: 401, statusText: 'Unauthorized' });
         await Promise.all([first, second]);
-        expect(values.has('tokenInfo')).toBeFalse();
+        expect(auth.getAuthToken()).toBe('');
         expect(router.navigate).toHaveBeenCalledTimes(1);
     });
     it('retries a protected request once with the refreshed token', async () => {
         const result = new Promise(resolve => http.get('/private').subscribe(resolve));
         controller.expectOne('/private').flush(null, { status: 401, statusText: 'Unauthorized' });
-        controller.expectOne(environment.api + '/api/user/auth/refresh').flush({ accessToken: 'new-token', refreshToken: 'new-refresh' });
+        controller.expectOne(environment.api + '/api/user/auth/refresh').flush({ accessToken: 'new-token' });
         await new Promise(resolve => setTimeout(resolve, 0));
         const retry = controller.expectOne('/private');
         expect(retry.request.headers.get('Authorization')).toBe('Bearer new-token');
@@ -69,8 +70,23 @@ describe('authInterceptor', () => {
         expect(await result).toEqual({ ok: true });
     });
 
-    it('does not refresh or replay a rejected Google proof operation', () => {
-        const refresh = spyOn(auth, 'refreshToken');
+    it('does not replay a rejected request after a new sign-in', async () => {
+        await signIn();
+        const result = new Promise(resolve => http.post('/private', {}).subscribe({ error: resolve }));
+        const request = controller.expectOne('/private');
+        const login = auth.login({ email: 'other@example.com', password: 'password' });
+        controller.expectOne(environment.api + '/api/user/auth/signin').flush({ accessToken: 'another-user-token' });
+        await login;
+        request.flush(null, { status: 401, statusText: 'Unauthorized' });
+
+        expect(await result).toEqual(jasmine.objectContaining({ status: 401 }));
+        controller.expectNone('/private');
+        controller.expectNone(environment.api + '/api/user/auth/refresh');
+    });
+
+    it('does not refresh or replay a rejected Google proof operation', async () => {
+        await signIn();
+        const refresh = spyOn(auth, 'refreshSession');
         let failed = false;
         http.post(environment.api + '/api/user/auth/google/link', { credential: 'proof' }).subscribe({ error: () => failed = true });
         const request = controller.expectOne(environment.api + '/api/user/auth/google/link');

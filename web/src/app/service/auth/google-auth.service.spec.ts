@@ -122,26 +122,27 @@ describe('GoogleAuthService', () => {
             }
         });
     }
-    it('stores application tokens only after successful Google sign-in', async () => {
-        const auth = TestBed.inject(AuthService);
-        spyOn(auth, 'setTokens');
-        const pending = service.signin(proof);
-        const request = http.expectOne(environment.api + '/api/user/auth/google');
-        expect(request.request.body).toEqual(proof);
-        expect(request.request.context.get(PUBLIC_AUTH)).toBeTrue();
-        const tokens = { authenticated: true, accessToken: 'application-token', refreshToken: 'application-refresh' };
-        request.flush(tokens);
-        await pending;
-        expect(auth.setTokens).toHaveBeenCalledWith(tokens as any);
-    });
+    for (const rememberMe of [false, true]) {
+        it(`requests a Google session with rememberMe=${rememberMe}`, async () => {
+            spyOnProperty(navigator, 'locks').and.returnValue(undefined as unknown as LockManager);
+            const pending = rememberMe ? service.signin(proof, true) : service.signin(proof);
+            const request = http.expectOne(environment.api + '/api/user/auth/google');
+            expect(request.request.body).toEqual({ ...proof, rememberMe });
+            expect(request.request.context.get(PUBLIC_AUTH)).toBeTrue();
+            expect(request.request.withCredentials).toBeTrue();
+            request.flush({ authenticated: true, accessToken: 'application-token' });
+            await pending;
+            expect(TestBed.inject(AuthService).getAuthToken()).toBe('application-token');
+        });
+    }
     it('includes the Terms version when Google is used for signup', async () => {
-        spyOn(TestBed.inject(AuthService), 'setTokens');
+        spyOnProperty(navigator, 'locks').and.returnValue(undefined as unknown as LockManager);
         const acceptedTermsVersion = '2026-12-06-beta';
-        const pending = service.signin(proof, acceptedTermsVersion);
+        const pending = service.signin(proof, false, acceptedTermsVersion);
         const request = http.expectOne(environment.api + '/api/user/auth/google');
 
-        expect(request.request.body).toEqual({ ...proof, acceptedTermsVersion });
-        request.flush({ accessToken: 'access', refreshToken: 'refresh' });
+        expect(request.request.body).toEqual({ ...proof, rememberMe: false, acceptedTermsVersion });
+        request.flush({ authenticated: true, accessToken: 'application-token' });
         await pending;
     });
 
@@ -160,12 +161,12 @@ describe('GoogleAuthService', () => {
     });
     it('propagates HTTP failures without saving a session', async () => {
         const auth = TestBed.inject(AuthService);
-        spyOn(auth, 'setTokens');
+        spyOnProperty(navigator, 'locks').and.returnValue(undefined as unknown as LockManager);
         const pending = service.signin(proof);
         const result = expectAsync(pending).toBeRejected();
         http.expectOne(environment.api + '/api/user/auth/google').flush({ code: 'google_link_required' }, { status: 409, statusText: 'Conflict' });
         await result;
-        expect(auth.setTokens).not.toHaveBeenCalled();
+        expect(auth.getAuthToken()).toBe('');
     });
     it('maps known outcomes and does not display arbitrary provider error text', () => {
         expect(service.message(new HttpErrorResponse({ error: { code: 'google_registration_required' } }))).toContain('traditional registration');

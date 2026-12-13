@@ -26,6 +26,6 @@ public class SigninUseCase(IUserRepository userRepository, IEncryptionService en
             user.Password = encryptionService.ComputeBcryptHash(request.Password);
             user.UpdatedAt = DateTimeOffset.UtcNow;
         }
-        return sessionService.Create(user);
+        return sessionService.Create(user, request.RememberMe);
     }
 }

@@ -152,7 +152,13 @@ Start the API:
 dotnet run --project .\ei-back\ei-back.csproj
 ```
 
-The default seeded login is `admin@ei-dungeon.invalid` / `admin123`. Change the password after the first login. This administrator is deliberately fictitious: its email is provisioned as verified, but the reserved `.invalid` domain cannot receive verification or password recovery email. The corrective migration updates only the known seeded administrator while it still uses the original Gmail address; customized addresses are preserved. Existing passwords, role, verification timestamp and game ownership are preserved. Game information can be seeded through `POST /api/game/GameInfo` using `ei-back/Infrastructure/Utils/GameInfoSeeding.json` as an example request body.
+The default seeded login is `admin@ei-dungeon.invalid` / `admin123`. Change the password after the first login. This administrator is deliberately fictitious: its email is provisioned as verified, but the reserved `.invalid` domain cannot receive verification or password recovery email. The corrective migration updates only the known seeded administrator while it still uses the original Gmail address; customized addresses are preserved. Existing passwords, role, verification timestamp and game ownership are preserved. The initial Character Catalog migration loads starter data. The legacy `POST /api/game/GameInfo` endpoint also accepts manually supplied game information, with `ei-back/Infrastructure/Utils/GameInfoSeeding.json` as a reference.
+
+## Character Catalog
+
+Use **Administration → Character Catalog** to search, edit and delete catalog entries and import reviewed batches. Skeeto name generation runs locally. Paste a JSON array of 1–1,000 objects with `type` and `value` to add entries in bulk. Form generation queries the local catalog and uses the existing OpenRouter configuration to write both the adventure title and the character description in the selected game language.
+
+The local name generator adapts patterns from [Skeeto Fantasy Name Generator](https://github.com/skeeto/fantasyname/tree/e5a475287902457dac09284fb681c13dfdd96715) under the [Unlicense](ei-back/Infrastructure/Services/CharacterCatalog/Skeeto.UNLICENSE).
 
 ## Free Sparks
 
@@ -227,3 +233,11 @@ Configure the public web client ID with GoogleAuth:ClientId in User Secrets or G
 Password recovery applies only to verified accounts that already have a local password. Google-only users create their first password in authenticated Settings with a fresh linked-Google proof. New Google operations own their UnitOfWork transaction and do not receive a second controller commit.
 
 The SimplifyUserIdentityAndAddGoogleAuth migration drops the two profile columns and supports password-less local credential state. Back up before rollout and coordinate API/web versions. Old API images cannot query the new schema. The migration refuses schema-only rollback because removed usernames/full names cannot be reconstructed. Follow the Dungeon production runbook for backup-based recovery.
+
+## Browser session and Remember me
+
+`POST /api/user/auth/signin` and `POST /api/user/auth/google` accept the optional `rememberMe` flag. Browser clients send credentials and a trusted `Origin`. The response contains an access JWT for Bearer requests and sets the HttpOnly refresh cookie. The unchecked mode uses a session cookie. The checked mode allows restoration across browser restarts within a rolling seven-day inactivity window and a 30-day maximum from sign-in.
+
+Call `POST /api/user/auth/refresh` and `POST /api/user/auth/logout` with the cookie and trusted origin. Both endpoints accept an empty body and work without an access JWT. Refresh issues a new access JWT and rotates the cookie. A concurrent refresh can return 409 while the browser receives the new cookie from the successful request. Logout revokes the current session and returns 204 after clearing the cookie.
+
+Coordinate the frontend/API release and plan for users to sign in again. Keep the two origins same-site, use HTTPS in production and include the exact frontend origin in `Cors:AllowedOrigins`. The [architecture guide](ARCHITECTURE.md#browser-session-and-refresh) describes revocation and persistence.

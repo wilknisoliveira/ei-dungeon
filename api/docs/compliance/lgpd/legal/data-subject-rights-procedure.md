@@ -74,8 +74,7 @@
 ### 1.8 Revocation of Consent (Art. 18, IX)
 
 **Technical mechanism:**
-- Logout (single session): `POST /api/user/auth/logout` with refresh token
-- Logout (all sessions): `POST /api/user/auth/logout` without body
+- Logout from this browser uses `POST /api/user/auth/logout` with a trusted origin and the refresh cookie.
 
 **Limitation:**
 - Only revokes authentication tokens

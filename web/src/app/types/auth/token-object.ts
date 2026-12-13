@@ -3,5 +3,4 @@ export interface TokenObject {
     created: string;
     expiration: string;
     accessToken: string;
-    refreshToken: string;
 }

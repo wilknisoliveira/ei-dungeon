@@ -11,7 +11,7 @@
 | Data Type | Technical TTL | Enforcement | Evidence |
 |-----------|--------------|-------------|----------|
 | JWT access tokens | 30 minutes | Stateless (token expired, rejected) | `Program.cs:71`, `appsettings.json:20` |
-| Refresh tokens | 7 days | Checked on refresh, NOT proactively cleaned | `RefreshTokenUseCase.cs:50`, `appsettings.json:21` |
+| Refresh tokens | 7 days between renewals and up to 30 days for persistent sessions | Checked on refresh. Expired rows remain in the database. | `RefreshTokenUseCase.cs`, `appsettings.json` |
 | Log files | 7 days rolling | Serilog rolling file sink | `Program.cs:29-34` |
 
 ---
@@ -38,7 +38,7 @@
 | User accounts | Account deletion endpoint | What is the retention period for inactive accounts? |
 | Game data | TTL or archival mechanism | How long should game data be retained after last activity? |
 | Play history | TTL or cleanup mechanism | How long should play history be retained? |
-| Refresh tokens | Cleanup job (see NC-TECH-002) | 7-day TTL is technical; confirm this meets requirements |
+| Refresh tokens | Cleanup job (see NC-TECH-002) | Confirm that the idle and absolute session deadlines meet retention requirements |
 | Logs | 7-day rolling (implemented) | Is 7 days sufficient for operational needs? |
 | LLM interaction logs | Not logged externally | Should LLM interactions be logged for audit? |
 
@@ -51,8 +51,8 @@
 | Mechanism | Trigger | Scope | Evidence |
 |-----------|---------|-------|----------|
 | Game deletion | User request | Game + players + plays (cascade) | `DeleteGameUseCase.cs` |
-| Refresh token revocation | Logout | Single session or all sessions | `LogoutUseCase.cs` |
-| Refresh token rotation | Token refresh | Old token deleted | `RefreshTokenUseCase.cs:53` |
+| Refresh token revocation | Logout | Current browser session | `LogoutUseCase.cs` |
+| Refresh token rotation | Token refresh | Current hash replaced on the session row | `RefreshTokenUseCase.cs` |
 | Log rotation | Size/time threshold | Log files | `Program.cs:29-34` |
 
 ### 4.2 Not Implemented

@@ -1,7 +1,7 @@
 <mat-select
     [value]="currentLang"
     (selectionChange)="switchLanguage($event)"
-    aria-label="Select language"
+    aria-label="Select language" i18n-aria-label="@@selectInterfaceLanguage"
     class="language-selector">
     <mat-option *ngFor="let lang of languages" [value]="lang.code">
         {{ lang.abbreviation }}

@@ -1,0 +1,194 @@
+<section class="catalog-panel" aria-label="Manage catalog entries">
+    <form class="controls" (ngSubmit)="applyFilters()">
+        <mat-form-field appearance="outline">
+            <mat-label>Type</mat-label>
+            <mat-select [(ngModel)]="type" name="type">
+                <mat-option value="">All types</mat-option>
+                @for (type of types; track type.value) {
+                    <mat-option [value]="type.value">{{ type.label }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Search text</mat-label>
+            <input matInput [(ngModel)]="search" name="search">
+        </mat-form-field>
+        <button mat-stroked-button type="submit">Search</button>
+        <button mat-stroked-button type="button" (click)="adding.set(!adding())"
+            [disabled]="pending() || readingBatchFile()">
+            {{ adding() ? 'Close JSON editor' : 'Add entries from JSON' }}
+        </button>
+    </form>
+
+    @if (adding()) {
+        <form class="entry-editor" (ngSubmit)="importBatch()">
+            <input #batchFile type="file" accept=".json,application/json" hidden (change)="loadBatchFile(batchFile)">
+            <div class="controls">
+                <button mat-stroked-button type="button" (click)="batchFile.click()"
+                    [disabled]="pending() || readingBatchFile()">Choose JSON file</button>
+                @if (readingBatchFile()) {
+                    <span role="status">Reading file…</span>
+                }
+                @if (batchFileError(); as error) {
+                    <span class="action-error" role="alert">{{ error }}</span>
+                }
+            </div>
+            <mat-form-field appearance="outline">
+                <mat-label>Catalog entries (JSON)</mat-label>
+                <textarea matInput name="batchJson" rows="8" spellcheck="false"
+                    [ngModel]="batchJson()" (ngModelChange)="batchJson.set($event); batchFileError.set('')"
+                    [disabled]="pending() || readingBatchFile()"
+                    [attr.aria-invalid]="!!batch().error"
+                    [attr.aria-describedby]="batch().error ? 'catalog-json-error catalog-json-help' : 'catalog-json-help'"></textarea>
+            </mat-form-field>
+            @if (batch().error; as error) {
+                <p id="catalog-json-error" class="action-error" role="alert">{{ error }}</p>
+            }
+            <div id="catalog-json-help">
+                <p>Choose a JSON file or paste an array with 1 to 1,000 entries. Each entry needs a type and text.</p>
+                <p><code>{{ batchExample }}</code></p>
+                <p>Types:
+                    @for (type of types; track type.value; let last = $last) {
+                        <code>{{ type.value }}</code>{{ last ? '.' : ', ' }}
+                    }
+                </p>
+            </div>
+            <button mat-flat-button type="submit" [disabled]="pending() || readingBatchFile() || !batch().items">Import JSON</button>
+        </form>
+    }
+
+    @if (selected().size > 0) {
+        <div class="controls selection" aria-label="Selected entries">
+            @if (deleteConfirmation) {
+                <span>Delete {{ selected().size }} selected entries?</span>
+                <button mat-flat-button type="button" class="delete-action" (click)="confirmDelete()" [disabled]="pending()">Confirm deletion</button>
+                <button mat-button type="button" (click)="deleteConfirmation = false" [disabled]="pending()">Cancel</button>
+            } @else {
+                <span>{{ selected().size }} selected</span>
+                <button mat-button type="button" (click)="clearSelection()" [disabled]="pending()">Clear selection</button>
+                <button mat-stroked-button type="button" class="delete-action" (click)="deleteConfirmation = true" [disabled]="pending()">Delete selected</button>
+            }
+        </div>
+    }
+    @if (loading() || pending()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Working on the catalog" />
+    }
+    @if (listError()) {
+        <p role="alert">{{ listError() }}</p>
+        <button mat-button type="button" (click)="load()">Retry</button>
+    } @else {
+        <div class="table-scroll" role="region" aria-label="Catalog table scroll area" tabindex="0">
+            <table aria-label="Character catalog entries">
+                <thead>
+                    <tr>
+                        <th scope="col" class="selection-column">Select</th>
+                        <th scope="col" class="entry-text">Text</th>
+                        <th scope="col" class="type-column">Type</th>
+                        <th scope="col" class="source-column">Source</th>
+                        <th scope="col" class="actions-column">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (item of items(); track item.id) {
+                        <tr>
+                            <td class="selection-column">
+                                <mat-checkbox [checked]="selected().has(item.id)" [aria-label]="'Select ' + item.value"
+                                    [disabled]="pending() || deleteConfirmation"
+                                    (change)="toggleSelection(item.id, $event.checked)" />
+                            </td>
+                            <td class="entry-text">
+                                @if (editing; as current) {
+                                    @if (current.id === item.id) {
+                                        <mat-form-field appearance="outline">
+                                            <mat-label>Edit entry text</mat-label>
+                                            <textarea matInput [(ngModel)]="current.value" rows="2"></textarea>
+                                        </mat-form-field>
+                                    } @else { {{ item.value }} }
+                                } @else { {{ item.value }} }
+                            </td>
+                            <td class="type-column">{{ labelFor(item.type) }}</td>
+                            <td class="source-column">
+                                @if (item.source; as sourceName) {
+                                    <span class="source-name">{{ sources[sourceName] }}</span>
+                                    @if (item.reference || item.attribution) {
+                                        <details>
+                                            <summary>Source details</summary>
+                                            @if (item.reference) { <p>{{ item.reference }}</p> }
+                                            @if (item.attribution) { <p>{{ item.attribution }}</p> }
+                                        </details>
+                                    }
+                                } @else { Local }
+                            </td>
+                            <td class="actions-column">
+                                @if (editing?.id === item.id) {
+                                    <button mat-button type="button" (click)="saveEdit()" [disabled]="pending()">Save</button>
+                                    <button mat-button type="button" (click)="editing = undefined" [disabled]="pending()">Cancel</button>
+                                } @else {
+                                    <button mat-button type="button" (click)="editing = { id: item.id, value: item.value }"
+                                        [disabled]="pending() || deleteConfirmation" [attr.aria-label]="'Edit ' + item.value">Edit</button>
+                                }
+                            </td>
+                        </tr>
+                    } @empty {
+                        @if (!loading()) {
+                            <tr><td colspan="5">No matching entries.</td></tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        <mat-paginator aria-label="Catalog pages" [length]="total()" [pageIndex]="pageIndex" [pageSize]="pageSize"
+            [pageSizeOptions]="[10, 25, 50, 100]" (page)="changePage($event)" />
+    }
+</section>
+
+<section class="catalog-panel" aria-labelledby="catalog-import-title">
+    <h2 id="catalog-import-title">Import from source</h2>
+    <form class="controls" (ngSubmit)="preview()">
+        <mat-form-field appearance="outline">
+            <mat-label>Source</mat-label>
+            <mat-select [value]="source" [disabled]="pending()">
+                <mat-option [value]="source">{{ sources.skeeto }} — Character name</mat-option>
+            </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+            <mat-label>Name style</mat-label>
+            <mat-select [(ngModel)]="style" name="style" [disabled]="pending()">
+                <mat-option value="soft">Soft</mat-option>
+                <mat-option value="sturdy">Sturdy</mat-option>
+                <mat-option value="flowing">Flowing</mat-option>
+            </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="quantity-field">
+            <mat-label>Quantity</mat-label>
+            <input matInput type="number" min="1" max="100" step="1" [(ngModel)]="quantity" name="quantity" [disabled]="pending()">
+        </mat-form-field>
+        <button mat-stroked-button type="submit" [disabled]="pending()">Preview candidates</button>
+    </form>
+    @if (candidates.length) {
+        <div class="preview-list">
+            @for (candidate of candidates; track $index) {
+                <div class="candidate">
+                    <mat-checkbox [(ngModel)]="candidate.selected" [disabled]="pending()"
+                        [aria-label]="'Include candidate ' + ($index + 1)" />
+                    <mat-form-field appearance="outline">
+                        <mat-label>{{ labelFor(candidate.type) }}</mat-label>
+                        <textarea matInput [(ngModel)]="candidate.value" rows="2" [disabled]="pending()"></textarea>
+                    </mat-form-field>
+                    @if (candidate.reference || candidate.attribution) {
+                        <details>
+                            <summary>Source details</summary>
+                            @if (candidate.reference) { <p>{{ candidate.reference }}</p> }
+                            @if (candidate.attribution) { <p>{{ candidate.attribution }}</p> }
+                        </details>
+                    }
+                </div>
+            }
+        </div>
+        <button mat-flat-button type="button" (click)="importCandidates()"
+            [disabled]="pending() || !candidates.some(isSelected)">Import selected</button>
+    }
+</section>
+
+@if (status()) { <p role="status">{{ status() }}</p> }
+@if (actionError()) { <p role="alert" class="action-error">{{ actionError() }}</p> }

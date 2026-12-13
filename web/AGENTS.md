@@ -25,7 +25,7 @@ Follow existing Angular 22 and Angular Material patterns. Use four-space indenta
 - Use PascalCase classes and camelCase methods/variables. Use absolute `src/app/` imports instead of deep relative paths.
 - Keep guards in `src/app/guards/`, functional interceptors in `src/app/http-interceptors/`, feature pages in `src/app/pages/`, reusable UI in `src/app/shared/`, services in `src/app/service/`, and feature interfaces in `src/app/types/`. Locale/timezone/storage support belongs in `src/app/core/`.
 - Validate login and signup inputs before submission. Use `SnackbarService` for user-facing errors; existing diagnostic error logging uses `console.log`.
-- Preserve the `tokenInfo` local-storage key, Bearer JWT handling, `jwt-decode` role extraction, and the existing token-refresh deduplication flow.
+- Keep access JWTs in Angular memory and refresh credentials in the browser-managed API cookie. Preserve Bearer JWT handling, `jwt-decode` role extraction, and shared token-refresh deduplication across route guards, HTTP and gameplay streaming.
 
 ### Authentication and Public Routes
 

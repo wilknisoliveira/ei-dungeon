@@ -19,14 +19,16 @@ import { Subscription } from 'rxjs';
 import { AdminSparksComponent } from './sparks/admin-sparks.component';
 import { AdminSupportTicketsComponent } from './support-tickets/admin-support-tickets.component';
 
-type AdminSection = 'users' | 'roles' | 'sparks' | 'support-tickets';
+import { AdminCharacterCatalogComponent } from './character-catalog/admin-character-catalog.component';
+
+type AdminSection = 'character-catalog' | 'users' | 'roles' | 'sparks' | 'support-tickets';
 
 @Component({
     selector: 'app-admin',
     standalone: true,
     imports: [RouterLink, MatSidenavModule, MatListModule, MatButtonModule, MatIconModule,
         MatProgressBarModule, ThemeToggleComponent,
-        AdminUsersComponent, AdminRolesComponent, AdminSparksComponent, AdminSupportTicketsComponent],
+        AdminUsersComponent, AdminRolesComponent, AdminSparksComponent, AdminSupportTicketsComponent, AdminCharacterCatalogComponent],
     providers: [{ provide: MatPaginatorIntl, useClass: AdminPaginatorIntl }],
     host: { lang: 'en' },
     templateUrl: './admin.component.html',

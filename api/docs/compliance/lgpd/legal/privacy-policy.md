@@ -106,7 +106,7 @@ Based on technical evidence:
 |-------|---------------------------|----------------|
 | Conta de usuário | Indefinido (sem TTL) | NOT_VERIFIABLE |
 | Token de acesso JWT | 30 minutos (stateless) | N/A |
-| Token de atualização | 7 dias (com rotação) | NOT_VERIFIABLE |
+| Token de atualização | 7 dias entre renovações e até 30 dias na sessão persistente | NOT_VERIFIABLE |
 | Jogos | Indefinido (sem TTL) | NOT_VERIFIABLE |
 | Jogadas | Indefinido (sem TTL) | NOT_VERIFIABLE |
 | Logs | 7 dias (rotação Serilog) | NOT_VERIFIABLE |
@@ -130,7 +130,7 @@ Based on LGPD Art. 18 and technical evidence:
 
 Technical measures implemented (evidence from repository):
 - BCrypt password hashing (`EncryptionService.cs`)
-- SHA256 refresh token hashing (`TokenService.cs`)
+- SHA-256 refresh token hashing (`ApplicationSessionService.cs`)
 - JWT with HMAC-SHA256 signing (`TokenService.cs`)
 - HTTPS redirect (`Program.cs:196`)
 - Role-based access control (`[Authorize(Roles)]`)
@@ -140,7 +140,7 @@ Technical measures implemented (evidence from repository):
 
 ### 11. Cookies
 
-**NOT_APPLICABLE** — The application uses JWT bearer tokens, not cookies for authentication.
+O aplicativo usa um cookie de renovação `HttpOnly` para restaurar a sessão. A opção **Manter-me conectado neste navegador** permite que o cookie persista entre reaberturas, sujeito aos prazos da sessão. O fluxo de login com Google também usa cookies temporários para validar a tentativa.
 
 ### 12. Menores de Idade / Children's Data
 
