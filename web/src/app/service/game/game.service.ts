@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { lastValueFrom, Observable } from 'rxjs';
+import { GeneratedCharacter, GenerateCharacterRequest } from 'src/app/types/game/generated-character';
 import { Game } from 'src/app/types/game/game';
 import { NewGame } from 'src/app/types/game/new-game';
 import { PagedSearch } from 'src/app/types/general/paged-search';
@@ -40,6 +41,10 @@ export class GameService {
 
     newGame(newGame: NewGame): Observable<Game> {
         return this.http.post<Game>(`${this.baseUrl}/api/Game`, newGame);
+    }
+
+    generateCharacter(request: GenerateCharacterRequest): Observable<GeneratedCharacter> {
+        return this.http.post<GeneratedCharacter>(`${this.baseUrl}/api/game/character-suggestion`, request);
     }
 
     patchGame(id: string, updates: { name?: string; gameLanguage?: string }): Observable<Game> {

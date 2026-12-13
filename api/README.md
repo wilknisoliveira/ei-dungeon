@@ -152,7 +152,13 @@ Start the API:
 dotnet run --project .\ei-back\ei-back.csproj
 ```
 
-The default seeded login is `admin@ei-dungeon.invalid` / `admin123`. Change the password after the first login. This administrator is deliberately fictitious: its email is provisioned as verified, but the reserved `.invalid` domain cannot receive verification or password recovery email. The corrective migration updates only the known seeded administrator while it still uses the original Gmail address; customized addresses are preserved. Existing passwords, role, verification timestamp and game ownership are preserved. Game information can be seeded through `POST /api/game/GameInfo` using `ei-back/Infrastructure/Utils/GameInfoSeeding.json` as an example request body.
+The default seeded login is `admin@ei-dungeon.invalid` / `admin123`. Change the password after the first login. This administrator is deliberately fictitious: its email is provisioned as verified, but the reserved `.invalid` domain cannot receive verification or password recovery email. The corrective migration updates only the known seeded administrator while it still uses the original Gmail address; customized addresses are preserved. Existing passwords, role, verification timestamp and game ownership are preserved. The initial Character Catalog migration loads starter data. The legacy `POST /api/game/GameInfo` endpoint also accepts manually supplied game information, with `ei-back/Infrastructure/Utils/GameInfoSeeding.json` as a reference.
+
+## Character Catalog
+
+Use **Administration → Character Catalog** to search, edit and delete catalog entries and import reviewed batches. Skeeto name generation runs locally. Paste a JSON array of 1–1,000 objects with `type` and `value` to add entries in bulk. Form generation queries the local catalog and uses the existing OpenRouter configuration to write both the adventure title and the character description in the selected game language.
+
+The local name generator adapts patterns from [Skeeto Fantasy Name Generator](https://github.com/skeeto/fantasyname/tree/e5a475287902457dac09284fb681c13dfdd96715) under the [Unlicense](ei-back/Infrastructure/Services/CharacterCatalog/Skeeto.UNLICENSE).
 
 ## Free Sparks
 

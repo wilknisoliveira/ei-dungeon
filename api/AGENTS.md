@@ -32,7 +32,7 @@ Use four-space indentation and descriptive dependency names. Follow nearby const
 
 - Normally, the controller calls `IUnitOfWork.Commit()` or `CommitAsync()` after its use case finishes.
 - Preserve `NewUserPlayUseCase`'s internal commit for streaming atomicity.
-- Free gameplay reserves Spark capacity before AI and commits the result and debit together in Application. The game controller keeps the existing commit for Admin and Premium creation.
+- Free gameplay reserves Spark capacity before AI and commits the result and debit together in Application. Character suggestions use the same policy and store the result for replay. The game controller keeps the existing commit for Admin and Premium adventure creation.
 - Registration saves the user and initial verification code with one Application-owned `CommitAsync()`; do not add another controller commit.
 - Existing-account verification/recovery flows use `ExecuteInTransactionAsync` and acquire the email lock before querying challenge state. The transaction owns saving/committing; do not nest transactions or manually commit/rollback inside it.
 - Google registration, linking and first-password creation own a single Application transaction. Atomically consume the browser/user/purpose-bound challenge with the protected change. Use the normalized-email lock for first-password creation and reload after the lock. Do not add a controller commit.

@@ -1,67 +1,43 @@
-using AutoMapper;
+using ei_back.Core.Application.Repository;
 using ei_back.Core.Application.UseCase.GameInfo.Dtos;
 using ei_back.Core.Application.UseCase.GameInfo.Interfaces;
-using ei_back.Core.Domain.Enums;
-using ei_back.Core.Application.Repository;
 using ei_back.Infrastructure.Exceptions.ExceptionTypes;
-using Microsoft.IdentityModel.Tokens;
 
-namespace ei_back.Core.Application.UseCase.GameInfo
+namespace ei_back.Core.Application.UseCase.GameInfo;
+
+public sealed class CreateGameInfoUseCase(IGameInfoRepository gameInfoRepository, IUnitOfWork unitOfWork)
+    : ICreateGameInfoUseCase
 {
-    public class CreateGameInfoUseCase : ICreateGameInfoUseCase
+    public Task<IEnumerable<GameInfoDto>> Handler(IEnumerable<GameInfoDto> gameInfoDtos, CancellationToken cancellationToken)
     {
-        private readonly IGameInfoRepository _gameInfoRepository;
-        private readonly ILogger<CreateGameInfoUseCase> _logger;
-        private readonly IMapper _mapper;
-        private readonly IUnitOfWork _unitOfWork;
+        var items = gameInfoDtos.ToList();
+        if (items.Count == 0 || items.Any(item => item is null))
+            throw new BadRequestException("At least one catalog entry is required.");
 
-        public CreateGameInfoUseCase(
-            IGameInfoRepository gameInfoRepository,
-            ILogger<CreateGameInfoUseCase> logger,
-            IMapper mapper,
-            IUnitOfWork unitOfWork)
+        return unitOfWork.ExecuteInTransactionAsync<IEnumerable<GameInfoDto>>(async ct =>
         {
-            _gameInfoRepository = gameInfoRepository;
-            _logger = logger;
-            _mapper = mapper;
-            _unitOfWork = unitOfWork;
-        }
+            await gameInfoRepository.AcquireWriteLockAsync(ct);
+            var additions = new List<Domain.Entity.GameInfo>(items.Count);
 
-        public async Task<IEnumerable<GameInfoDto>> Handler(IEnumerable<GameInfoDto> gameInfoDtos, CancellationToken cancellationToken)
-        {
-            List<InfoType> types = gameInfoDtos.Select(x => x.Type).Distinct().ToList();
-
-            List<Domain.Entity.GameInfo> existInfos = new();
-            foreach (var type in types)
+            foreach (var group in items.GroupBy(item => item.Type))
             {
-                List<string> values = gameInfoDtos.Where(x => x.Type.Equals(type)).Select(x => x.Value).ToList();
-                IEnumerable<Domain.Entity.GameInfo>? resultInfos = await _gameInfoRepository.GetItemsByValuesAndType(values, type, cancellationToken);
+                var existing = await gameInfoRepository.GetValuesAsync(group.Key, null, ct);
+                var keys = new HashSet<string>(existing.Select(GameInfoValidation.Key), StringComparer.OrdinalIgnoreCase);
+                foreach (var item in group)
+                {
+                    var value = item.Value?.Trim();
+                    if (GameInfoValidation.GetError(item.Type, value, legacy: true) is { } error)
+                        throw new BadRequestException($"Invalid catalog entry ({error}).");
 
-                if (!resultInfos.IsNullOrEmpty())
-                    existInfos.AddRange(resultInfos);
+                    if (!keys.Add(GameInfoValidation.Key(value!)))
+                        throw new BadRequestException($"The catalog entry already exists: [{item.Type}, {item.Value}].");
+
+                    additions.Add(new(item.Type, value!));
+                }
             }
 
-            if (!existInfos.IsNullOrEmpty())
-            {
-                _logger.LogError("Some values already exist in database.");
-
-                List<string> exitInfoText = existInfos.Select(x => $"{x.Type}, {x.Value}").ToList();
-                throw new BadRequestException($"The follow values already exist [type, value]: [{string.Join("], [", exitInfoText)}]");
-            }
-
-            List<Domain.Entity.GameInfo> gameInfos = gameInfoDtos.Select(x => _mapper.Map<Domain.Entity.GameInfo>(x)).ToList();
-            var gameInfoResult = await _gameInfoRepository.CreateRangeAsync(gameInfos, cancellationToken);
-
-            var changedItems = await _unitOfWork.CommitAsync(cancellationToken);
-
-            if (changedItems == 0)
-            {
-                var errorMessage = "Something went wrong while attempting to create game.";
-                _logger.LogError(errorMessage);
-                throw new InternalServerErrorException(errorMessage);
-            }
-
-            return gameInfoDtos;
-        }
+            await gameInfoRepository.CreateRangeAsync(additions, ct);
+            return items;
+        }, cancellationToken);
     }
 }

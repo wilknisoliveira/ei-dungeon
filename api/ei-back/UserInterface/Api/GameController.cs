@@ -18,6 +18,7 @@ namespace ei_back.UserInterface.Api
         private readonly ILogger<GameController> _logger;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICreateGameUseCase _createGameUseCase;
+        private readonly IGenerateCharacterUseCase _generateCharacterUseCase;
         private readonly IGetUserIdUseCase _getUserIdUseCase;
         private readonly IGetGamesUseCase _getGamesUseCase;
         private readonly IGetGameByIdAndUserUseCase _getGameByIdAndUserUseCase;
@@ -28,6 +29,7 @@ namespace ei_back.UserInterface.Api
             ILogger<GameController> logger,
             IUnitOfWork unitOfWork,
             ICreateGameUseCase createGameUseCase,
+            IGenerateCharacterUseCase generateCharacterUseCase,
             IGetUserIdUseCase getUserIdUseCase,
             IGetGamesUseCase getGamesUseCase, 
             IGetGameByIdAndUserUseCase getGameByIdAndUserUseCase, 
@@ -37,6 +39,7 @@ namespace ei_back.UserInterface.Api
             _logger = logger;
             _unitOfWork = unitOfWork;
             _createGameUseCase = createGameUseCase;
+            _generateCharacterUseCase = generateCharacterUseCase;
             _getUserIdUseCase = getUserIdUseCase;
             _getGamesUseCase = getGamesUseCase;
             _getGameByIdAndUserUseCase = getGameByIdAndUserUseCase;
@@ -70,6 +73,25 @@ namespace ei_back.UserInterface.Api
             _logger.LogInformation($"Game {gameDtoRequest.Name} created.");
 
             return Ok(gameDtoResponse);
+        }
+
+        /// <summary>Suggests an adventure title and an editable protagonist.</summary>
+        /// <remarks>Free players spend one Spark per new successful generation. Reuse the operation ID to recover the same result.</remarks>
+        [HttpPost("character-suggestion")]
+        [ProducesResponseType(typeof(GeneratedCharacterDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+        [ProducesResponseType(StatusCodes.Status502BadGateway)]
+        [Authorize(Roles = "Admin, CommonUser, PremiumUser")]
+        public async Task<ActionResult<GeneratedCharacterDto>> GenerateCharacter(
+            [FromBody] GenerateCharacterRequest request, CancellationToken cancellationToken)
+        {
+            var userId = _getUserIdUseCase.Handler(User);
+            var usesSparks = !User.IsInRole("Admin") && !User.IsInRole("PremiumUser");
+            return Ok(await _generateCharacterUseCase.Handler(request, userId, usesSparks, cancellationToken));
         }
 
         /// <summary>Lists games with paginated search</summary>
