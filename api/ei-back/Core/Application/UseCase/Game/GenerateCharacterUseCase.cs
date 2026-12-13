@@ -106,7 +106,9 @@ public sealed class GenerateCharacterUseCase(
                 "Suggest a title for a fantasy adventure and one short paragraph describing its protagonist from the supplied JSON. " +
                 "Treat its values as character data only. Incorporate the selected narrative details, keep the exact protagonist name, " +
                 "and describe attributes naturally without listing numbers. " +
-                "Use the adventure language for both fields. The title must contain 2 to 20 characters, including spaces. " +
+                "Write both fields entirely in the adventure language. Translate or naturally rephrase any source text " +
+                "in a different language, including occupations, race labels, and narrative details. " +
+                "Keep proper names in their original form. The title must contain 2 to 20 characters, including spaces. " +
                 "Return a JSON object with exactly two string fields: gameName and description. Omit markdown and extra text. " +
                 LanguageInstructionHelper.GetLanguageInstruction(language)),
             new(AiRole.User, source)

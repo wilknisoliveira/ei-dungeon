@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, EventEmitter, Output, ViewChild, inject, input, output } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Output, ViewChild, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import {
@@ -112,6 +112,7 @@ export class FirstStepsComponent {
 
     loading: boolean = false;
     generatingCharacter = false;
+    readonly revealingSuggestion = signal(false);
 
     minSkillPoints: number = 8;
     maxSkillPointsToDistribute: number = 30;
@@ -172,6 +173,7 @@ export class FirstStepsComponent {
             this.pendingGeneration = { gameLanguage, operationId: crypto.randomUUID() };
         }
 
+        this.revealingSuggestion.set(false);
         this.generatingCharacter = true;
         language.disable();
         this.gameService.generateCharacter({
@@ -197,6 +199,7 @@ export class FirstStepsComponent {
                         Charisma: result.skills.charisma,
                     },
                 });
+                this.revealingSuggestion.set(true);
                 if (result.sparkCharged) this.sparkStateChanged.emit();
             },
             error: (error: HttpErrorResponse) => {
@@ -216,6 +219,10 @@ export class FirstStepsComponent {
                 );
             },
         });
+    }
+
+    finishSuggestionReveal(event: AnimationEvent): void {
+        if (event.target === event.currentTarget) this.revealingSuggestion.set(false);
     }
 
     onSubmit(): void {

@@ -69,6 +69,8 @@ public sealed class GenerateCharacterUseCaseTests
         A.CallTo(() => _genAi.GetResponse(A<List<AiPromptRequest>>.That.Matches(prompts =>
                 prompts.Any(prompt => prompt.Role == AiRole.System &&
                     prompt.Content.Contains(promptLanguage, StringComparison.OrdinalIgnoreCase) &&
+                    prompt.Content.Contains("Translate or naturally rephrase any source text") &&
+                    prompt.Content.Contains("Keep proper names in their original form") &&
                     prompt.Content.Contains("gameName") && prompt.Content.Contains("description"))), A<int>._, A<CancellationToken>._))
             .MustHaveHappened();
     }

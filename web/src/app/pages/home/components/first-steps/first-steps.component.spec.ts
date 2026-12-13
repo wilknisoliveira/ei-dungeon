@@ -8,8 +8,9 @@ import { FirstStepsComponent } from './first-steps.component';
 import { AuthService } from 'src/app/service/auth/auth.service';
 import { GameService } from 'src/app/service/game/game.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { Game } from 'src/app/types/game/game';
+import { GeneratedCharacter } from 'src/app/types/game/generated-character';
 
 describe('FirstStepsComponent', () => {
     let component: FirstStepsComponent;
@@ -102,17 +103,34 @@ describe('FirstStepsComponent', () => {
             characterNameControl: 'Iris', characterDescriptionControl: 'Scout',
             characterRaceControl: 'Human',
         });
-        gameService.generateCharacter.and.returnValue(of({
+        const generation = new Subject<GeneratedCharacter>();
+        gameService.generateCharacter.and.returnValue(generation);
+        const balanceChanged = jasmine.createSpy('balance changed');
+        component.sparkStateChanged.subscribe(balanceChanged);
+        fixture.detectChanges();
+        const host: HTMLElement = fixture.nativeElement;
+        host.querySelector<HTMLButtonElement>('.random-fill-actions button')!.click();
+        fixture.detectChanges();
+        expect(host.querySelector('.random-fill-actions mat-icon.rolling-die')).not.toBeNull();
+        expect(host.querySelector('.form-grid.revealing-suggestion')).toBeNull();
+
+        generation.next({
             protagonistName: 'Neris Vell',
             gameName: 'Costa Perdida',
             protagonistDescription: 'Una exploradora.',
             protagonistRace: 'Elf',
             skills: { strength: 14, dexterity: 12, constitution: 13, intelligence: 15, wisdom: 10, charisma: 14 },
             sparkCharged: true,
-        }));
-        const balanceChanged = jasmine.createSpy('balance changed');
-        component.sparkStateChanged.subscribe(balanceChanged);
-        component.generateCharacter();
+        });
+        generation.complete();
+        fixture.detectChanges();
+
+        expect(host.querySelector('.random-fill-actions mat-icon.rolling-die')).toBeNull();
+        const formGrid = host.querySelector('.form-grid.revealing-suggestion');
+        expect(formGrid).not.toBeNull();
+        formGrid?.dispatchEvent(new AnimationEvent('animationend'));
+        fixture.detectChanges();
+        expect(host.querySelector('.form-grid.revealing-suggestion')).toBeNull();
 
         expect(gameService.generateCharacter).toHaveBeenCalledOnceWith({
             gameLanguage: 'Spanish', operationId: jasmine.any(String),

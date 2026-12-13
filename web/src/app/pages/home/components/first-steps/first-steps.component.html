@@ -5,7 +5,7 @@
     <div class="random-fill-actions">
         <button mat-stroked-button type="button" (click)="generateCharacter()"
             [disabled]="generatingCharacter || gameFormGroup.get('gameLanguageControl')?.invalid">
-            <mat-icon>casino</mat-icon>
+            <mat-icon [class.rolling-die]="generatingCharacter">casino</mat-icon>
             <span i18n="@@generateCharacterButton">Fill randomly</span>
             @if (isCommonUser) {
                 <span i18n="@@generateCharacterCost"> · 1 Spark</span>
@@ -20,7 +20,8 @@
         #gameNgForm="ngForm"
         (ngSubmit)="onSubmit()"
     >
-        <div class="form-grid">
+        <div class="form-grid" [class.revealing-suggestion]="revealingSuggestion()"
+            (animationend)="finishSuggestionReveal($event)">
             <mat-card class="section-card game-card">
                 <mat-card-content>
                     <mat-form-field>

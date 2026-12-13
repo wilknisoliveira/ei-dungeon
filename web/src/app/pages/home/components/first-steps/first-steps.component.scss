@@ -1,3 +1,15 @@
+@keyframes roll-character-die {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+@keyframes reveal-character-suggestion {
+    from {
+        opacity: 0.72;
+    }
+}
+
 .first-steps {
     width: 100%;
     padding-inline: clamp(1rem, 4vw, 3rem);
@@ -30,6 +42,16 @@
         flex-wrap: wrap;
         gap: 0.75rem;
         margin-block-end: 1.5rem;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .rolling-die {
+            animation: roll-character-die 850ms linear infinite;
+        }
+
+        .form-grid.revealing-suggestion {
+            animation: reveal-character-suggestion 220ms ease-out;
+        }
     }
 
     form {
