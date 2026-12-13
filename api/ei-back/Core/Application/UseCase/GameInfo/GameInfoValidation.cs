@@ -9,14 +9,14 @@ internal static class GameInfoValidation
 
     internal static string? GetError(InfoType type, string? value, bool legacy = false)
     {
-        if (!Enum.IsDefined(type))
+        if (!CharacterCatalogTypes.Active.Contains(type))
             return "invalid_type";
 
         if (string.IsNullOrWhiteSpace(value))
             return "blank";
 
         var minLength = type == InfoType.CharacterName && !legacy ? 4 : 1;
-        var maxLength = (int)type <= (int)InfoType.GameSystem || legacy ? 50 : 300;
+        var maxLength = type == InfoType.CharacterName || legacy ? 50 : 300;
         if (value.Length < minLength || value.Length > maxLength || value.Any(char.IsControl))
             return "invalid_length";
 

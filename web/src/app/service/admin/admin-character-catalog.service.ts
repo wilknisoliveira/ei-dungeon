@@ -41,7 +41,7 @@ export class AdminCharacterCatalogService {
         return this.http.post<{ deleted: number }>(`${this.url}/bulk-delete`, { ids });
     }
 
-    preview(source: CatalogSource, style?: string, quantity?: number) {
+    preview(source: 'skeeto', style?: string, quantity?: number) {
         return this.http.post<CatalogCandidate[]>(`${this.url}/import/preview`, { source, style, quantity });
     }
 

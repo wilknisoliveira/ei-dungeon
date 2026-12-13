@@ -14,26 +14,46 @@
             <input matInput [(ngModel)]="search" name="search">
         </mat-form-field>
         <button mat-stroked-button type="submit">Search</button>
-        <button mat-stroked-button type="button" (click)="adding = !adding" [disabled]="pending()">
-            {{ adding ? 'Close entry editor' : 'Add entry' }}
+        <button mat-stroked-button type="button" (click)="adding.set(!adding())"
+            [disabled]="pending() || readingBatchFile()">
+            {{ adding() ? 'Close JSON editor' : 'Add entries from JSON' }}
         </button>
     </form>
 
-    @if (adding) {
-        <form class="controls entry-editor" (ngSubmit)="addEntry()">
+    @if (adding()) {
+        <form class="entry-editor" (ngSubmit)="importBatch()">
+            <input #batchFile type="file" accept=".json,application/json" hidden (change)="loadBatchFile(batchFile)">
+            <div class="controls">
+                <button mat-stroked-button type="button" (click)="batchFile.click()"
+                    [disabled]="pending() || readingBatchFile()">Choose JSON file</button>
+                @if (readingBatchFile()) {
+                    <span role="status">Reading file…</span>
+                }
+                @if (batchFileError(); as error) {
+                    <span class="action-error" role="alert">{{ error }}</span>
+                }
+            </div>
             <mat-form-field appearance="outline">
-                <mat-label>Entry type</mat-label>
-                <mat-select [(ngModel)]="newType" name="newType">
-                    @for (type of types; track type.value) {
-                        <mat-option [value]="type.value">{{ type.label }}</mat-option>
+                <mat-label>Catalog entries (JSON)</mat-label>
+                <textarea matInput name="batchJson" rows="8" spellcheck="false"
+                    [ngModel]="batchJson()" (ngModelChange)="batchJson.set($event); batchFileError.set('')"
+                    [disabled]="pending() || readingBatchFile()"
+                    [attr.aria-invalid]="!!batch().error"
+                    [attr.aria-describedby]="batch().error ? 'catalog-json-error catalog-json-help' : 'catalog-json-help'"></textarea>
+            </mat-form-field>
+            @if (batch().error; as error) {
+                <p id="catalog-json-error" class="action-error" role="alert">{{ error }}</p>
+            }
+            <div id="catalog-json-help">
+                <p>Choose a JSON file or paste an array with 1 to 1,000 entries. Each entry needs a type and text.</p>
+                <p><code>{{ batchExample }}</code></p>
+                <p>Types:
+                    @for (type of types; track type.value; let last = $last) {
+                        <code>{{ type.value }}</code>{{ last ? '.' : ', ' }}
                     }
-                </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="search-field">
-                <mat-label>Entry text</mat-label>
-                <input matInput [(ngModel)]="newValue" name="newValue">
-            </mat-form-field>
-            <button mat-flat-button type="submit" [disabled]="pending() || !newValue.trim()">Save entry</button>
+                </p>
+            </div>
+            <button mat-flat-button type="submit" [disabled]="pending() || readingBatchFile() || !batch().items">Import JSON</button>
         </form>
     }
 
@@ -127,26 +147,22 @@
     <form class="controls" (ngSubmit)="preview()">
         <mat-form-field appearance="outline">
             <mat-label>Source</mat-label>
-            <mat-select [(ngModel)]="source" name="source" (selectionChange)="changeSource()" [disabled]="pending()">
-                <mat-option value="skeeto">{{ sources.skeeto }}</mat-option>
-                <mat-option value="ipip">{{ sources.ipip }}</mat-option>
-                <mat-option value="srd">{{ sources.srd }}</mat-option>
+            <mat-select [value]="source" [disabled]="pending()">
+                <mat-option [value]="source">{{ sources.skeeto }} — Character name</mat-option>
             </mat-select>
         </mat-form-field>
-        @if (source === 'skeeto') {
-            <mat-form-field appearance="outline">
-                <mat-label>Name style</mat-label>
-                <mat-select [(ngModel)]="style" name="style" [disabled]="pending()">
-                    <mat-option value="soft">Soft</mat-option>
-                    <mat-option value="sturdy">Sturdy</mat-option>
-                    <mat-option value="flowing">Flowing</mat-option>
-                </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="quantity-field">
-                <mat-label>Quantity</mat-label>
-                <input matInput type="number" min="1" max="100" step="1" [(ngModel)]="quantity" name="quantity" [disabled]="pending()">
-            </mat-form-field>
-        }
+        <mat-form-field appearance="outline">
+            <mat-label>Name style</mat-label>
+            <mat-select [(ngModel)]="style" name="style" [disabled]="pending()">
+                <mat-option value="soft">Soft</mat-option>
+                <mat-option value="sturdy">Sturdy</mat-option>
+                <mat-option value="flowing">Flowing</mat-option>
+            </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="quantity-field">
+            <mat-label>Quantity</mat-label>
+            <input matInput type="number" min="1" max="100" step="1" [(ngModel)]="quantity" name="quantity" [disabled]="pending()">
+        </mat-form-field>
         <button mat-stroked-button type="submit" [disabled]="pending()">Preview candidates</button>
     </form>
     @if (candidates.length) {
@@ -171,15 +187,6 @@
         </div>
         <button mat-flat-button type="button" (click)="importCandidates()"
             [disabled]="pending() || !candidates.some(isSelected)">Import selected</button>
-    }
-    @if (importResult; as result) {
-        @if (result.skipped.length) {
-            <ul>
-                @for (item of result.skipped; track item.index) {
-                    <li>Selected row {{ item.index + 1 }} — {{ skipReasons[item.reason] ?? item.reason }}</li>
-                }
-            </ul>
-        }
     }
 </section>
 

@@ -19,7 +19,7 @@ public sealed class ImportGameInfoUseCase(IGameInfoRepository gameInfoRepository
             for (var index = 0; index < request.Items.Length; index++)
             {
                 var item = request.Items[index];
-                if (item is null || !Enum.TryParse<InfoType>(item.Type, true, out var type) || !Enum.IsDefined(type))
+                if (item is null || !Enum.TryParse<InfoType>(item.Type, true, out var type) || !CharacterCatalogTypes.Active.Contains(type))
                 {
                     skipped.Add(new(index, "invalid_type"));
                     continue;
@@ -27,7 +27,8 @@ public sealed class ImportGameInfoUseCase(IGameInfoRepository gameInfoRepository
 
                 var value = item.Value?.Trim();
                 var error = GameInfoValidation.GetError(type, value);
-                if (error is null && !GameInfoValidation.IsSourceValid(type, item.Source, item.Reference, item.Attribution))
+                if (error is null && (item.Source is not (null or "skeeto") ||
+                    !GameInfoValidation.IsSourceValid(type, item.Source, item.Reference, item.Attribution)))
                     error = "invalid_source";
 
                 if (error is not null)

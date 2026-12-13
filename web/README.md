@@ -40,7 +40,7 @@ The account administration sections expose these operations:
 
 The user directory returns only ID and email. There is no administrative user-detail endpoint, audit dashboard, privacy-request workflow or global game/AI metrics view in this feature. The UI prevents deleting or demoting the last Admin according to loaded memberships and disables writes if membership cannot be determined. This protection exists only in the frontend; it does not prevent direct API calls or concurrent changes. Role changes take effect on subsequent JWT renewal, without forcing immediate logout or revocation.
 
-The English-only Character catalog section supports server-side text and type filters, individual edits and deletion of selected entries. Preview and edit candidates from Skeeto, IPIP and D&D SRD 5.2.1 before importing the selected rows. Results report added and skipped entries.
+The English-only Character catalog section supports server-side text and type filters, individual edits and deletion of selected entries. Preview and edit names from Skeeto before importing the selected rows, or paste a JSON batch with `type` and `value` to add entries in bulk. Results report added and skipped entries.
 
 Each page is loaded through its own route using `loadComponent`, without background preloading. `PagesModule` only organizes the routes. Visiting the landing page no longer loads Home, Settings and Admin implementations together; shared dependencies can still be shared. The landing remains prerendered, while authenticated routes render in the browser. Build size budgets are unchanged; code splitting is not a guarantee that every preexisting warning disappears.
 

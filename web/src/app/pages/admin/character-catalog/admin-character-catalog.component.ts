@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,7 +12,6 @@ import { Observable, Subscription, finalize } from 'rxjs';
 import {
     AdminCharacterCatalogService,
     CatalogCandidate,
-    CatalogImportResult,
     CatalogItem,
     CatalogSource,
 } from 'src/app/service/admin/admin-character-catalog.service';
@@ -37,18 +36,11 @@ export class AdminCharacterCatalogComponent implements OnInit {
         { value: 'Background', label: 'Background' },
         { value: 'Motivation', label: 'Motivation' },
         { value: 'Complication', label: 'Complication' },
-        { value: 'CharacterRace', label: 'Race' },
-        { value: 'CharacterClass', label: 'Class' },
-        { value: 'GameSystem', label: 'Game system' },
     ];
     readonly sources: Record<CatalogSource, string> = {
         skeeto: 'Skeeto Fantasy Name Generator',
         ipip: 'IPIP',
         srd: 'D&D SRD 5.2.1',
-    };
-    readonly skipReasons: Record<string, string> = {
-        blank: 'Blank value', invalid_type: 'Invalid type', invalid_length: 'Invalid length',
-        invalid_source: 'Invalid source information', duplicate: 'Already in the catalog or batch',
     };
     readonly items = signal<CatalogItem[]>([]);
     readonly selected = signal<ReadonlySet<string>>(new Set());
@@ -65,14 +57,16 @@ export class AdminCharacterCatalogComponent implements OnInit {
     private appliedSearch = '';
     deleteConfirmation = false;
     editing?: { id: string; value: string };
-    adding = false;
-    newType = 'Occupation';
-    newValue = '';
-    source: CatalogSource = 'skeeto';
+    readonly adding = signal(false);
+    readonly batchJson = signal('');
+    readonly readingBatchFile = signal(false);
+    readonly batchFileError = signal('');
+    readonly batchExample = '[{"type": "Occupation", "value": "Cartographer"}]';
+    readonly batch = computed(() => this.parseBatch(this.batchJson()));
+    readonly source = 'skeeto';
     style = 'soft';
     quantity: number | null = 20;
     candidates: (CatalogCandidate & { selected: boolean })[] = [];
-    importResult?: CatalogImportResult;
 
     ngOnInit(): void {
         this.load();
@@ -150,34 +144,92 @@ export class AdminCharacterCatalogComponent implements OnInit {
         }, 'The edit could not be saved. Check for duplicate or invalid text.');
     }
 
-    addEntry(): void {
-        if (!this.newValue.trim()) return;
-        this.run(this.catalog.importItems([{ type: this.newType, value: this.newValue }]), result => {
-            if (!result.inserted) {
-                this.actionError.set(this.skipReasons[result.skipped[0]?.reason] ?? 'Entry could not be added.');
+    async loadBatchFile(input: HTMLInputElement): Promise<void> {
+        const file = input.files?.[0];
+        input.value = '';
+        if (!file || this.pending() || this.readingBatchFile()) return;
+
+        this.batchFileError.set('');
+        if (!file.name.toLowerCase().endsWith('.json')) {
+            this.batchFileError.set('Choose a .json file.');
+            return;
+        }
+
+        this.readingBatchFile.set(true);
+        try {
+            const json = await file.text();
+            if (!json.trim()) {
+                this.batchFileError.set('The JSON file is empty.');
                 return;
             }
-            this.adding = false;
-            this.newValue = '';
-            this.status.set('Entry added.');
-            this.load();
-        }, 'The entry could not be added.');
+            this.batchJson.set(json);
+        } catch {
+            this.batchFileError.set('The JSON file could not be read.');
+        } finally {
+            this.readingBatchFile.set(false);
+        }
     }
 
-    changeSource(): void {
-        this.candidates = [];
-        this.importResult = undefined;
+    importBatch(): void {
+        if (this.readingBatchFile()) return;
+        const { items } = this.batch();
+        if (!items) return;
+
+        this.run(this.catalog.importItems(items), result => {
+            this.adding.set(false);
+            this.batchJson.set('');
+            this.batchFileError.set('');
+            this.status.set(`${result.inserted} added, ${result.skipped.length} skipped.`);
+            this.load();
+        }, 'The import could not be saved.');
+    }
+
+    private parseBatch(json: string): { items?: CatalogCandidate[]; error?: string } {
+        if (!json.trim()) return {};
+
+        let input: unknown;
+        try {
+            input = JSON.parse(json);
+        } catch {
+            return { error: 'Invalid JSON syntax. Check quotation marks, commas and brackets.' };
+        }
+
+        if (!Array.isArray(input) || input.length < 1 || input.length > 1000)
+            return { error: 'Enter a JSON array with 1 to 1,000 entries.' };
+
+        const items: CatalogCandidate[] = [];
+        for (const [index, entry] of input.entries()) {
+            const row = index + 1;
+            if (entry === null || typeof entry !== 'object' || Array.isArray(entry) ||
+                Object.keys(entry).length !== 2 || !Object.hasOwn(entry, 'type') || !Object.hasOwn(entry, 'value'))
+                return { error: `Item ${row} must contain exactly "type" and "value".` };
+
+            const { type, value } = entry as Record<string, unknown>;
+            if (typeof type !== 'string' || !this.types.some(option => option.value === type))
+                return { error: `Item ${row} has an unsupported type. Use a type from the list below.` };
+
+            if (typeof value !== 'string')
+                return { error: `Item ${row} requires text in "value".` };
+
+            const text = value.trim();
+            const min = type === 'CharacterName' ? 4 : 1;
+            const max = type === 'CharacterName' ? 50 : 300;
+            if (text.length < min || text.length > max || /[\u0000-\u001f\u007f-\u009f]/.test(text))
+                return { error: `Item ${row} must contain ${min}–${max} characters without control characters.` };
+
+            items.push({ type, value: text });
+        }
+        return { items };
     }
 
     preview(): void {
-        const useStyle = this.source === 'skeeto';
         const quantity = this.quantity;
-        if (useStyle && (quantity === null || !Number.isInteger(quantity) || quantity < 1 || quantity > 100)) {
+        if (quantity === null || !Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
             this.actionError.set('Enter a whole number from 1 to 100.');
             return;
         }
-        this.changeSource();
-        this.run(this.catalog.preview(this.source, useStyle ? this.style : undefined, useStyle ? quantity! : undefined),
+        this.candidates = [];
+        this.run(this.catalog.preview(this.source, this.style, quantity),
             candidates => {
                 this.candidates = candidates.map(candidate => ({ ...candidate, selected: true }));
                 this.status.set(`${candidates.length} candidates found.`);
@@ -191,7 +243,7 @@ export class AdminCharacterCatalogComponent implements OnInit {
             .map(({ selected, ...candidate }) => candidate);
         if (!items.length) return;
         this.run(this.catalog.importItems(items), result => {
-            this.importResult = result;
+            this.candidates = [];
             this.status.set(`${result.inserted} added, ${result.skipped.length} skipped.`);
             this.load();
         }, 'The import could not be saved.');

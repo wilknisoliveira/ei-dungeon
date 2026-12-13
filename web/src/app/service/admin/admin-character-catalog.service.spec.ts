@@ -54,8 +54,8 @@ describe('AdminCharacterCatalogService', () => {
 
     it('forwards a source failure without writing a batch', () => {
         const error = jasmine.createSpy('error');
-        service.preview('ipip').subscribe({ error });
-        http.expectOne(`${url}/import/preview`).flush({}, { status: 502, statusText: 'Bad Gateway' });
+        service.preview('skeeto').subscribe({ error });
+        http.expectOne(`${url}/import/preview`).flush({}, { status: 400, statusText: 'Bad Request' });
         expect(error).toHaveBeenCalledTimes(1);
     });
 });

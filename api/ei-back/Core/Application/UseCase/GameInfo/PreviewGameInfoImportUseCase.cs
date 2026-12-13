@@ -8,7 +8,7 @@ public sealed class PreviewGameInfoImportUseCase(ICharacterCatalogSource catalog
 {
     public Task<IReadOnlyList<GameInfoCandidate>> Handler(GameInfoImportPreview request, CancellationToken cancellationToken)
     {
-        if (request.Source is not ("skeeto" or "ipip" or "srd"))
+        if (request.Source != "skeeto")
             throw new BadRequestException("Unknown catalog source.");
 
         return catalogSource.PreviewAsync(request.Source, request.Style, request.Quantity, cancellationToken);

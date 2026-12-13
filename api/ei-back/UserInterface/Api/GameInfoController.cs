@@ -48,11 +48,10 @@ public class GameInfoController(
     public Task<GameInfoDeletionResult> DeleteSelected([FromBody] GameInfoDeletion request,
         CancellationToken cancellationToken) => deleteGameInfo.Handler(request, cancellationToken);
 
-    /// <summary>Prepares source candidates for review.</summary>
+    /// <summary>Prepares generated Skeeto names for review.</summary>
     [HttpPost("import/preview")]
     [ProducesResponseType(typeof(IReadOnlyList<GameInfoCandidate>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status502BadGateway)]
     public Task<IReadOnlyList<GameInfoCandidate>> PreviewImport([FromBody] GameInfoImportPreview request,
         CancellationToken cancellationToken) => previewGameInfoImport.Handler(request, cancellationToken);
 

@@ -156,11 +156,9 @@ The default seeded login is `admin@ei-dungeon.invalid` / `admin123`. Change the 
 
 ## Character Catalog
 
-Use **Administration → Character Catalog** to search, edit and delete catalog entries and import reviewed batches. IPIP preview fetches the [official personality item list](https://ipip.ori.org/newBigFive5broadKey.htm). Skeeto name generation runs locally. The D&D backgrounds are adapted from the release packaged with the API. Form generation queries the local catalog and uses the existing OpenRouter configuration to write both the adventure title and the character description in the selected game language.
+Use **Administration → Character Catalog** to search, edit and delete catalog entries and import reviewed batches. Skeeto name generation runs locally. Paste a JSON array of 1–1,000 objects with `type` and `value` to add entries in bulk. Form generation queries the local catalog and uses the existing OpenRouter configuration to write both the adventure title and the character description in the selected game language.
 
-The local name generator adapts patterns from [Skeeto Fantasy Name Generator](https://github.com/skeeto/fantasyname/tree/e5a475287902457dac09284fb681c13dfdd96715) under the [Unlicense](ei-back/Infrastructure/Services/CharacterCatalog/Skeeto.UNLICENSE). IPIP items are in the public domain.
-
-This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Catalog backgrounds are adaptations.
+The local name generator adapts patterns from [Skeeto Fantasy Name Generator](https://github.com/skeeto/fantasyname/tree/e5a475287902457dac09284fb681c13dfdd96715) under the [Unlicense](ei-back/Infrastructure/Services/CharacterCatalog/Skeeto.UNLICENSE).
 
 ## Free Sparks
 

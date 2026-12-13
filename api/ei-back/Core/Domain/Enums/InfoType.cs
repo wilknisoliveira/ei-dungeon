@@ -14,4 +14,13 @@ namespace ei_back.Core.Domain.Enums
         Motivation = 7,
         Complication = 8
     }
+
+    internal static class CharacterCatalogTypes
+    {
+        internal static readonly InfoType[] Active =
+        [
+            InfoType.CharacterName, InfoType.PersonalityTrait, InfoType.Occupation,
+            InfoType.Background, InfoType.Motivation, InfoType.Complication
+        ];
+    }
 }

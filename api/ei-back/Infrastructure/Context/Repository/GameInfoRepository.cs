@@ -23,7 +23,8 @@ public class GameInfoRepository : GenericRepository<GameInfo>, IGameInfoReposito
     public async Task<(List<GameInfo> Items, int Total)> SearchAsync(InfoType? type, string? search, int offset,
         int pageSize, CancellationToken cancellationToken)
     {
-        var query = _context.GameInfos.AsNoTracking();
+        var query = _context.GameInfos.AsNoTracking()
+            .Where(entry => CharacterCatalogTypes.Active.Contains(entry.Type));
         if (type.HasValue)
             query = query.Where(entry => entry.Type == type.Value);
 

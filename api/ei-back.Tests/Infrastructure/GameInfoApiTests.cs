@@ -10,7 +10,6 @@ using ei_back.Core.Application.UseCase.GameInfo.Dtos;
 using ei_back.Core.Domain.Enums;
 using ei_back.Infrastructure.Context;
 using ei_back.Infrastructure.Exceptions;
-using ei_back.Infrastructure.Exceptions.ExceptionTypes;
 using ei_back.Infrastructure.Extensions;
 using ei_back.UserInterface.Api;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -40,11 +39,9 @@ public sealed class GameInfoApiTests
         var marker = Guid.NewGuid().ToString("N");
         var sourceValue = $"{marker} É curioso";
         var source = A.Fake<ICharacterCatalogSource>();
-        A.CallTo(() => source.PreviewAsync("ipip", null, null, A<CancellationToken>._))
+        A.CallTo(() => source.PreviewAsync("skeeto", null, null, A<CancellationToken>._))
             .Returns(Task.FromResult<IReadOnlyList<GameInfoCandidate>>(
-                [new(InfoType.PersonalityTrait, sourceValue, "ipip", "https://ipip.ori.org/", null)]));
-        A.CallTo(() => source.PreviewAsync("srd", null, null, A<CancellationToken>._))
-            .Throws(new BadGatewayException("Source unavailable."));
+                [new(InfoType.CharacterName, sourceValue, "skeeto", "https://github.com/skeeto/fantasyname", null)]));
 
         await using var app = await StartAsync(source);
         using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
@@ -54,11 +51,11 @@ public sealed class GameInfoApiTests
             (await client.GetAsync(Path)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
             Authenticate(client, "CommonUser");
             (await client.GetAsync(Path)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
-            (await client.PostAsJsonAsync($"{Path}/import/preview", new { source = "ipip" }))
+            (await client.PostAsJsonAsync($"{Path}/import/preview", new { source = "skeeto" }))
                 .StatusCode.Should().Be(HttpStatusCode.Forbidden);
             Authenticate(client, "Admin");
 
-            var previewResponse = await client.PostAsJsonAsync($"{Path}/import/preview", new { source = "ipip" });
+            var previewResponse = await client.PostAsJsonAsync($"{Path}/import/preview", new { source = "skeeto" });
             previewResponse.StatusCode.Should().Be(HttpStatusCode.OK);
             var preview = (await previewResponse.Content.ReadFromJsonAsync<GameInfoCandidate[]>(Json))!;
             preview.Should().ContainSingle().Which.Value.Should().Be(sourceValue);
@@ -68,10 +65,11 @@ public sealed class GameInfoApiTests
             {
                 Items =
                 [
-                    new() { Type = "PersonalityTrait", Value = $"  {sourceValue}  ", Source = "ipip", Reference = preview[0].Reference },
-                    new() { Type = "PersonalityTrait", Value = $"{marker} E\u0301 CURIOSO" },
+                    new() { Type = "CharacterName", Value = $"  {sourceValue}  ", Source = "skeeto", Reference = preview[0].Reference },
+                    new() { Type = "CharacterName", Value = $"{marker} E\u0301 CURIOSO" },
                     new() { Type = "PersonalityTrait", Value = "   " },
-                    new() { Type = "Unknown", Value = sourceValue },
+                    new() { Type = "CharacterRace", Value = sourceValue },
+                    new() { Type = "Background", Value = sourceValue, Source = "srd", Reference = "https://www.dndbeyond.com/srd", Attribution = "Test credit" },
                     new() { Type = "PersonalityTrait", Value = $"{marker} Pregunta con frecuencia" },
                     new() { Type = "PersonalityTrait", Value = $"{marker} Friendly" },
                     new() { Type = "PersonalityTrait", Value = $"{marker} Decisive" },
@@ -82,27 +80,37 @@ public sealed class GameInfoApiTests
             var imported = await ImportAsync(client, batch);
             imported.Inserted.Should().Be(6);
             imported.Skipped.Should().Equal(new GameInfoImportSkip(1, "duplicate"),
-                new GameInfoImportSkip(2, "blank"), new GameInfoImportSkip(3, "invalid_type"));
+                new GameInfoImportSkip(2, "blank"), new GameInfoImportSkip(3, "invalid_type"),
+                new GameInfoImportSkip(4, "invalid_source"));
             (await ImportAsync(client, batch)).Inserted.Should().Be(0);
 
             var initial = await ReadPageAsync(client, marker, pageSize: 5);
             initial.Total.Should().Be(6);
             initial.Items.Should().HaveCount(5);
             var complete = await ReadPageAsync(client, marker);
-            var sourced = complete.Items.Single(entry => entry.Source == "ipip");
+            var sourced = complete.Items.Single(entry => entry.Source == "skeeto");
             sourced.Value.Should().Be(sourceValue);
-            var replacement = $"{marker} Escuta com atenção";
+            var replacement = $"{marker} Atento";
             var editedResponse = await client.PutAsJsonAsync($"{Path}/{sourced.Id}", new { value = replacement });
             editedResponse.StatusCode.Should().Be(HttpStatusCode.OK);
             var edited = (await editedResponse.Content.ReadFromJsonAsync<GameInfoItem>(Json))!;
             edited.Value.Should().Be(replacement);
-            edited.Source.Should().Be("ipip");
+            edited.Source.Should().Be("skeeto");
             edited.Reference.Should().Be(preview[0].Reference);
 
             var wrongType = await client.GetFromJsonAsync<GameInfoPage>($"{Path}?type=Background&search={marker}", Json);
             wrongType!.Total.Should().Be(0);
-            (await client.PostAsJsonAsync($"{Path}/import/preview", new { source = "srd" }))
-                .StatusCode.Should().Be(HttpStatusCode.BadGateway);
+            foreach (var retiredSource in new[] { "srd", "ipip" })
+                (await client.PostAsJsonAsync($"{Path}/import/preview", new { source = retiredSource }))
+                    .StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            await using (var context = VerificationTestSupport.Open())
+            {
+                context.GameInfos.Add(new(InfoType.CharacterRace, $"{marker} Legacy"));
+                await context.SaveChangesAsync();
+            }
+            (await ReadPageAsync(client, marker)).Total.Should().Be(6);
+            (await client.GetAsync($"{Path}?type=CharacterRace")).StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
             var ids = complete.Items.Where(entry => entry.Id != sourced.Id).Select(entry => entry.Id).ToArray();
             var deletionResponse = await client.PostAsJsonAsync($"{Path}/bulk-delete", new { ids });
@@ -125,7 +133,7 @@ public sealed class GameInfoApiTests
     }
 
     private static async Task<GameInfoPage> ReadPageAsync(HttpClient client, string marker, int pageSize = 25) =>
-        (await client.GetFromJsonAsync<GameInfoPage>($"{Path}?type=PersonalityTrait&search={marker}&pageSize={pageSize}", Json))!;
+        (await client.GetFromJsonAsync<GameInfoPage>($"{Path}?search={marker}&pageSize={pageSize}", Json))!;
 
     private static async Task<GameInfoImportResult> ImportAsync(HttpClient client, GameInfoImportBatch batch)
     {

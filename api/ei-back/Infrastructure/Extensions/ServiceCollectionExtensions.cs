@@ -64,11 +64,7 @@ namespace ei_back.Infrastructure.Extensions
         public static IServiceCollection AddServices(this IServiceCollection services)
         {
             services.AddSingleton(TimeProvider.System);
-            services.AddHttpClient<ICharacterCatalogSource, CharacterCatalogSource>(client =>
-            {
-                client.Timeout = TimeSpan.FromSeconds(10);
-                client.MaxResponseContentBufferSize = 256 * 1024;
-            });
+            services.AddScoped<ICharacterCatalogSource, CharacterCatalogSource>();
             services.AddOptions<SparkOptions>().BindConfiguration("Sparks");
             services.AddOptions<AdministrativeNotificationOptions>()
                 .BindConfiguration(AdministrativeNotificationOptions.SectionName)
