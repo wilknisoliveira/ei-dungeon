@@ -1335,24 +1335,32 @@
         <target>Retenção e exclusão da conta</target>
       </trans-unit>
       <trans-unit id="privacyDeletionText" datatype="html">
-        <source>You can delete your account in Settings. This removes your account, adventures, and the support tickets you opened from the active database. Earlier copies can remain in backups, and some information can remain in operational logs or with service providers under their applicable retention rules. The beta’s production backup retention period is still being confirmed for the published Policy.</source>
-        <target>Você pode excluir sua conta em Configurações. Isso remove sua conta, suas aventuras e os chamados que você abriu do banco de dados ativo. Cópias anteriores podem permanecer em backups, e algumas informações podem continuar em registros operacionais ou com provedores do serviço, conforme as regras de retenção aplicáveis. O prazo de retenção dos backups de produção do beta ainda está sendo confirmado para a publicação desta Política.</target>
+        <source>You can delete your account in Settings. This removes your account, adventures, and the support tickets you opened from the active database. Earlier copies may remain in local production database backups for 30 days from the date the backup was made. Backups that reach this age are removed during daily cleanup. Some information may remain in operational logs or with service providers under their applicable retention rules.</source>
+        <target>Você pode excluir sua conta em Configurações. Isso remove sua conta, suas aventuras e os chamados que você abriu do banco de dados ativo. Cópias anteriores podem permanecer nos backups locais do banco de produção por 30 dias a partir da data em que o backup foi criado. A rotina diária remove os backups que atingem esse prazo. Algumas informações podem permanecer em registros operacionais ou com provedores do serviço, conforme as regras de retenção aplicáveis.</target>
       </trans-unit>
       <trans-unit id="privacyProvidersTitle" datatype="html">
         <source>External processing and location</source>
         <target>Processamento externo e localização</target>
       </trans-unit>
       <trans-unit id="privacyProvidersText" datatype="html">
-        <source>External providers may process data outside your country. This draft describes the flow to OpenRouter and its model providers. The production rules for provider retention, model training, and processing regions are still being confirmed for the published Policy.</source>
-        <target>Provedores externos podem processar dados fora do seu país. Esta minuta descreve o fluxo para o OpenRouter e seus provedores de modelo. As regras efetivas de retenção, treinamento de modelos e regiões de processamento em produção ainda estão sendo confirmadas para a publicação desta Política.</target>
+        <source>OpenRouter routes game requests to model providers that generate responses. The model and the provider may change. We have disabled OpenRouter’s optional logging of prompt and response content. OpenRouter still processes request metadata such as the model, provider, and token counts.</source>
+        <target>O OpenRouter encaminha solicitações do jogo a provedores de IA que geram as respostas. O modelo e o provedor podem variar. Desativamos o registro opcional do conteúdo dos prompts e das respostas no OpenRouter. O OpenRouter ainda processa metadados das solicitações, como modelo, provedor e contagem de tokens.</target>
+      </trans-unit>
+      <trans-unit id="privacyProviderRetention" datatype="html">
+        <source>The provider and endpoint that process each request determine whether prompts and responses are retained, for how long, and for what purposes, such as monitoring for abuse. Our OpenRouter settings block paid endpoints that allow training on request data.</source>
+        <target>O provedor e o endpoint que processam cada solicitação definem se os prompts e as respostas são armazenados, por quanto tempo e para quais finalidades, como o monitoramento de abuso. Nossa configuração no OpenRouter bloqueia endpoints pagos que permitem treinamento com dados das solicitações.</target>
+      </trans-unit>
+      <trans-unit id="privacyProviderRegion" datatype="html">
+        <source>We use the global OpenRouter endpoint. Processing may take place outside your country, and the service does not limit these requests to a specific region.</source>
+        <target>Usamos o endpoint global do OpenRouter. O processamento pode ocorrer fora do seu país, e o serviço não restringe essas solicitações a uma região específica.</target>
       </trans-unit>
       <trans-unit id="privacyRightsTitle" datatype="html">
         <source>Privacy requests and contact</source>
         <target>Pedidos de privacidade e contato</target>
       </trans-unit>
       <trans-unit id="privacyRightsText" datatype="html">
-        <source>You can contact the EI Dungeon team to ask about your data or request confirmation of processing, access, correction, or deletion, as applicable. The team may need to confirm your identity before acting on a request. If you cannot sign in, you can use the developer’s email address below.</source>
-        <target>Você pode entrar em contato com a equipe do EI Dungeon para tirar dúvidas ou pedir confirmação do tratamento, acesso, correção ou exclusão dos seus dados, conforme o caso. A equipe pode precisar confirmar sua identidade antes de atender ao pedido. Se não conseguir entrar no jogo, use o e-mail do desenvolvedor abaixo.</target>
+        <source>Wilknis Oliveira, the developer of EI Dungeon, is responsible for processing personal data. Use the email address below to ask about your data or request confirmation of processing, access, correction, or deletion, as applicable. We may need to verify your identity before acting on a request.</source>
+        <target>Wilknis Oliveira, desenvolvedor do EI Dungeon, é o responsável pelo tratamento dos dados pessoais. Use o e-mail abaixo para tirar dúvidas ou solicitar confirmação do tratamento, acesso, correção ou exclusão dos seus dados, conforme o caso. Podemos precisar confirmar sua identidade antes de atender à solicitação.</target>
       </trans-unit>
       <trans-unit id="generateCharacterButton" datatype="html">
         <source>Fill randomly</source>

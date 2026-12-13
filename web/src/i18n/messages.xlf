@@ -2570,19 +2570,25 @@
         <source>Retention and account deletion</source>
       </trans-unit>
       <trans-unit id="privacyDeletionText" datatype="html">
-        <source>You can delete your account in Settings. This removes your account, adventures, and the support tickets you opened from the active database. Earlier copies can remain in backups, and some information can remain in operational logs or with service providers under their applicable retention rules. The beta’s production backup retention period is still being confirmed for the published Policy.</source>
+        <source>You can delete your account in Settings. This removes your account, adventures, and the support tickets you opened from the active database. Earlier copies may remain in local production database backups for 30 days from the date the backup was made. Backups that reach this age are removed during daily cleanup. Some information may remain in operational logs or with service providers under their applicable retention rules.</source>
       </trans-unit>
       <trans-unit id="privacyProvidersTitle" datatype="html">
         <source>External processing and location</source>
       </trans-unit>
       <trans-unit id="privacyProvidersText" datatype="html">
-        <source>External providers may process data outside your country. This draft describes the flow to OpenRouter and its model providers. The production rules for provider retention, model training, and processing regions are still being confirmed for the published Policy.</source>
+        <source>OpenRouter routes game requests to model providers that generate responses. The model and the provider may change. We have disabled OpenRouter’s optional logging of prompt and response content. OpenRouter still processes request metadata such as the model, provider, and token counts.</source>
+      </trans-unit>
+      <trans-unit id="privacyProviderRetention" datatype="html">
+        <source>The provider and endpoint that process each request determine whether prompts and responses are retained, for how long, and for what purposes, such as monitoring for abuse. Our OpenRouter settings block paid endpoints that allow training on request data.</source>
+      </trans-unit>
+      <trans-unit id="privacyProviderRegion" datatype="html">
+        <source>We use the global OpenRouter endpoint. Processing may take place outside your country, and the service does not limit these requests to a specific region.</source>
       </trans-unit>
       <trans-unit id="privacyRightsTitle" datatype="html">
         <source>Privacy requests and contact</source>
       </trans-unit>
       <trans-unit id="privacyRightsText" datatype="html">
-        <source>You can contact the EI Dungeon team to ask about your data or request confirmation of processing, access, correction, or deletion, as applicable. The team may need to confirm your identity before acting on a request. If you cannot sign in, you can use the developer’s email address below.</source>
+        <source>Wilknis Oliveira, the developer of EI Dungeon, is responsible for processing personal data. Use the email address below to ask about your data or request confirmation of processing, access, correction, or deletion, as applicable. We may need to verify your identity before acting on a request.</source>
       </trans-unit>
       <trans-unit id="toggleColorTheme" datatype="html">
         <source>Toggle color theme</source>

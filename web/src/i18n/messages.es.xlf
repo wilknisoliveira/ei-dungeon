@@ -1335,24 +1335,32 @@
         <target>Conservación y eliminación de la cuenta</target>
       </trans-unit>
       <trans-unit id="privacyDeletionText" datatype="html">
-        <source>You can delete your account in Settings. This removes your account, adventures, and the support tickets you opened from the active database. Earlier copies can remain in backups, and some information can remain in operational logs or with service providers under their applicable retention rules. The beta’s production backup retention period is still being confirmed for the published Policy.</source>
-        <target>Puedes eliminar tu cuenta en Configuración. Esto elimina tu cuenta, tus aventuras y los tickets de soporte que abriste de la base de datos activa. Pueden quedar copias anteriores en copias de seguridad, y cierta información puede permanecer en registros operativos o en manos de proveedores del servicio según las reglas de conservación aplicables. El plazo de conservación de las copias de seguridad de producción de la beta aún se está confirmando para la publicación de esta Política.</target>
+        <source>You can delete your account in Settings. This removes your account, adventures, and the support tickets you opened from the active database. Earlier copies may remain in local production database backups for 30 days from the date the backup was made. Backups that reach this age are removed during daily cleanup. Some information may remain in operational logs or with service providers under their applicable retention rules.</source>
+        <target>Puedes eliminar tu cuenta en Configuración. Esto elimina tu cuenta, tus aventuras y los tickets de soporte que abriste de la base de datos activa. Los datos anteriores pueden permanecer en las copias de seguridad locales de la base de datos de producción durante 30 días desde la creación de la copia. La limpieza diaria elimina las copias que alcanzan ese plazo. Cierta información puede permanecer en los registros operativos o en manos de los proveedores del servicio según las reglas de conservación aplicables.</target>
       </trans-unit>
       <trans-unit id="privacyProvidersTitle" datatype="html">
         <source>External processing and location</source>
         <target>Procesamiento externo y ubicación</target>
       </trans-unit>
       <trans-unit id="privacyProvidersText" datatype="html">
-        <source>External providers may process data outside your country. This draft describes the flow to OpenRouter and its model providers. The production rules for provider retention, model training, and processing regions are still being confirmed for the published Policy.</source>
-        <target>Los proveedores externos pueden procesar datos fuera de tu país. Este borrador describe el flujo hacia OpenRouter y sus proveedores de modelos. Las reglas de conservación, entrenamiento de modelos y regiones de procesamiento en producción aún se están confirmando para la publicación de esta Política.</target>
+        <source>OpenRouter routes game requests to model providers that generate responses. The model and the provider may change. We have disabled OpenRouter’s optional logging of prompt and response content. OpenRouter still processes request metadata such as the model, provider, and token counts.</source>
+        <target>OpenRouter dirige las solicitudes del juego a proveedores de IA que generan las respuestas. El modelo y el proveedor pueden variar. Hemos desactivado el registro opcional del contenido de las instrucciones y respuestas en OpenRouter. OpenRouter sigue procesando metadatos de las solicitudes, como el modelo, el proveedor y la cantidad de tokens.</target>
+      </trans-unit>
+      <trans-unit id="privacyProviderRetention" datatype="html">
+        <source>The provider and endpoint that process each request determine whether prompts and responses are retained, for how long, and for what purposes, such as monitoring for abuse. Our OpenRouter settings block paid endpoints that allow training on request data.</source>
+        <target>El proveedor y el endpoint que procesan cada solicitud determinan si se conservan las instrucciones y respuestas, durante cuánto tiempo y con qué fines, como la supervisión de abusos. Nuestra configuración en OpenRouter bloquea los endpoints de pago que permiten entrenar con los datos de las solicitudes.</target>
+      </trans-unit>
+      <trans-unit id="privacyProviderRegion" datatype="html">
+        <source>We use the global OpenRouter endpoint. Processing may take place outside your country, and the service does not limit these requests to a specific region.</source>
+        <target>Utilizamos el endpoint global de OpenRouter. El tratamiento puede realizarse fuera de tu país y el servicio no restringe estas solicitudes a una región concreta.</target>
       </trans-unit>
       <trans-unit id="privacyRightsTitle" datatype="html">
         <source>Privacy requests and contact</source>
         <target>Solicitudes de privacidad y contacto</target>
       </trans-unit>
       <trans-unit id="privacyRightsText" datatype="html">
-        <source>You can contact the EI Dungeon team to ask about your data or request confirmation of processing, access, correction, or deletion, as applicable. The team may need to confirm your identity before acting on a request. If you cannot sign in, you can use the developer’s email address below.</source>
-        <target>Puedes contactar al equipo de EI Dungeon para hacer preguntas o solicitar confirmación del tratamiento, acceso, corrección o eliminación de tus datos, según corresponda. El equipo puede necesitar confirmar tu identidad antes de atender una solicitud. Si no puedes acceder al juego, usa el correo del desarrollador que aparece abajo.</target>
+        <source>Wilknis Oliveira, the developer of EI Dungeon, is responsible for processing personal data. Use the email address below to ask about your data or request confirmation of processing, access, correction, or deletion, as applicable. We may need to verify your identity before acting on a request.</source>
+        <target>Wilknis Oliveira, desarrollador de EI Dungeon, es responsable del tratamiento de los datos personales. Usa el correo electrónico que aparece abajo para hacer preguntas o solicitar confirmación del tratamiento, acceso, corrección o eliminación de tus datos, según corresponda. Es posible que necesitemos verificar tu identidad antes de atender una solicitud.</target>
       </trans-unit>
       <trans-unit id="generateCharacterButton" datatype="html">
         <source>Fill randomly</source>

@@ -16,13 +16,15 @@
     <p i18n="@@privacyBrowserText">EI Dungeon uses browser storage to remember preferences such as language and theme. A cookie keeps you signed in and can remain in your browser after you close it if you select the option to stay signed in. A separate temporary cookie ties Google sign-in to the browser that initiated it. The service keeps operational logs to diagnose problems and monitor account and game operations. Some log entries may contain identifiers, such as the email used at registration.</p>
 
     <h2 i18n="@@privacyDeletionTitle">Retention and account deletion</h2>
-    <p i18n="@@privacyDeletionText">You can delete your account in Settings. This removes your account, adventures, and the support tickets you opened from the active database. Earlier copies can remain in backups, and some information can remain in operational logs or with service providers under their applicable retention rules. The beta’s production backup retention period is still being confirmed for the published Policy.</p>
+    <p i18n="@@privacyDeletionText">You can delete your account in Settings. This removes your account, adventures, and the support tickets you opened from the active database. Earlier copies may remain in local production database backups for 30 days from the date the backup was made. Backups that reach this age are removed during daily cleanup. Some information may remain in operational logs or with service providers under their applicable retention rules.</p>
 
     <h2 i18n="@@privacyProvidersTitle">External processing and location</h2>
-    <p i18n="@@privacyProvidersText">External providers may process data outside your country. This draft describes the flow to OpenRouter and its model providers. The production rules for provider retention, model training, and processing regions are still being confirmed for the published Policy.</p>
+    <p i18n="@@privacyProvidersText">OpenRouter routes game requests to model providers that generate responses. The model and the provider may change. We have disabled OpenRouter’s optional logging of prompt and response content. OpenRouter still processes request metadata such as the model, provider, and token counts.</p>
+    <p i18n="@@privacyProviderRetention">The provider and endpoint that process each request determine whether prompts and responses are retained, for how long, and for what purposes, such as monitoring for abuse. Our OpenRouter settings block paid endpoints that allow training on request data.</p>
+    <p i18n="@@privacyProviderRegion">We use the global OpenRouter endpoint. Processing may take place outside your country, and the service does not limit these requests to a specific region.</p>
 
     <h2 i18n="@@privacyRightsTitle">Privacy requests and contact</h2>
-    <p i18n="@@privacyRightsText">You can contact the EI Dungeon team to ask about your data or request confirmation of processing, access, correction, or deletion, as applicable. The team may need to confirm your identity before acting on a request. If you cannot sign in, you can use the developer’s email address below.</p>
+    <p i18n="@@privacyRightsText">Wilknis Oliveira, the developer of EI Dungeon, is responsible for processing personal data. Use the email address below to ask about your data or request confirmation of processing, access, correction, or deletion, as applicable. We may need to verify your identity before acting on a request.</p>
 
     <p><a href="mailto:wilknis.pro@outlook.com" i18n="@@landingFooterDeveloperContact">Contact the developer</a></p>
     <p><a routerLink="/terms" i18n="@@termsTitle">Terms of Use</a></p>
