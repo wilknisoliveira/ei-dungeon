@@ -72,8 +72,9 @@ export class GoogleAuthService {
         return view;
     }
 
-    async signin(credential: GoogleCredential, rememberMe = false): Promise<void> {
-        await this.auth.loginWithGoogle(credential, rememberMe);
+    async signin(credential: GoogleCredential, rememberMe = false, acceptedTermsVersion?: string): Promise<void> {
+        const request = acceptedTermsVersion ? { ...credential, acceptedTermsVersion } : credential;
+        await this.auth.loginWithGoogle(request, rememberMe);
     }
 
     async link(credential: GoogleCredential): Promise<void> {
@@ -92,6 +93,8 @@ export class GoogleAuthService {
                 return $localize`:@@googleRegistrationRequired:To use this email address, complete traditional registration and verify your email. You can then link Google in Settings.`;
             case 'google_link_required':
                 return $localize`:@@googleLinkRequired:Sign in to your existing account, then link Google in Settings.`;
+            case 'terms_version_outdated':
+                return $localize`:@@termsVersionOutdated:The Terms of Use have changed. Reload this page and review the current terms before signing up.`;
             case 'google_email_mismatch':
                 return $localize`:@@googleEmailMismatch:Select the Google Account with the same email as your EI Dungeon account.`;
             case 'google_link_conflict':

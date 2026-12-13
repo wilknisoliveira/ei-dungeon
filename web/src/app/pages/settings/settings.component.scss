@@ -122,6 +122,12 @@ mat-drawer-content {
     margin-bottom: 1.5rem;
 }
 
+.legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
 .info-row {
     display: flex;
     justify-content: space-between;

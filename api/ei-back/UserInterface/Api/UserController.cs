@@ -43,11 +43,13 @@ namespace ei_back.UserInterface.Api
         /// Request body (UserDtoRequest):
         ///   - Password (string, 8-50 characters, required)
         ///   - Email (string, valid email format, required)
+        ///   - AcceptedTermsVersion (string, current Terms version, required to create an account)
         ///
         /// Response 200 (UserDtoResponse):
         ///   - Email (string)
         ///
-        /// Response 400: Email is already registered or validation fails.
+        /// Response 400: Email is already registered, validation fails, or Terms
+        /// acceptance is missing (terms_acceptance_required) or outdated (terms_version_outdated).
         ///
         /// Password is BCrypt-hashed server-side. Duplicate email returns
         /// a generic "Invalid registration data." message to prevent user

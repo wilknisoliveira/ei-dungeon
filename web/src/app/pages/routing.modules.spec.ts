@@ -28,6 +28,14 @@ describe('Public email routes', () => {
         expect(harness.routeNativeElement?.querySelector('meta[name="robots"]')).toBeNull();
     });
 
+    it('opens both legal documents directly without a session', async () => {
+        const harness = await RouterTestingHarness.create();
+        await harness.navigateByUrl('/terms');
+        expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Terms of Use');
+        await harness.navigateByUrl('/privacy');
+        expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Privacy Policy');
+    });
+
     it('opens both recovery pages directly without a session', async () => {
         const harness = await RouterTestingHarness.create();
         await harness.navigateByUrl('/forgot-password', ForgotPasswordComponent);
@@ -41,7 +49,7 @@ describe('Page loading and access policy', () => {
     it('defines one lazy loader per page without direct component references', () => {
         expect(routes.map(route => route.path)).toEqual([
             'login', 'forgot-password', 'reset-password', 'email-verification',
-            'signup', 'settings', 'home', 'support-tickets', 'admin', '',
+            'signup', 'terms', 'privacy', 'settings', 'home', 'support-tickets', 'admin', '',
         ]);
         for (const route of routes) {
             expect(route.component).toBeUndefined();
@@ -75,7 +83,7 @@ describe('Page loading and access policy', () => {
     });
 
     it('preserves existing public routes and Home/Settings role policy', () => {
-        for (const path of ['', 'signup', 'email-verification', 'forgot-password', 'reset-password']) {
+        for (const path of ['', 'signup', 'email-verification', 'forgot-password', 'reset-password', 'terms', 'privacy']) {
             expect(routes.find(route => route.path === path)?.canActivate).toBeUndefined();
         }
         expect(routes.find(route => route.path === 'login')?.canActivate).toEqual([AuthGuard]);

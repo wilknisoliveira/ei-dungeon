@@ -1,3 +1,4 @@
+import { getSupportTicketId } from 'src/app/types/support-tickets/support-ticket';
 import { GoogleAuthService } from 'src/app/service/auth/google-auth.service';
 import { GoogleCredential } from 'src/app/types/auth/google-auth';
 import { GoogleSigninButtonComponent } from 'src/app/shared/google-signin-button/google-signin-button.component';
@@ -7,6 +8,8 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { RegistrationTermsFlowService } from 'src/app/service/auth/registration-terms-flow.service';
+import { TERMS_VERSION } from 'src/app/types/auth/user-signup';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { EmailAuthFlowService } from 'src/app/service/auth/email-auth-flow.service';
@@ -39,6 +42,7 @@ export class SignupComponent {
     readonly google = inject(GoogleAuthService);
     googleAction = '';
 
+    private readonly termsFlow = inject(RegistrationTermsFlowService);
     private readonly flow = inject(EmailAuthFlowService);
     private readonly route = inject(ActivatedRoute);
     error = '';
@@ -47,7 +51,9 @@ export class SignupComponent {
     formGroup: FormGroup;
     loading: boolean = false;
 
-    get sparksIntent(): Record<string, string> | null {
+    get returnIntent(): Record<string, string> | null {
+        const ticket = getSupportTicketId(this.route.snapshot.queryParamMap.get('ticket'));
+        if (ticket) return { ticket };
         return this.route.snapshot.queryParamMap.get('sparks') === '1' ? { sparks: '1' } : null;
     }
 
@@ -76,13 +82,17 @@ export class SignupComponent {
         this.hideConfirmation.set(true);
         this.loading = true;
         this.googleAction = '';
+        this.error = '';
         try {
-            await this.google.signin(credential);
-            await this.continueTo('/home');
+            if (await this.termsFlow.signInWithGoogle(credential, false)) {
+                await this.continueTo('/home');
+            }
         } catch (error) {
-            this.error = this.google.message(error);
             const code = error instanceof HttpErrorResponse ? error.error?.code : '';
-            this.googleAction = code === 'google_registration_required' ? 'signup' : code === 'google_link_required' ? 'login' : '';
+            if (!this.handleOutdatedTerms(code)) {
+                this.error = this.google.message(error);
+                this.googleAction = code === 'google_registration_required' ? 'signup' : code === 'google_link_required' ? 'login' : '';
+            }
         } finally {
             this.loading = false;
             this.changeDetector.markForCheck();
@@ -98,22 +108,39 @@ export class SignupComponent {
         this.hideConfirmation.set(true);
         this.loading = true;
         this.error = '';
+        const { email, password } = this.formGroup.getRawValue();
         try {
-            const result = await this.authService.signup({ email: this.formGroup.value.email.trim(), password: this.formGroup.value.password });
+            if (!await this.termsFlow.confirm()) return;
+            const result = await this.authService.signup({
+                email: email.trim(),
+                password,
+                acceptedTermsVersion: TERMS_VERSION,
+            });
             this.flow.registered(result.email);
             await this.continueTo('/email-verification');
         } catch (error) {
-            this.error = error instanceof HttpErrorResponse && error.status === 400
-                ? $localize`:@@registrationFailure:Could not create your account. Check your registration details and try again.`
-                : this.flow.error(error, 'verification').message;
+            const code = error instanceof HttpErrorResponse ? error.error?.code : '';
+            if (!this.handleOutdatedTerms(code)) {
+                this.error = error instanceof HttpErrorResponse && error.status === 400
+                    ? $localize`:@@registrationFailure:Could not create your account. Check your registration details and try again.`
+                    : this.flow.error(error, 'verification').message;
+            }
         } finally {
             this.loading = false;
             this.changeDetector.markForCheck();
         }
     }
 
+    private handleOutdatedTerms(code: string): boolean {
+        if (code !== 'terms_version_outdated') return false;
+
+        this.error = $localize`:@@termsVersionOutdated:The Terms of Use have changed. Reload this page and review the current terms before signing up.`;
+        return true;
+    }
+
     private continueTo(path: string): Promise<boolean> {
-        const queryParams = this.sparksIntent;
-        return queryParams ? this.router.navigate([path], { queryParams }) : this.router.navigate([path]);
+        const queryParams = this.returnIntent;
+        const destination = path === '/home' && queryParams?.['ticket'] ? '/support-tickets' : path;
+        return queryParams ? this.router.navigate([destination], { queryParams }) : this.router.navigate([destination]);
     }
 }

@@ -31,11 +31,13 @@ public class GoogleSigninUseCase(IUserRepository userRepository,
             await verificationCodeRepository.AcquireLockAsync(normalized, ct);
             if (await userRepository.FindByEmail(normalized, ct) != null)
                 throw Error("google_link_required");
+            var acceptedTermsVersion = RegistrationTerms.ValidateVersion(request.AcceptedTermsVersion);
             var now = DateTimeOffset.UtcNow;
             var user = new UserEntity(identity.Email!.Trim(), null, UserRole.CommonUser)
             {
                 Id = Guid.NewGuid(), NormalizedEmail = normalized, EmailVerifiedAt = now,
-                CreatedAt = now, UpdatedAt = now
+                CreatedAt = now, UpdatedAt = now,
+                AcceptedTermsVersion = acceptedTermsVersion, TermsAcceptedAtUtc = now
             };
             await userRepository.CreateAsync(user, ct);
             authFlowService.AddLink(user.Id, identity.Subject);

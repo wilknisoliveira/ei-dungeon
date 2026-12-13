@@ -1,10 +1,18 @@
 section {
+    position: relative;
     min-height: 100vh;
     overflow-y: auto;
 
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+section > app-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
 }
 
 .main-container {

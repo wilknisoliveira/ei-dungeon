@@ -135,6 +135,17 @@ describe('GoogleAuthService', () => {
             expect(TestBed.inject(AuthService).getAuthToken()).toBe('application-token');
         });
     }
+    it('includes the Terms version when Google is used for signup', async () => {
+        spyOnProperty(navigator, 'locks').and.returnValue(undefined as unknown as LockManager);
+        const acceptedTermsVersion = '2026-12-06-beta';
+        const pending = service.signin(proof, false, acceptedTermsVersion);
+        const request = http.expectOne(environment.api + '/api/user/auth/google');
+
+        expect(request.request.body).toEqual({ ...proof, rememberMe: false, acceptedTermsVersion });
+        request.flush({ authenticated: true, accessToken: 'application-token' });
+        await pending;
+    });
+
     it('keeps authenticated proof operations out of public auth context', async () => {
         const linked = service.link(proof);
         const link = http.expectOne(environment.api + '/api/user/auth/google/link');

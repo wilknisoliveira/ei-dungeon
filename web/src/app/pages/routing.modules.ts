@@ -26,6 +26,14 @@ export const routes: Routes = [
         loadComponent: () => import('./signup/signup.component').then(module => module.SignupComponent),
     },
     {
+        path: 'terms',
+        loadComponent: () => import('./legal/terms.component').then(module => module.TermsComponent),
+    },
+    {
+        path: 'privacy',
+        loadComponent: () => import('./legal/privacy.component').then(module => module.PrivacyComponent),
+    },
+    {
         path: 'settings',
         loadComponent: () => import('./settings/settings.component').then(module => module.SettingsComponent),
         canActivate: [AuthGuard, HasRoleGuard],

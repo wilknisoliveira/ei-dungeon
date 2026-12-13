@@ -1,3 +1,4 @@
+import { RegistrationTermsFlowService } from 'src/app/service/auth/registration-terms-flow.service';
 import { GoogleAuthService } from 'src/app/service/auth/google-auth.service';
 import { GoogleCredential } from 'src/app/types/auth/google-auth';
 import { GoogleSigninButtonComponent } from 'src/app/shared/google-signin-button/google-signin-button.component';
@@ -42,6 +43,7 @@ export class AuthComponent {
     readonly google = inject(GoogleAuthService);
     googleAction = '';
 
+    private readonly termsFlow = inject(RegistrationTermsFlowService);
     private readonly flow = inject(EmailAuthFlowService);
     private readonly route = inject(ActivatedRoute);
     readonly error = signal('');
@@ -69,12 +71,14 @@ export class AuthComponent {
         this.hidePassword.set(true);
         this.loading.set(true);
         this.googleAction = '';
+        this.error.set('');
         try {
-            await this.google.signin(credential, this.userLogin.rememberMe);
-            await this.continueTo('/home');
+            if (await this.termsFlow.signInWithGoogle(credential, this.userLogin.rememberMe)) {
+                await this.continueTo('/home');
+            }
         } catch (error) {
-            this.error.set(this.google.message(error));
             const code = error instanceof HttpErrorResponse ? error.error?.code : '';
+            this.error.set(this.google.message(error));
             this.googleAction = code === 'google_registration_required' ? 'signup' : code === 'google_link_required' ? 'login' : '';
         } finally {
             this.loading.set(false);

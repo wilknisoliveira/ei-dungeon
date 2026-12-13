@@ -22,6 +22,7 @@ namespace ei_back.Infrastructure.Exceptions
         {
             (int statusCode, string errorMessage) = exception switch
             {
+                TermsAcceptanceException terms => (StatusCodes.Status400BadRequest, terms.Message),
                 GoogleAuthenticationException google => (google.Code switch
                 {
                     "google_unavailable" => StatusCodes.Status503ServiceUnavailable,
@@ -58,6 +59,7 @@ namespace ei_back.Infrastructure.Exceptions
             
             if (exception is ei_back.Core.Domain.DomainExceptions.EmailVerificationRequiredException)
                 exceptionResponse.Code = "email_verification_required";
+            if (exception is TermsAcceptanceException termsError) exceptionResponse.Code = termsError.Code;
             if (exception is GoogleAuthenticationException googleError) exceptionResponse.Code = googleError.Code;
             if (exception is SparkOperationException sparkError) exceptionResponse.Code = sparkError.Code;
             if (exception is SupportTicketException ticketError) exceptionResponse.Code = ticketError.Code;

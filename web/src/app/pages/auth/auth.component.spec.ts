@@ -1,6 +1,8 @@
 import { AuthService } from 'src/app/service/auth/auth.service';
 import { EmailAuthFlowService } from 'src/app/service/auth/email-auth-flow.service';
 import { SESSION_STORAGE } from 'src/app/core/storage/app-storage';
+import { RegistrationTermsFlowService } from 'src/app/service/auth/registration-terms-flow.service';
+import { TERMS_VERSION } from 'src/app/types/auth/user-signup';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -99,6 +101,39 @@ describe('AuthComponent', () => {
         ]);
     });
 
+    it('confirms the Terms for a new Google identity and retries the same proof', async () => {
+        const route = TestBed.inject(ActivatedRoute);
+        spyOnProperty(route.snapshot, 'queryParamMap').and.returnValue(convertToParamMap({ sparks: '1' }));
+        const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+        const confirm = spyOn(TestBed.inject(RegistrationTermsFlowService), 'confirm').and.resolveTo(true);
+        const signin = spyOn(component.google, 'signin').and.returnValues(
+            Promise.reject(new HttpErrorResponse({ status: 400, error: { code: 'terms_acceptance_required' } })),
+            Promise.resolve(),
+        );
+        const credential = { challengeId: 'challenge', credential: 'signed-credential' };
+
+        await component.onGoogle(credential);
+
+        expect(signin).toHaveBeenCalledWith(credential, false);
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(signin).toHaveBeenCalledWith(credential, false, TERMS_VERSION);
+        expect(navigate).toHaveBeenCalledOnceWith(['/home'], { queryParams: { sparks: '1' } });
+    });
+
+    it('stops a new Google signup when the terms dialog is dismissed', async () => {
+        const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+        spyOn(TestBed.inject(RegistrationTermsFlowService), 'confirm').and.resolveTo(false);
+        const signin = spyOn(component.google, 'signin').and.rejectWith(
+            new HttpErrorResponse({ status: 400, error: { code: 'terms_acceptance_required' } }),
+        );
+
+        await component.onGoogle({ challengeId: 'challenge', credential: 'signed-credential' });
+
+        expect(signin).toHaveBeenCalledTimes(1);
+        expect(navigate).not.toHaveBeenCalled();
+        expect(component.loading()).toBeFalse();
+    });
+
     it('restores a Guild Mail link after email or Google sign-in', async () => {
         const ticket = '3617ec15-fae5-4cfc-a613-ddc845970b80';
         const route = TestBed.inject(ActivatedRoute);
@@ -156,7 +191,7 @@ describe('AuthComponent', () => {
         submit();
         await fixture.whenStable();
         expect(fixture.nativeElement.querySelector('mat-spinner')).not.toBeNull();
-        expect(fixture.nativeElement.querySelector('form')).toBeNull();
+        expect(fixture.nativeElement.querySelector('form button[type="submit"]').disabled).toBeTrue();
 
         rejectLogin(new HttpErrorResponse({ status: 401 }));
         await onSubmit.calls.mostRecent().returnValue;

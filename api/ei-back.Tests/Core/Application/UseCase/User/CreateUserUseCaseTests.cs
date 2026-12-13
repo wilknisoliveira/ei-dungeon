@@ -1,3 +1,5 @@
+using ei_back.Core.Application.Utils;
+using ei_back.Core.Domain.DomainExceptions;
 using ei_back.Core.Application.Service.Verification.Interfaces;
 using AutoMapper;
 using ei_back.Core.Application.Repository;
@@ -33,7 +35,7 @@ namespace ei_back.Tests.Core.Application.UseCase.User
             var mapper = A.Fake<IMapper>();
             var unitOfWork = A.Fake<IUnitOfWork>();
             var flow = A.Fake<IVerificationFlowService>();
-            var request = new UserDtoRequest { Email = "new@example.com", Password = "password123" };
+            var request = new UserDtoRequest { Email = "new@example.com", Password = "password123", AcceptedTermsVersion = RegistrationTerms.CurrentVersion };
             var user = new UserEntity(request.Email, request.Password, UserRole.CommonUser);
             A.CallTo(() => users.FindByEmail(A<string>._, A<CancellationToken>._)).Returns((UserEntity?)null);
             A.CallTo(() => mapper.Map<UserEntity>(request)).Returns(user);
@@ -63,12 +65,25 @@ namespace ei_back.Tests.Core.Application.UseCase.User
             A.CallTo(() => unitOfWork.CommitAsync(CancellationToken.None)).MustHaveHappenedOnceExactly();
             FakeItEasy.Fake.GetCalls(unitOfWork).Should().NotContain(call => call.Method.Name == "ExecuteInTransactionAsync");
         }
+        [Theory]
+        [InlineData(null, "terms_acceptance_required")]
+        [InlineData("", "terms_acceptance_required")]
+        [InlineData("previous", "terms_version_outdated")]
+        public async Task Handler_WithoutCurrentAcceptance_DoesNotCreateUser(string? version, string expectedCode)
+        {
+            var request = new UserDtoRequest { Email = "new@example.com", Password = "password123", AcceptedTermsVersion = version };
+            Func<Task> act = () => _useCase.Handler(request);
+            (await act.Should().ThrowAsync<TermsAcceptanceException>()).Which.Code.Should().Be(expectedCode);
+            A.CallTo(() => _userRepository.CreateAsync(A<UserEntity>._, A<CancellationToken>._)).MustNotHaveHappened();
+        }
+
         [Fact]
         public async Task Handler_WhenEmailAlreadyExists_ThrowsBadRequestException()
         {
             var request = new UserDtoRequest
             {
                 Password = "pass123",
+                AcceptedTermsVersion = RegistrationTerms.CurrentVersion,
                 Email = "e@e.com"
             };
             var existingUser = new UserEntity("e@e.com", "hash", UserRole.CommonUser);
@@ -87,6 +102,7 @@ namespace ei_back.Tests.Core.Application.UseCase.User
             var request = new UserDtoRequest
             {
                 Password = "pass123",
+                AcceptedTermsVersion = RegistrationTerms.CurrentVersion,
                 Email = "new@test.com"
             };
 
@@ -112,6 +128,8 @@ namespace ei_back.Tests.Core.Application.UseCase.User
 
             result.Should().Be(response);
             mappedUser.Role.Should().Be(UserRole.CommonUser);
+            mappedUser.AcceptedTermsVersion.Should().Be(RegistrationTerms.CurrentVersion);
+            mappedUser.TermsAcceptedAtUtc.Should().Be(mappedUser.CreatedAt);
         }
     }
 }

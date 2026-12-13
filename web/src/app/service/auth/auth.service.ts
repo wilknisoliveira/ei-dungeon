@@ -51,7 +51,7 @@ export class AuthService {
         return this.signIn('signin', userLogin);
     }
 
-    loginWithGoogle(credential: GoogleCredential, rememberMe: boolean): Promise<TokenObject> {
+    loginWithGoogle(credential: GoogleCredential & { acceptedTermsVersion?: string }, rememberMe: boolean): Promise<TokenObject> {
         return this.signIn('google', { ...credential, rememberMe });
     }
 

@@ -1,3 +1,4 @@
+using ei_back.Core.Application.Utils;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
@@ -77,7 +78,7 @@ public class EmailLocalizationApiTests
         await app.StartAsync();
         using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
         if (header != null) client.DefaultRequestHeaders.TryAddWithoutValidation("Accept-Language", header);
-        var signup = await client.PostAsJsonAsync("/api/user", new { userName = "player", fullName = "Player Name", email = "player@example.com", password = "password123" });
+        var signup = await client.PostAsJsonAsync("/api/user", new { userName = "player", fullName = "Player Name", email = "player@example.com", password = "password123", acceptedTermsVersion = RegistrationTerms.CurrentVersion });
         signup.StatusCode.Should().Be(HttpStatusCode.OK);
         culture.Should().Be(language);
         captured!.Subject.Should().Contain(verificationSubject);

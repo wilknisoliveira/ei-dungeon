@@ -18,6 +18,8 @@ namespace ei_back.Core.Domain.Entity
         public string Email { get; set; } = string.Empty;
         public string NormalizedEmail { get; set; } = string.Empty;
         public DateTimeOffset? EmailVerifiedAt { get; set; }
+        public string? AcceptedTermsVersion { get; set; }
+        public DateTimeOffset? TermsAcceptedAtUtc { get; set; }
         public string? Password { get; set; }
         public UserRole Role { get; set; }
 

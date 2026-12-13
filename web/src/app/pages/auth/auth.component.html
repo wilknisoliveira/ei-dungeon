@@ -1,6 +1,6 @@
 <section class="atmospheric-bg">
     <app-loading [isLoading]="loading()"></app-loading>
-    <div class="main-container" *ngIf="!loading()">
+    <div class="main-container" [attr.aria-busy]="loading()">
         <div class="login">
             <div class="header-actions">
                 <div class="language-button">
@@ -51,13 +51,14 @@
                 </mat-form-field>
 
                 <mat-checkbox [(ngModel)]="userLogin.rememberMe" name="rememberMe" i18n="@@rememberMe">Keep me signed in on this browser</mat-checkbox>
+
                 <a class="login__forgot-password" routerLink="/forgot-password" i18n="@@forgotPasswordLink">Forgot password?</a>
                 <div class="login-button">
                     <button
                         type="submit"
                         mat-flat-button
                         color="primary"
-                        [disabled]="form.form.invalid"
+                        [disabled]="loading() || form.form.invalid"
                         i18n="@@loginButton"
                     >
                         Login
