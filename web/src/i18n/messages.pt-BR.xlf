@@ -1238,10 +1238,6 @@
         <source>The Terms of Use have changed. Reload this page and review the current terms before signing up.</source>
         <target>Os Termos de Uso mudaram. Recarregue a página e confira os termos atuais antes de se cadastrar.</target>
       </trans-unit>
-      <trans-unit id="legalDraftNotice" datatype="html">
-        <source>Draft for review before publication.</source>
-        <target>Minuta para revisão antes da publicação.</target>
-      </trans-unit>
       <trans-unit id="termsScopeTitle" datatype="html">
         <source>The game and these Terms</source>
         <target>O jogo e estes Termos</target>

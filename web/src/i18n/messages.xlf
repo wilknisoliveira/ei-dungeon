@@ -2497,9 +2497,6 @@
           <context context-type="linenumber">130</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="legalDraftNotice" datatype="html">
-        <source>Draft for review before publication.</source>
-      </trans-unit>
       <trans-unit id="termsScopeTitle" datatype="html">
         <source>The game and these Terms</source>
       </trans-unit>
