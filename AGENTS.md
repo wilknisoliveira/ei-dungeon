@@ -21,6 +21,27 @@ When the task matches a skill listed here or in an affected module's guide, read
 
 - [ci-cd-and-automation](.agents/skills/ci-cd-and-automation/SKILL.md) for changes to GitHub Actions, build and publish pipelines, automated quality gates, or deployment workflows.
 
+## Stripe Integration
+
+Use the [official Stripe plugin for Codex](https://docs.stripe.com/agents/plugin.md#codex) for work on the EI Dungeon Stripe integration. The plugin supplies Stripe-maintained skills and configures the [official Stripe MCP server](https://docs.stripe.com/mcp.md). Keep these instructions in this guide and use the skills supplied by the plugin.
+
+If an attempt to use a Stripe skill or MCP tool fails, check whether the official Stripe plugin is installed and enabled and whether the requested skill or MCP server is available.
+
+- If the plugin is not installed, tell the user what is missing and ask them to run `codex plugin add stripe@openai-curated` in the project directory. If the plugin is disabled, ask the user to enable it. If it is enabled and the skill or tool still does not appear, ask the user to reload Codex or start a new session, then retry.
+- If the MCP server is available but requires authentication, direct the user to complete Stripe OAuth when prompted. Verify the connection again after authentication. Use a Stripe sandbox for integration development and testing.
+- If plugin setup fails and the capabilities are still unavailable after a reload, explain the failure and offer the official manual fallback. Install the [Stripe skills](https://docs.stripe.com/skills.md) with `npx skills add https://docs.stripe.com -g -a codex`. If the Stripe MCP server is missing, add it with `codex mcp add stripe --url https://mcp.stripe.com` and authenticate with `codex mcp login stripe`. Keep standalone skills in the user's local Codex setup.
+
+### Official Stripe plugin skills
+
+The table covers four skills from the official Stripe plugin. The plugin includes other skills that are not documented here. Consult the plugin's skill descriptions when another Stripe workflow is relevant.
+
+| Skill | When to use it |
+| --- | --- |
+| `stripe-best-practices` | Plan, build, test, or review a Stripe integration, including API selection, Checkout, Billing, Tax, API keys, webhooks, and sandbox strategy. |
+| `stripe-implementation-planner` | Choose Stripe products and design a new integration or a major expansion. Use the official MCP planner with the business context before implementation. |
+| `stripe-docs` | Find and verify Stripe documentation, API parameters, events, and integration examples. |
+| `metronome` | Design, build, or review a Metronome integration for usage metering, contracts, credits, usage-based billing, or invoice synchronization with Stripe. |
+
 ## Codex Subagents
 
 Use the repository's custom subagents when their expertise helps with investigation, implementation, or review:
