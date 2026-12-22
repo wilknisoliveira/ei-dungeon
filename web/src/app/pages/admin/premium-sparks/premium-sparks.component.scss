@@ -1,6 +1,66 @@
-section { overflow-wrap: anywhere; }
-dl, form { display: grid; gap: .8rem; }
-dd { margin: 0; font-weight: bold; }
-input { width: 5em; font-size: 1rem; }
-input, button { min-height: 44px; }
-@media (min-width: 42rem) { dl { grid-template-columns: 1fr 1fr; } }
+:host {
+    display: block;
+}
+
+.dashboard,
+.dashboard-section,
+form {
+    display: grid;
+    gap: 1rem;
+}
+
+.dashboard-section {
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: var(--mat-sys-corner-medium);
+    background: var(--mat-sys-surface-container-low);
+    overflow-wrap: anywhere;
+}
+
+h3,
+p,
+.metrics {
+    margin: 0;
+}
+
+h3 {
+    font: var(--mat-sys-title-large);
+}
+
+.metrics,
+.settings-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 0.75rem;
+}
+
+.metrics > div {
+    padding: 1rem;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: var(--mat-sys-corner-medium);
+    background: var(--mat-sys-surface-container);
+}
+
+dd {
+    margin: 0.35rem 0 0;
+    font: var(--mat-sys-title-large);
+}
+
+dt,
+.reading {
+    color: var(--mat-sys-on-surface-variant);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    button {
+        min-height: 44px;
+    }
+}
+
+.error {
+    color: var(--mat-sys-error);
+}

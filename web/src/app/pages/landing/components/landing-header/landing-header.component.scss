@@ -43,10 +43,13 @@
     display: flex;
     align-items: center;
     gap: clamp(0.35rem, 2vw, 0.85rem);
+
+    a {
+        min-height: 44px;
+    }
 }
 
 .signin {
-    min-height: 44px;
     display: inline-flex;
     align-items: center;
     white-space: nowrap;

@@ -77,6 +77,8 @@ body.theme-light {
 // ─── Global Styles ──────────────────────────────────────────────────────────
 
 body {
+    @include mat.system-level-shape($dark-theme);
+
     margin: 0;
     height: 100vh;
     font-family: Manrope, "Helvetica Neue", sans-serif;

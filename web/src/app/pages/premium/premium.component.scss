@@ -1,9 +1,89 @@
-:host { display: block; height: 100dvh; overflow: auto; color: var(--mat-sys-on-surface); background: radial-gradient(ellipse at top, var(--mat-sys-primary-container), transparent 36rem), var(--mat-sys-surface); }
-main { max-width: 38rem; margin: auto; padding: 1rem; line-height: 1.55; overflow-wrap: anywhere; }
-nav { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; }
-a { color: var(--mat-sys-primary); }
-h1, h2, nav { font-family: 'Averia Serif Libre', serif; }
-h1 { font-size: clamp(1.8rem,6vw,3rem); line-height: 1.12; }
-summary, button, a { cursor: pointer; min-height: 44px; height: auto; }
-details { padding: .8rem 0; border-top: 1px solid var(--mat-sys-outline-variant); }
-summary { font-weight: bold; }
+:host {
+    display: block;
+    height: 100dvh;
+    overflow: auto;
+}
+
+main {
+    min-height: 100%;
+    color: var(--mat-sys-on-surface);
+}
+
+.premium-shell {
+    max-width: 46rem;
+    margin-inline: auto;
+    padding: 0 clamp(1rem, 5vw, 2rem) 2rem;
+    overflow-wrap: anywhere;
+}
+
+header {
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    color: var(--mat-sys-tertiary);
+    font: var(--mat-sys-label-large);
+    letter-spacing: 0.1em;
+    text-decoration: none;
+}
+
+.comparison {
+    margin-block: 2rem 1.25rem;
+
+    h2 {
+        font: var(--mat-sys-headline-small);
+        margin: 0 0 0.75rem;
+    }
+
+    p {
+        color: var(--mat-sys-on-surface-variant);
+        font: var(--mat-sys-body-medium);
+    }
+}
+
+details {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-body-medium);
+
+    &[open] {
+        padding-bottom: 0.75rem;
+    }
+
+    a {
+        color: var(--mat-sys-primary);
+    }
+}
+
+summary {
+    padding-block: 0.875rem;
+    min-height: 2.75rem;
+    color: var(--mat-sys-on-surface);
+    font: var(--mat-sys-title-small);
+    cursor: pointer;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.actions button,
+.actions a,
+.region-credit a {
+    min-height: 2.75rem;
+    height: auto;
+    max-width: 100%;
+    text-align: center;
+}
+
+.region-credit {
+    margin-bottom: 0;
+    text-align: end;
+}

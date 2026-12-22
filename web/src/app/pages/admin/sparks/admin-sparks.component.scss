@@ -37,6 +37,10 @@
     color: var(--mat-sys-on-surface-variant);
 }
 
+.coverage-notice {
+    border-inline-start: 3px solid var(--mat-sys-tertiary);
+}
+
 .metrics,
 .settings-fields {
     display: grid;

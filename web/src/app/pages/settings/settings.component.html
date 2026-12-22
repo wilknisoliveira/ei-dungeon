@@ -20,28 +20,34 @@
                     <mat-icon fontIcon="close"></mat-icon>
                 </button>
             </div>
-            <mat-nav-list>
-                <mat-list-item
+            <mat-action-list>
+                <button mat-list-item type="button" class="section-link"
                     [class.active]="activeSection === 'account'"
+                    [attr.aria-current]="activeSection === 'account' ? 'true' : null"
                     (click)="selectSection('account')"
                 >
                     <mat-icon matListItemIcon fontIcon="person"></mat-icon>
-                    <span i18n="@@accountMenuItem">Account</span>
-                </mat-list-item>
-                <mat-list-item
+                    <span matListItemTitle i18n="@@accountMenuItem">Account</span>
+                </button>
+                <button mat-list-item type="button" class="section-link"
                     [class.active]="activeSection === 'security'"
+                    [attr.aria-current]="activeSection === 'security' ? 'true' : null"
                     (click)="selectSection('security')"
                 >
                     <mat-icon matListItemIcon fontIcon="lock"></mat-icon>
-                    <span i18n="@@securityMenuItem">Security</span>
-                </mat-list-item>
+                    <span matListItemTitle i18n="@@securityMenuItem">Security</span>
+                </button>
                 @if (showSubscription) {
-                    <button mat-list-item (click)="selectSection('subscription')" [class.active]="activeSection === 'subscription'">
-                        <mat-icon matListItemIcon>auto_awesome</mat-icon>
-                        <span i18n="@@premiumMysubscription">My subscription</span>
+                    <button mat-list-item type="button" class="section-link"
+                        [class.active]="activeSection === 'subscription'"
+                        [attr.aria-current]="activeSection === 'subscription' ? 'true' : null"
+                        (click)="selectSection('subscription')"
+                    >
+                        <mat-icon matListItemIcon fontIcon="auto_awesome"></mat-icon>
+                        <span matListItemTitle i18n="@@premiumMysubscription">My subscription</span>
                     </button>
                 }
-            </mat-nav-list>
+            </mat-action-list>
         </mat-drawer>
 
         <mat-drawer-content>
@@ -306,7 +312,9 @@
                     </div>
                 </div>
                 @if (activeSection === 'subscription' && showSubscription) {
-                    <app-premium-offer mode="settings" />
+                    <div class="section-content">
+                        <app-premium-offer class="settings-card" mode="settings" />
+                    </div>
                 }
             </main>
         </mat-drawer-content>

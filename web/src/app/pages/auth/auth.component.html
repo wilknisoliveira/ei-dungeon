@@ -10,13 +10,16 @@
                     <app-theme-toggle></app-theme-toggle>
                 </div>
             </div>
-            @if (premiumPrice; as offer) {
-                <p><span i18n="@@premiumSignintosubscribetoPremium">Sign in to subscribe to Premium</span> · {{ offer.amount / 100 | currency:offer.currency:'code' }} <span i18n="@@premiumpermonth">per month</span></p>
-            }
             <div class="title">
                 <span class="wordmark" i18n="@@appWordmark">EI-DUNGEON</span>
             </div>
             <div class="description" i18n="@@loginDescription">Log in to your account</div>
+            @if (premiumPrice; as offer) {
+                <p class="auth-offer">
+                    <span i18n="@@premiumSignintosubscribetoPremium">Sign in to subscribe to Premium</span>
+                    <strong>{{ offer.amount / 100 | currency:offer.currency:'code' }} <span i18n="@@premiumpermonth">per month</span></strong>
+                </p>
+            }
 
             <form (ngSubmit)="onSubmit()" #form="ngForm">
                 <mat-form-field class="example-full-width">

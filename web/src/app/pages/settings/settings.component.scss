@@ -53,11 +53,11 @@ mat-drawer {
     margin-top: 0.25rem;
 }
 
-mat-nav-list {
+mat-action-list {
     padding-top: 0.5rem;
 }
 
-mat-list-item {
+.section-link {
     color: var(--mat-sys-on-surface-variant);
     cursor: pointer;
     transition: background-color 0.15s;
@@ -76,7 +76,8 @@ mat-list-item {
         color: var(--mat-sys-secondary);
     }
 
-    mat-icon {
+    mat-icon,
+    [matListItemTitle] {
         color: inherit;
     }
 }
@@ -102,7 +103,7 @@ mat-drawer-content {
 
 .settings-card {
     background: var(--mat-sys-surface-container);
-    padding: 2rem;
+    padding: clamp(1rem, 5vw, 2rem);
     border: solid 1px
         color-mix(in srgb, var(--mat-sys-outline) 30%, transparent);
     border-radius: 1rem;

@@ -815,6 +815,13 @@
           <context context-type="linenumber">10,11</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="sparksLotFree" datatype="html">
+        <source>Free</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/home/components/sparks-panel/sparks-panel.component.html</context>
+          <context context-type="linenumber">17,18</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="sparksPanelExpiry" datatype="html">
         <source>Ends <x id="INTERPOLATION" equiv-text="{{ status.expiresAt | date: &apos;medium&apos; }}"/></source>
         <context-group purpose="location">

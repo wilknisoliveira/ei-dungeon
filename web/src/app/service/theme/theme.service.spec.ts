@@ -86,6 +86,16 @@ describe('ThemeService', () => {
         expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe(LIGHT_THEME);
     });
 
+    it('keeps dark when startup initializes the theme after a dark-only page opens', () => {
+        localStorage.setItem(THEME_STORAGE_KEY, LIGHT_THEME);
+        service.forceDark();
+
+        service.initTheme();
+
+        expect(service.isDarkMode()).toBeTrue();
+        expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe(LIGHT_THEME);
+    });
+
     it('should restore the stored theme after forcing dark', () => {
         localStorage.setItem(THEME_STORAGE_KEY, LIGHT_THEME);
 

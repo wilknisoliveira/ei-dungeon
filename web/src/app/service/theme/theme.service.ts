@@ -22,6 +22,7 @@ export class ThemeService {
     private overlay = inject(OverlayContainer);
     private platformId = inject(PLATFORM_ID);
     private storage = inject(LOCAL_STORAGE);
+    private darkOnly = false;
 
     private readonly currentTheme = signal<string>(DARK_THEME);
 
@@ -38,7 +39,7 @@ export class ThemeService {
      * document is themed before any page renders.
      */
     initTheme(): void {
-        this.applyTheme(this.getStoredTheme());
+        this.applyTheme(this.darkOnly ? DARK_THEME : this.getStoredTheme());
     }
 
     /** Applies a theme and, unless told otherwise, persists it as the user's preference. */
@@ -57,11 +58,13 @@ export class ThemeService {
      * so a light-theme user keeps their preference once they navigate away.
      */
     forceDark(): void {
+        this.darkOnly = true;
         this.applyTheme(DARK_THEME);
     }
 
     /** Reapplies whatever the user actually chose. Pairs with `forceDark`. */
     restoreStoredTheme(): void {
+        this.darkOnly = false;
         this.applyTheme(this.getStoredTheme());
     }
 

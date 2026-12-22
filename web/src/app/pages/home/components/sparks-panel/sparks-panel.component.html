@@ -6,12 +6,26 @@
             <div>
                 <strong i18n="@@sparksPanelBalance">{{ clock?.balance() ?? status.balance }} available</strong>
                 @if (status.lots?.length) {
-                    @for (lot of status.lots; track lot.id; let first = $first) {
-                        <span>{{ lot.kind === 'Premium' ? 'Premium' : 'Free' }} · {{ lot.balance }} Sparks
-                            @if (first) { <span i18n="@@premiumUsedfirst">Used first</span> }
-                        </span>
-                        <span>{{ lot.expiresAt | date:'medium' }}</span>
-                    }
+                    <ul class="spark-lots">
+                        @for (lot of status.lots; track lot.id; let first = $first) {
+                            <li>
+                                <div class="lot-heading">
+                                    <span>
+                                        @if (lot.kind === 'Premium') {
+                                            Premium
+                                        } @else {
+                                            <ng-container i18n="@@sparksLotFree">Free</ng-container>
+                                        }
+                                        · {{ lot.balance }} Sparks
+                                    </span>
+                                    @if (first) {
+                                        <span class="lot-badge" i18n="@@premiumUsedfirst">Used first</span>
+                                    }
+                                </div>
+                                <span i18n="@@sparksPanelExpiry">Ends {{ lot.expiresAt | date: 'medium' }}</span>
+                            </li>
+                        }
+                    </ul>
                 } @else if (status.expiresAt) {
                     @if (clock?.minutes(); as minutes) {
                         <span i18n="@@sparksPanelRemaining">{{ minutes }} min left</span>

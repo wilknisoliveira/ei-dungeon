@@ -139,13 +139,16 @@
         }
         @if (ticket(); as current) {
             @if (current.payment; as p) {
-                <section style="overflow-wrap:anywhere">
+                <section class="message payment-review">
                     <h3>Payment review</h3>
-                    <p>Paid {{ p.paidAt | date:'medium' }} · Requested {{ p.requestedAt | date:'medium' }}</p>
+                    <dl class="ticket-meta">
+                        <div><dt>Paid</dt><dd>{{ p.paidAt | date:'medium':'UTC':'en' }} UTC</dd></div>
+                        <div><dt>Requested</dt><dd>{{ p.requestedAt | date:'medium':'UTC':'en' }} UTC</dd></div>
+                    </dl>
                     <p>{{ p.firstPurchase ? 'First purchase' : 'Renewal or repeat purchase' }} · {{ p.withinWindow ? 'Within seven days' : 'Outside seven days' }}</p>
                     <p>Monthly Sparks used at request {{ p.usedAtRequest }} · Now {{ p.usedNow }}</p>
-                    @if (p.refunded) { <strong>Already refunded</strong> }
-                    @else if (p.disputed) { <strong>Open dispute. Review in Stripe before issuing a refund.</strong> }
+                    @if (p.refunded) { <p><strong>Already refunded</strong></p> }
+                    @else if (p.disputed) { <p><strong>Open dispute. Review in Stripe before issuing a refund.</strong></p> }
                     @else if (p.withinWindow && (p.firstPurchase || (!p.usedAtRequest && !p.usedNow && !p.reserved))) {
                         <p>Eligible for full refund. Recheck usage and disputes before execution in Stripe Dashboard.</p>
                     } @else { <p>Individual review required. Check reservations and applicable rights.</p> }

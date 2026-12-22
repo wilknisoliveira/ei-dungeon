@@ -1,8 +1,8 @@
-<section aria-live="polite">
+<section aria-live="polite" [class.settings-offer]="mode() === 'settings'">
 @if (plan.error()) {
     <p><span i18n="@@premiumSubscriptionunavailable">Subscription unavailable.</span></p>
     <button mat-button (click)="plan.load()"><span i18n="@@premiumTryagain">Try again</span></button>
-    <a routerLink="/support-tickets">Guild Mail</a>
+    <a mat-button routerLink="/support-tickets">Guild Mail</a>
 } @else if (plan.member(); as member) {
     @if (plan.eligible()) {
         @if (mode() !== 'public') {
@@ -10,7 +10,7 @@
         }
         @if (plan.offer(); as offer) {
             @if (plan.changed()) { <p><span i18n="@@premiumPriceupdatedConfirmthenewoffer">Price updated. Confirm the new offer.</span></p> }
-            <strong>{{ plan.price(offer) }} <span i18n="@@premiumpermonth">per month</span></strong>
+            <p class="price"><strong>{{ plan.price(offer) }}</strong> <span i18n="@@premiumpermonth">per month</span></p>
             <p><span i18n="@@premiumUseyourSparkswithinthemonthGetpriorityforfre">Use your Sparks within the month. Get priority for free refills when available.</span></p>
             <button mat-flat-button type="button" (click)="plan.start()" [disabled]="plan.busy()">
                 @if (member.state === 'Ended') { <span i18n="@@premiumSubscribeagain">Subscribe again</span> }
@@ -30,9 +30,11 @@
         <h3>Premium · {{ plan.price(member) }}</h3>
         @if (member.remaining != null) { <p>{{ member.remaining }} Sparks</p> }
         @if (member.expiresAt) {
-            @if (member.state === 'Active') { <span i18n="@@premiumRenewson">Renews on</span> }
-            @else { <span i18n="@@premiumEndson">Ends on</span> }
-            {{ member.expiresAt | date:'medium' }}
+            <p>
+                @if (member.state === 'Active') { <span i18n="@@premiumRenewson">Renews on</span> }
+                @else { <span i18n="@@premiumEndson">Ends on</span> }
+                {{ member.expiresAt | date:'medium' }}
+            </p>
         }
         @if (member.state === 'Disputed') {
             <p><span i18n="@@premiumBenefitssuspendedduringapaymentdispute">Benefits suspended during a payment dispute.</span></p>

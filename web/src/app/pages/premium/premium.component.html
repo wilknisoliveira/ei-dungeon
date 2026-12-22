@@ -1,22 +1,38 @@
-<main>
-    <nav><a routerLink="/">EI-DUNGEON</a><app-theme-toggle /></nav>
-    <h1><span i18n="@@premium750Sparksamonthtokeepyouradventuregoing">750 Sparks a month to keep your adventure going</span></h1>
-    <app-premium-offer mode="public" />
-    <p><a routerLink="/terms"><span i18n="@@premiumTerms">Terms</span></a> · <a routerLink="/privacy"><span i18n="@@premiumPrivacy">Privacy</span></a></p>
-    @if (plan.guest()) { <a mat-stroked-button routerLink="/login" [queryParams]="{sparks:1}"><span i18n="@@premiumPlayfree">Play free</span></a> }
-    @else { <a mat-stroked-button routerLink="/home"><span i18n="@@premiumBacktogame">Back to game</span></a> }
-    <h2>Free × Premium</h2>
-    <p><b>Free</b> · <span i18n="@@premiumRequestSparkswhenavailableEachgrantlasts24ho">Request Sparks when available. Each grant lasts 24 hours.</span></p>
-    <p><b>Premium</b> · <span i18n="@@premium750guaranteedeverymonthandpriorityontherefil">750 Sparks guaranteed every month and priority on the refill waitlist.</span></p>
-    <details><summary><span i18n="@@premiumWhatcostsaSpark">What costs a Spark?</span></summary><span i18n="@@premiumOneeachforacharactersuggestionadventurecreat">One each for a character suggestion, adventure creation, the first scene and each turn.</span></details>
-    <details><summary><span i18n="@@premiumDoSparksexpire">Do Sparks expire?</span></summary><span i18n="@@premiumMonthlySparksexpireatrenewalwithoutrolloverF">Monthly Sparks expire at renewal without rollover. Free refills last 24 hours.</span></details>
-    <details><summary><span i18n="@@premiumWhatifIrunout">What if I run out?</span></summary><span i18n="@@premiumRequestafreerefillorjointhewaitlist">Request a free refill or join the waitlist.</span></details>
-    <details><summary><span i18n="@@premiumHowdoIcancel">How do I cancel?</span></summary><span i18n="@@premiumOpenMysubscriptioninSettingsYoucanreversecan">Open My subscription in Settings. You can reverse cancellation until your paid month ends.</span></details>
-    <details><summary><span i18n="@@premiumCanIgetarefund">Can I get a refund?</span></summary>
-    <span i18n="@@premiumRequestafullrefundwithinsevencalendardaysYou">Request a full refund within seven calendar days. Your first purchase qualifies even after use. For renewals and repeat purchases, leave the new monthly Sparks unused.</span>
-    <a routerLink="/support-tickets">Guild Mail</a></details>
-    <p class="region-credit"><a href="https://ipinfo.io" rel="external">IPinfo</a></p>
-    @if (plan.eligible() && plan.offer() && !plan.error()) {
-        <button mat-flat-button [disabled]="plan.busy()" (click)="plan.start()"><span i18n="@@premiumSubscribetoPremium">Subscribe to Premium</span> · {{ plan.price(plan.offer()!) }}</button>
-    }
+<main class="atmospheric-bg">
+    <div class="premium-shell">
+        <header>
+            <a class="wordmark" routerLink="/" i18n="@@appWordmark">EI-DUNGEON</a>
+        </header>
+        <p class="landing-eyebrow">Premium</p>
+        <h1 class="landing-heading"><span i18n="@@premium750Sparksamonthtokeepyouradventuregoing">750 Sparks a month to keep your adventure going</span></h1>
+        <app-premium-offer mode="public" />
+        <div class="actions">
+            @if (plan.guest()) { <a mat-stroked-button routerLink="/login" [queryParams]="{sparks:1}"><span i18n="@@premiumPlayfree">Play free</span></a> }
+            @else { <a mat-stroked-button routerLink="/home"><span i18n="@@premiumBacktogame">Back to game</span></a> }
+            <a mat-button routerLink="/terms"><span i18n="@@premiumTerms">Terms</span></a>
+            <a mat-button routerLink="/privacy"><span i18n="@@premiumPrivacy">Privacy</span></a>
+        </div>
+        <section class="comparison">
+            <h2>Free × Premium</h2>
+            <p><b>Free</b> · <span i18n="@@premiumRequestSparkswhenavailableEachgrantlasts24ho">Request Sparks when available. Each grant lasts 24 hours.</span></p>
+            <p><b>Premium</b> · <span i18n="@@premium750guaranteedeverymonthandpriorityontherefil">750 Sparks guaranteed every month and priority on the refill waitlist.</span></p>
+        </section>
+        <details><summary><span i18n="@@premiumWhatcostsaSpark">What costs a Spark?</span></summary><span i18n="@@premiumOneeachforacharactersuggestionadventurecreat">One each for a character suggestion, adventure creation, the first scene and each turn.</span></details>
+        <details><summary><span i18n="@@premiumDoSparksexpire">Do Sparks expire?</span></summary><span i18n="@@premiumMonthlySparksexpireatrenewalwithoutrolloverF">Monthly Sparks expire at renewal without rollover. Free refills last 24 hours.</span></details>
+        <details><summary><span i18n="@@premiumWhatifIrunout">What if I run out?</span></summary><span i18n="@@premiumRequestafreerefillorjointhewaitlist">Request a free refill or join the waitlist.</span></details>
+        <details><summary><span i18n="@@premiumHowdoIcancel">How do I cancel?</span></summary><span i18n="@@premiumOpenMysubscriptioninSettingsYoucanreversecan">Open My subscription in Settings. You can reverse cancellation until your paid month ends.</span></details>
+        <details><summary><span i18n="@@premiumCanIgetarefund">Can I get a refund?</span></summary>
+        <span i18n="@@premiumRequestafullrefundwithinsevencalendardaysYou">Request a full refund within seven calendar days. Your first purchase qualifies even after use. For renewals and repeat purchases, leave the new monthly Sparks unused.</span>
+        <a routerLink="/support-tickets">Guild Mail</a></details>
+        @if (plan.offer(); as offer) {
+            @if (plan.eligible() && !plan.error()) {
+                <div class="actions">
+                    <button mat-flat-button type="button" [disabled]="plan.busy()" (click)="plan.start()">
+                        <span i18n="@@premiumSubscribetoPremium">Subscribe to Premium</span> · {{ plan.price(offer) }}
+                    </button>
+                </div>
+            }
+        }
+        <p class="region-credit"><a mat-button href="https://ipinfo.io" rel="external">IPinfo</a></p>
+    </div>
 </main>

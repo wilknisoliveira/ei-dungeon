@@ -1,25 +1,64 @@
-<section lang="en">
-    <p role="status">{{ busy() ? 'Updating…' : feedback() }}</p>
-    @if (feedback()) { <button mat-button (click)="run('load')">Reload</button> }
-    <button mat-flat-button [disabled]="busy()" (click)="run('check')">Check coverage now</button>
-    @if (data(); as d) {
-        <h3>{{ d.state }} · {{ d.blocked ? 'Free grants paused' : 'Free controls apply' }}</h3>
-        <p>Last reading {{ (d.observedAt | date:'medium') ?? 'Unavailable' }}</p>
-        @if (d.refreshFailed) { <p role="alert">Refresh failed. Check the age of the last reading.</p> }
-        <dl>
-            <dt>Active × 750</dt><dd>{{ d.active }} × 750 = {{ d.contracted }}</dd>
-            <dt>Monthly forecast</dt><dd>{{ d.projected }}</dd>
-            <dt>Unused paid Sparks</dt><dd>{{ d.unused }}</dd>
-            <dt>Available / required / target</dt><dd>{{ d.available ?? '—' }} / {{ d.required }} / {{ d.target }}</dd>
-            <dt>Minimum / preventive top-up (USD)</dt><dd>{{ d.minimumUsd ?? '—' }} / {{ d.preventiveUsd ?? '—' }}</dd>
-            <dt>Free use by Free / Premium</dt><dd>{{ d.freeByFree }} / {{ d.freeByPremium }}</dd>
-            <dt>Utilization (30 days, {{ d.sampleSize }} periods)</dt><dd>{{ d.sampleSize ? d.utilization + '%' : 'No data' }}</dd>
-        </dl>
-        <form #settings="ngForm" (ngSubmit)="settings.valid && run('save')">
-            <label>Demand (%) <input name="demand" type="number" [(ngModel)]="demand" min="1" max="100" required /></label>
-            <label>Preventive margin (%) <input name="margin" type="number" [(ngModel)]="margin" min="0" max="100" required /></label>
-            @if (settings.valid) { <p>Monthly forecast {{ d.contracted * demand / 100 }} Sparks · with margin {{ d.contracted * demand * (100 + margin) / 10000 }}</p> }
-            <button mat-flat-button [disabled]="busy() || !settings.valid">Save</button>
-        </form>
+<div class="dashboard">
+    @if (busy()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Updating Premium Sparks dashboard" />
     }
-</section>
+    @if (updateFailed()) {
+        <p class="error" role="alert">Could not update coverage. Try again.</p>
+    }
+    @if (feedback(); as message) {
+        <p role="status">{{ message }}</p>
+    }
+
+    <section class="dashboard-section" aria-labelledby="coverage-heading">
+        <h3 id="coverage-heading">Coverage</h3>
+        @if (data(); as coverage) {
+            <p class="reading">
+                {{ coverage.state }} · {{ coverage.blocked ? 'Free grants paused' : 'Free controls apply' }}
+            </p>
+            <p class="reading">Last reading {{ (coverage.observedAt | date:'medium':undefined:'en-US') ?? 'Unavailable' }}</p>
+            @if (coverage.refreshFailed) {
+                <p class="error" role="alert">Refresh failed. Check the age of the last reading.</p>
+            }
+
+            <dl class="metrics">
+                <div><dt>Active × 750</dt><dd>{{ coverage.active }} × 750 = {{ coverage.contracted }}</dd></div>
+                <div><dt>Monthly forecast</dt><dd>{{ coverage.projected }}</dd></div>
+                <div><dt>Unused paid Sparks</dt><dd>{{ coverage.unused }}</dd></div>
+                <div><dt>Available / required / target</dt><dd>{{ coverage.available ?? '—' }} / {{ coverage.required }} / {{ coverage.target }}</dd></div>
+                <div><dt>Minimum / preventive top-up (USD)</dt><dd>{{ coverage.minimumUsd ?? '—' }} / {{ coverage.preventiveUsd ?? '—' }}</dd></div>
+                <div><dt>Free use by Free / Premium</dt><dd>{{ coverage.freeByFree }} / {{ coverage.freeByPremium }}</dd></div>
+                <div><dt>Utilization (30 days, {{ coverage.sampleSize }} periods)</dt><dd>{{ coverage.sampleSize ? coverage.utilization + '%' : 'No data' }}</dd></div>
+            </dl>
+        }
+        <div class="actions">
+            <button mat-flat-button type="button" [disabled]="busy()" (click)="run('check')">Check coverage now</button>
+            @if (updateFailed()) {
+                <button mat-button type="button" [disabled]="busy()" (click)="run('load')">Reload</button>
+            }
+        </div>
+    </section>
+
+    @if (data(); as coverage) {
+        <section class="dashboard-section" aria-labelledby="forecast-heading">
+            <h3 id="forecast-heading">Forecast settings</h3>
+            <form #settings="ngForm" (ngSubmit)="settings.valid && run('save')">
+                <div class="settings-fields">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Demand (%)</mat-label>
+                        <input matInput name="demand" type="number" [(ngModel)]="demand" min="1" max="100" required />
+                    </mat-form-field>
+                    <mat-form-field appearance="outline">
+                        <mat-label>Preventive margin (%)</mat-label>
+                        <input matInput name="margin" type="number" [(ngModel)]="margin" min="0" max="100" required />
+                    </mat-form-field>
+                </div>
+                @if (settings.valid) {
+                    <p class="reading">Monthly forecast {{ coverage.contracted * demand / 100 }} Sparks · with margin {{ coverage.contracted * demand * (100 + margin) / 10000 }}</p>
+                }
+                <div class="actions">
+                    <button mat-flat-button type="submit" [disabled]="busy() || !settings.valid">Save</button>
+                </div>
+            </form>
+        </section>
+    }
+</div>

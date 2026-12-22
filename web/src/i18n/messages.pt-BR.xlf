@@ -938,6 +938,10 @@
         <source><x id="INTERPOLATION" equiv-text="{{ minutes }}"/> min left</source>
         <target>Restam <x id="INTERPOLATION" equiv-text="{{ minutes }}"/> min</target>
       </trans-unit>
+      <trans-unit id="sparksLotFree" datatype="html">
+        <source>Free</source>
+        <target>Grátis</target>
+      </trans-unit>
       <trans-unit id="sparksPanelExpiry" datatype="html">
         <source>Ends <x id="INTERPOLATION" equiv-text="{{ status.expiresAt | date: &apos;medium&apos; }}"/></source>
         <target>Vence em <x id="INTERPOLATION" equiv-text="{{ status.expiresAt | date: &apos;medium&apos; }}"/></target>

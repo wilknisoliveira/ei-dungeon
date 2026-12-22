@@ -16,10 +16,9 @@
             <div class="description" i18n="@@signupDescription">Sign Up</div>
 
             @if (premiumPrice; as offer) {
-                <p>
+                <p class="auth-offer">
                     <span i18n="@@premiumCreateAccount">Create an account to subscribe to Premium</span>
-                    · {{ offer.amount / 100 | currency:offer.currency:'code' }}
-                    <span i18n="@@premiumpermonth">per month</span>
+                    <strong>{{ offer.amount / 100 | currency:offer.currency:'code' }} <span i18n="@@premiumpermonth">per month</span></strong>
                 </p>
             }
 

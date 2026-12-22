@@ -197,11 +197,21 @@
             </header>
 
             @if (warning()) {
-                <aside role="status">
-                    <span i18n="@@premiumYourrenewalispendingPlayforfreewhileyouupdat">Your renewal is pending. Play for free while you update payment.</span>
-                    <button mat-button (click)="plan.start(true)"><span i18n="@@premiumUpdatepayment">Update payment</span></button>
-                    <button mat-button (click)="dismissWarning()"><span i18n="@@premiumDismiss">Dismiss</span></button>
-                    @if (plan.error()) { <button mat-button (click)="navigateToSettings()"><span i18n="@@premiumMysubscription">My subscription</span></button> }
+                <aside class="renewal-notice">
+                    <p role="status" i18n="@@premiumYourrenewalispendingPlayforfreewhileyouupdat">Your renewal is pending. Play for free while you update payment.</p>
+                    <div class="renewal-actions">
+                        <button mat-stroked-button type="button" (click)="plan.start(true)" [disabled]="plan.busy()">
+                            <span i18n="@@premiumUpdatepayment">Update payment</span>
+                        </button>
+                        @if (plan.error()) {
+                            <button mat-button type="button" (click)="navigateToSettings()">
+                                <span i18n="@@premiumMysubscription">My subscription</span>
+                            </button>
+                        }
+                        <button mat-button type="button" (click)="dismissWarning()">
+                            <span i18n="@@premiumDismiss">Dismiss</span>
+                        </button>
+                    </div>
                 </aside>
             }
             <div class="main-content">

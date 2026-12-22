@@ -21,6 +21,18 @@
     gap: 0.75rem;
 }
 
+.payment-review {
+    box-sizing: border-box;
+    width: 100%;
+    border-inline-start-color: var(--mat-sys-tertiary);
+    overflow-wrap: anywhere;
+
+    h3 {
+        margin: 0 0 0.75rem;
+        font: var(--mat-sys-title-medium);
+    }
+}
+
 .queue-panel {
     overflow: hidden;
     border: 1px solid var(--mat-sys-outline-variant);

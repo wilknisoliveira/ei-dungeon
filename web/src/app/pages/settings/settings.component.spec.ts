@@ -78,7 +78,7 @@ describe('SettingsComponent', () => {
         expect(card.querySelector('a[href="/privacy"]')?.textContent?.trim()).toBe('Privacy Policy');
         expect(card.nextElementSibling?.classList.contains('danger-zone')).toBeTrue();
 
-        view.querySelectorAll<HTMLElement>('mat-nav-list mat-list-item')[1].click();
+        view.querySelectorAll<HTMLElement>('mat-action-list .section-link')[1].click();
         fixture.detectChanges();
         expect(view.querySelector('#settings-legal-title')).toBeNull();
     });
@@ -94,7 +94,7 @@ describe('SettingsComponent', () => {
 
         spyOn(component, 'isHandset').and.returnValue(true);
         component.drawerOpened.set(true);
-        const security = page.querySelectorAll<HTMLElement>('mat-nav-list mat-list-item')[1];
+        const security = page.querySelectorAll<HTMLElement>('mat-action-list .section-link')[1];
         security.click();
         fixture.detectChanges();
 
@@ -164,7 +164,7 @@ describe('SettingsComponent', () => {
             const change = spyOn(component, 'onChangePassword');
             const create = spyOn(component, 'onCreatePassword');
             const page: HTMLElement = fixture.nativeElement;
-            const [account, security] = page.querySelectorAll<HTMLElement>('mat-nav-list mat-list-item');
+            const [account, security] = page.querySelectorAll<HTMLElement>('mat-action-list .section-link');
             security.click();
             fixture.detectChanges();
 
