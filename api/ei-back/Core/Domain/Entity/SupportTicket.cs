@@ -25,6 +25,23 @@ public sealed class SupportTicket : Base
         AddMessage(ownerId, message, false, now);
     }
 
+    public Guid? PeriodId { get; private set; }
+    public int? UsedAtRequest { get; private set; }
+    public int? UsedAtReview { get; private set; }
+    public DateTimeOffset? ReviewedAt { get; private set; }
+
+    public void AttachPayment(Guid periodId, int consumed)
+    {
+        PeriodId = periodId;
+        UsedAtRequest = consumed;
+    }
+
+    public void RecordReview(int consumed, DateTimeOffset now)
+    {
+        UsedAtReview = consumed;
+        ReviewedAt = now;
+    }
+
     public Guid OwnerId { get; private set; }
     public User Owner { get; private set; } = null!;
     public string Subject { get; private set; } = null!;

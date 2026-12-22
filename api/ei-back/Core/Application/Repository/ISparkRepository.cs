@@ -16,6 +16,12 @@ public interface ISparkRepository
     Task<SparkQueueRequest?> FindRequestAsync(Guid id, CancellationToken cancellationToken);
     Task<SparkGrant?> FindGrantForRequestAsync(Guid requestId, CancellationToken cancellationToken);
     Task<List<SparkQueueRequest>> WaitingAsync(CancellationToken cancellationToken);
+    Task<bool> HasPaidObligationsAsync(DateTimeOffset now, CancellationToken token);
+    Task<List<SparkGrant>> QueueGrantsAsync(Guid[] users, DateTimeOffset now, CancellationToken token);
+    Task<List<Guid>> FreeRecipientsAsync(Guid[] users, CancellationToken token);
+    Task<long> ConsumptionAsync(CancellationToken cancellationToken);
+    Task<List<SparkGrant>> CommitmentsAsync(DateTimeOffset now, CancellationToken cancellationToken);
+    Task<bool> LastQueueClosedAsync(Guid userId, CancellationToken cancellationToken);
     Task<long> NextQueueOrderAsync(CancellationToken cancellationToken);
     Task<int> DistinctDeclinesAsync(DateTimeOffset start, DateTimeOffset end, CancellationToken cancellationToken);
     Task<List<SparkQueueRequest>> PendingNoticesAsync(DateTimeOffset now, CancellationToken cancellationToken);

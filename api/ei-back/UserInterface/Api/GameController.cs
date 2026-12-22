@@ -58,7 +58,7 @@ namespace ei_back.UserInterface.Api
         public async Task<IActionResult> Create([FromBody] GameDtoRequest gameDtoRequest, CancellationToken cancellationToken = default)
         {
             var userId = _getUserIdUseCase.Handler(User);
-            gameDtoRequest.UsesSparks = !User.IsInRole("Admin") && !User.IsInRole("PremiumUser");
+            gameDtoRequest.UsesSparks = !User.IsInRole("Admin");
 
             _logger.LogInformation($"Creating {gameDtoRequest.Name} game to user {userId}...");
 
@@ -90,7 +90,7 @@ namespace ei_back.UserInterface.Api
             [FromBody] GenerateCharacterRequest request, CancellationToken cancellationToken)
         {
             var userId = _getUserIdUseCase.Handler(User);
-            var usesSparks = !User.IsInRole("Admin") && !User.IsInRole("PremiumUser");
+            var usesSparks = !User.IsInRole("Admin");
             return Ok(await _generateCharacterUseCase.Handler(request, userId, usesSparks, cancellationToken));
         }
 

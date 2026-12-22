@@ -10,11 +10,11 @@ public sealed record SparkStatusResponse(
     string RequestKind,
     string? QueueState,
     Guid? QueueRequestId,
-    DateTimeOffset ServerTime)
+    DateTimeOffset ServerTime, List<SparkLot> Lots, bool Premium, bool QueueClosed)
 {
     public static SparkStatusResponse From(SparkStatus status) => new(
         status.Balance, status.ExpiresAt, status.CanRequest, status.QueueKind?.ToString() ?? "Initial",
-        status.QueueState?.ToString(), status.QueueRequestId, status.ServerTime);
+        status.QueueState?.ToString(), status.QueueRequestId, status.ServerTime, status.Lots, status.Premium, status.QueueClosed);
 }
 
 public sealed record SparkDecisionRequest([Required] bool? Accepted);
@@ -36,4 +36,4 @@ public sealed record SparkQueueMetricsResponse(int InitialWaiting, int RefillWai
 public sealed record SparkProviderResponse(decimal? Dollars, long? EstimatedSparks, DateTimeOffset? ObservedAt, bool Stale);
 public sealed record SparkAdminResponse(SparkCycleResponse? Cycle, IReadOnlyList<SparkCycleResponse> Cycles,
     SparkSettingsRequest Settings, IReadOnlyList<SparkSnapshotResponse> Snapshots, IReadOnlyList<SparkCycleChangeResponse> Changes,
-    SparkQueueMetricsResponse Queue, SparkProviderResponse OpenRouter);
+    SparkQueueMetricsResponse Queue, SparkProviderResponse OpenRouter, bool PremiumBlocked = false);

@@ -1,8 +1,10 @@
+import { PremiumOfferComponent } from 'src/app/shared/premium-offer/premium-offer.component';
 import { CurrentAccount, GoogleCredential } from 'src/app/types/auth/google-auth';
 import { GoogleAuthService } from 'src/app/service/auth/google-auth.service';
 import { GoogleSigninButtonComponent } from 'src/app/shared/google-signin-button/google-signin-button.component';
 import { ChangeDetectorRef, Component, OnInit, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -21,7 +23,7 @@ import { ThemeToggleComponent } from 'src/app/shared/theme-toggle/theme-toggle.c
 
 @Component({
     standalone: true,
-    imports: [
+    imports: [PremiumOfferComponent,
         GoogleSigninButtonComponent,
         CommonModule,
         ReactiveFormsModule,
@@ -54,7 +56,7 @@ export class SettingsComponent implements OnInit {
     protected readonly hideNewPassword = signal(true);
     protected readonly hidePasswordConfirmation = signal(true);
     loading = false;
-    activeSection = 'account';
+    activeSection = location.hash === '#subscription' ? 'subscription' : 'account';
 
     /** True below 768px: the drawer becomes an overlay, closed by default. */
     isHandset = inject(IsHandsetService).isHandset;
@@ -146,6 +148,10 @@ export class SettingsComponent implements OnInit {
         }
     }
 
+    get showSubscription(): boolean {
+        return this.authService.getRole?.() !== 'Admin';
+    }
+
     selectSection(section: string): void {
         this.activeSection = section;
         if (section !== 'security') {
@@ -195,7 +201,7 @@ export class SettingsComponent implements OnInit {
     }
 
     async deleteAccount(): Promise<void> {
-        if (!this.userInfo?.id) return;
+        if (!this.userInfo?.id || this.loading) return;
         this.loading = true;
         try {
             await new Promise<void>((resolve, reject) => {
@@ -206,8 +212,11 @@ export class SettingsComponent implements OnInit {
             });
             this.authService.logout();
             this.router.navigate(['signup']);
-        } catch {
-            this.snackBar.addError('Something went wrong while attempting to delete the account.');
+        } catch (error) {
+            const billingFailed = error instanceof HttpErrorResponse && error.error?.code === 'account_billing_closure_failed';
+            this.snackBar.addError(billingFailed
+                ? $localize`:@@deleteAccountBillingUnavailable:We could not confirm cancellation of your Stripe subscription or Checkout. Your account is still open. Please try again.`
+                : $localize`:@@deleteAccountFailed:Your account could not be deleted. Please try again.`);
             this.loading = false;
             this.changeDetector.markForCheck();
         }

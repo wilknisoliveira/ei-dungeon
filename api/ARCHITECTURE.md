@@ -39,19 +39,25 @@ ei-back/
 ## Game Language
 Each game has a `GameLanguage` (enum: `Portuguese`, `English`, `Spanish`; default `English`) stored in the `game_language` column. The language is set at creation time via `GameDtoRequest.GameLanguage` and can be updated via `PATCH /api/game/{gameId}`. All GenAI system prompts are in English with a `<language>` instruction tag appended per game language, so the Game Master responds in the configured language. Changing the language affects only future responses — existing history is untouched.
 
-## Free Sparks
+## Free and Premium Sparks
 
-CommonUser gameplay uses Spark grants. Creation, first scene and later turns are separate paid operations. Creation and streaming finalize in Application-owned transactions on the Free path. Each reserves before AI and commits the saved result with the debit. The reservation has a per-attempt lease and a client operation ID so a stale worker cannot commit after a retry and a lost response can be reconciled. Admin and Premium retain their existing gameplay transaction paths.
+Player gameplay uses Spark grants. Creation, first scene and later turns are separate operations that consume Sparks. Creation and streaming finalize in Application-owned transactions. Each reserves before AI and commits the saved result with the debit. The reservation has a per-attempt lease and a client operation ID so a stale worker cannot commit after a retry and a lost response can be reconciled. Admin retains the existing exemption. Premium access follows paid entitlement. The player can spend from concurrent lots in expiry order, with Free lots first in a tie.
 
-Spark allocation, queue distribution and administrative changes share a PostgreSQL transaction lock. Cycle availability accounts for consumed Sparks, unexpired grants and active reservations on expired grants. A grant always charges its funding cycle, including after rollover. A hosted service handles renewal, periodic distribution and daily snapshots. It checks OpenRouter through a separate management client and sends email through Resend after persistence. The admin API exposes audited settings, cycle actions, snapshots and the latest observed credits.
+Spark allocation, queue distribution and administrative changes share a PostgreSQL transaction lock. Cycle availability accounts for consumed Sparks, unexpired grants and active reservations on expired grants. A Free grant charges its funding cycle, including after rollover. Paid grants have individual Stripe-confirmed periods and no Free funding cycle. A hosted service handles renewal, periodic distribution and daily snapshots. It checks OpenRouter through a separate management client and sends email through Resend after persistence. The admin API exposes audited settings, cycle actions, snapshots and the latest observed credits.
 
 Rollover checks OpenRouter coverage against full cycle capacity plus outstanding commitments from earlier cycles. A manual reset of a deficit-blocked cycle uses the current control line rounded up to whole Sparks plus those commitments. Resetting the cycle preserves its capacity.
+
+## Subscription billing
+
+The Subscription API prepares regional pricing on the server and verifies Stripe webhooks before applying lifecycle changes. The billing account uses the authenticated internal user ID. Checkout uses a durable attempt and an idempotency key. Lifecycle handlers deduplicate events and invoice grants. Paid issuance and Spark allocation share the Spark lock. Account deletion shares the billing lock with Checkout and webhooks. It first expires open Checkout sessions and cancels subscriptions at Stripe, then revokes paid grants and deletes the user in one application transaction. The deleted billing record prevents late payments from reactivating benefits. Returning a Stripe error leaves the account intact.
+
+The existing Sparks worker evaluates Premium coverage before scheduled Free distribution. The Admin refresh uses the same calculation and leaves the Free queue schedule intact. An outbox delivers localized subscription notices after the billing transaction commits. Guild Mail records private refund reviews. Administrators issue approved refunds in Stripe Dashboard.
 
 ## Character catalog and suggestions
 
 `POST /api/game/character-suggestion` draws a name and narrative inputs from `game_infos`, a race from `CharacterRace`, and six base attributes. The base values total 78 and each is between 8 and 18. One LLM call returns a title of 2–20 characters and a character description in the requested `GameLanguage`. The API validates both before completing generation. The form applies the result as an editable draft. Adventure creation applies the existing racial bonuses.
 
-Free requests reserve a Spark before inference. The Application use case commits the suggestion and debit together and uses the saved user-owned suggestion, including the title, to replay a completed operation. Suggestions stored before title generation return a null title, so the form keeps its current title when replaying those results. Failures release the reservation. Admin and Premium generation use the existing role exemption.
+Player requests reserve a Spark before inference. The Application use case commits the suggestion and debit together and uses the saved user-owned suggestion, including the title, to replay a completed operation. Suggestions stored before title generation return a null title, so the form keeps its current title when replaying those results. Failures release the reservation. Admin generation uses the existing role exemption.
 
 The Admin-only GameInfo controller lists, edits and deletes catalog entries and offers source preview and confirmed import. Catalog writes serialize in a PostgreSQL transaction, deduplicate normalized values per type and retain source metadata. The original creation endpoint remains available. The initial migration adds valid starter names and original narrative material. The catalog keeps source-language text, while descriptions follow the adventure language.
 
@@ -63,7 +69,7 @@ Ticket writes that change an existing conversation use one Application-owned tra
 
 ## Conventions
 - EF/I/O-bound service and repository methods use the `Async` suffix. Use-case entry methods retain the established `Handler` name for synchronous and asynchronous operations.
-- Controllers normally call `IUnitOfWork.Commit()` or `CommitAsync()` after use case handlers. Gameplay streaming owns its commit in the application layer. Free adventure creation also owns its commit so the debit and adventure are saved together.
+- Controllers normally call `IUnitOfWork.Commit()` or `CommitAsync()` after use case handlers. Gameplay streaming owns its commit in the application layer. Player adventure creation also owns its commit so the debit and adventure are saved together.
 - Enums serialized as strings (`JsonStringEnumConverter`).
 - All responses include `application/json` content type.
 

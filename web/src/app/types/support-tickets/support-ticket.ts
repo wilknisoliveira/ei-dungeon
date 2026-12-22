@@ -1,6 +1,6 @@
 import { PagedSearch } from 'src/app/types/general/paged-search';
 
-export const SUPPORT_TICKET_TYPES = ['Help', 'Bug', 'Problem', 'Suggestion'] as const;
+export const SUPPORT_TICKET_TYPES = ['Help', 'Bug', 'Problem', 'Suggestion', 'Payments'] as const;
 export const SUPPORT_TICKET_STATUSES = ['Open', 'InProgress', 'WaitingForPlayer', 'Closed'] as const;
 
 export type SupportTicketType = typeof SUPPORT_TICKET_TYPES[number];
@@ -26,9 +26,15 @@ export interface SupportTicketMessage {
 
 export interface SupportTicketDetail extends SupportTicketSummary {
     messages: SupportTicketMessage[];
+    payment?: {
+        paidAt: string; requestedAt: string; usedAtRequest: number; usedNow: number;
+        firstPurchase: boolean; withinWindow: boolean; reserved: boolean;
+        disputed: boolean; refunded: boolean; periodId: string;
+    };
 }
 
 export interface CreateSupportTicket {
+    periodId?: string;
     subject: string;
     type: SupportTicketType;
     message: string;

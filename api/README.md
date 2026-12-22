@@ -241,3 +241,24 @@ The SimplifyUserIdentityAndAddGoogleAuth migration drops the two profile columns
 Call `POST /api/user/auth/refresh` and `POST /api/user/auth/logout` with the cookie and trusted origin. Both endpoints accept an empty body and work without an access JWT. Refresh issues a new access JWT and rotates the cookie. A concurrent refresh can return 409 while the browser receives the new cookie from the successful request. Logout revokes the current session and returns 204 after clearing the cookie.
 
 Coordinate the frontend/API release and plan for users to sign in again. Keep the two origins same-site, use HTTPS in production and include the exact frontend origin in `Cors:AllowedOrigins`. The [architecture guide](ARCHITECTURE.md#browser-session-and-refresh) describes revocation and persistence.
+
+## Premium subscriptions
+
+Premium uses hosted Stripe Checkout and Customer Portal. The API matches Stripe customers to the internal account ID. Signed Stripe events authorize paid periods and their 750-Spark allowances. Existing Free grants keep their original expiry, and Free capacity remains independent of paid grants.
+
+### Sandbox setup
+
+1. In the WildForges sandbox, configure a single product with recurring monthly card prices for BRL 39.90 and USD 7.99. Keep Adaptive Pricing and other payment methods disabled for this offer. Supply the two Price IDs.
+2. Configure the secret API key and webhook signing secret as `Stripe:SecretKey` and `Stripe:WebhookSecret` in User Secrets, or set the corresponding `STRIPE_*` variables in Compose. Keep the site origin in `Stripe:SiteUrl` (`STRIPE_SITE_URL` in Compose). Match the public HTTPS origin in production.
+3. Configure the endpoint `/api/subscription/webhook` for Stripe API version `2026-11-18.endive`. Subscribe to Checkout completion and expiry, invoice payment and failure, subscription update, pause, resume and deletion, and charge refund and dispute events. Check the handler's event list when configuring the destination.
+4. In Customer Portal, allow card management, invoices, cancellation at period end and reversal. Configure Smart Retries for up to eight additional attempts over 14 days with cancellation on exhaustion. Verify automatic pause on renewal failure with flexible billing. In the recovery settings enable automatic resumption and reset the billing cycle anchor to the resumption date. Exercise the original invoice and the offsetting resumption invoice in the sandbox to verify the new period and one effective monthly charge.
+5. Enable Stripe receipts for successful payments and refunds. Disable upcoming renewal and expiring card notices and avoid duplicate failure notices. Verify the requested descriptor `WILDFORGES EI DUNGEON` and actual account card eligibility.
+6. Configure `IPinfo:Token` (`IPINFO_TOKEN` in Compose) for backend country lookup. Populate the trusted Nginx proxy address so the API uses the forwarded player address. Region estimates use [IPinfo Lite](https://ipinfo.io/lite). Unknown regions or unavailable lookup fall back to USD.
+
+### Launch and operations
+
+Account deletion immediately expires the customer’s open Checkout sessions and cancels subscriptions before deleting the player account. A Stripe failure leaves the account available for a retry. Retrying skips subscriptions and sessions Stripe has already closed. Refunds remain subject to the Guild Mail review process.
+
+- Confirm recurring USD is supported for the WildForges Brazilian account. Confirm credit-only support and descriptor approval, the effective fees in both currencies, and monitor thresholds without collecting tax until tax obligations have been reviewed. Confirm the business address and product tax category. Review Brazilian and international tax and consumer requirements before enabling live Checkout.
+- Review refund requests in Guild Mail and execute approved refunds in Stripe Dashboard. Recheck the relevant grant's consumption and reservations, confirm the payment identity, and check for open disputes before issuing a refund. First purchases qualify in the first seven calendar days regardless of Sparks consumed. Renewal and later-purchase refunds under the standard policy require zero paid-lot consumption. Review exceptions individually.
+- Monitor Premium Sparks from the separate Admin section. The queue cadence is also the automatic provider refresh cadence. Manual coverage checks refresh the estimate without running queue distribution. Investigate stale readings and top up OpenRouter when coverage alerts indicate a shortfall.

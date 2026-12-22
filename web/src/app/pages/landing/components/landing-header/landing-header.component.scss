@@ -13,6 +13,8 @@
 }
 
 .header-inner {
+    flex-wrap: wrap;
+    box-sizing: border-box;
     width: 100%;
     max-width: 1120px;
     margin: 0 auto;
@@ -37,6 +39,7 @@
 }
 
 .actions {
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     gap: clamp(0.35rem, 2vw, 0.85rem);

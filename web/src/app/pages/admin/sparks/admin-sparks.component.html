@@ -7,6 +7,7 @@
 }
 @if (feedback()) { <p role="status">{{ feedback() }}</p> }
 @if (dashboard(); as data) {
+    @if (data.premiumBlocked) { <p role="status">Premium coverage has paused all free grants. This clears automatically when coverage recovers. Independent Free blocks still apply.</p> }
     <div class="dashboard">
         <div class="cycle-heading">
             @if (data.cycles.length) {

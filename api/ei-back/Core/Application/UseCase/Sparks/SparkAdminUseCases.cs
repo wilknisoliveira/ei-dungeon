@@ -48,7 +48,8 @@ public sealed class GetSparkAdministrationUseCase(
             new SparkQueueMetricsResponse(waiting.Count(request => request.Kind == SparkGrantKind.Initial),
                 waiting.Count(request => request.Kind == SparkGrantKind.Refill), declined, declinedDate),
             new SparkProviderResponse(dollars, dollars is { } balance ? SparkOperationalPolicy.ToEstimatedSparks(balance, settings.EstimatedUnitCost) : null,
-                observedAt, current?.ProviderStale ?? latest?.ProviderStale ?? true));
+                observedAt, current?.ProviderStale ?? latest?.ProviderStale ?? true),
+            (await allocation.CoverageAsync(settings, now, cancellationToken)).Blocked);
     }
 
     private static SparkCycleResponse ToCycle(SparkCycle cycle) => new(cycle.Id, cycle.StartsAt, cycle.EndsAt,
@@ -115,6 +116,7 @@ public sealed class ResetSparkCycleUseCase(
 
             var settings = await repository.GetSettingsAsync(token) ?? throw new InvalidOperationException("Spark settings are missing.");
             var commitments = await repository.PriorCommitmentsAsync(cycle.Id, now, token);
+            commitments += (await PremiumCoverage.ReadAsync(repository, settings, now, 60, token)).Required;
             var minimumCoverage = (int)Math.Ceiling(cycle.ControlLine(now));
             cycle.SetProviderObservation(dollars, observedAt);
             if (SparkOperationalPolicy.CoverageBlockReason(dollars, settings.EstimatedUnitCost, minimumCoverage, commitments) is not null)

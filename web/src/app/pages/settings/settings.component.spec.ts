@@ -1,4 +1,7 @@
 import { By } from '@angular/platform-browser';
+import { HttpErrorResponse } from '@angular/common/http';
+import { throwError } from 'rxjs';
+import { SnackbarService } from 'src/app/service/snackbar/snackbar.service';
 import { RouterLink } from '@angular/router';
 import { AuthService } from 'src/app/service/auth/auth.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -41,6 +44,25 @@ describe('SettingsComponent', () => {
         component = fixture.componentInstance;
         fixture.detectChanges();
         await fixture.whenStable();
+    });
+
+    it('keeps the player signed in and explains a Stripe cancellation failure', async () => {
+        component.userInfo = { id: 'user', email: 'player@example.com', role: 'CommonUser', hasPassword: true, googleLinked: false };
+        const auth = TestBed.inject(AuthService);
+        spyOn(auth, 'deleteUser').and.returnValue(throwError(() => new HttpErrorResponse({
+            status: 503, error: { code: 'account_billing_closure_failed' },
+        })));
+        const logout = spyOn(auth, 'logout');
+        const notice = spyOn(TestBed.inject(SnackbarService), 'addError');
+
+        await component.deleteAccount();
+
+        expect(auth.deleteUser).toHaveBeenCalledOnceWith('user');
+        expect(logout).not.toHaveBeenCalled();
+        expect(component.loading).toBeFalse();
+        expect(notice).toHaveBeenCalledOnceWith(
+            'We could not confirm cancellation of your Stripe subscription or Checkout. Your account is still open. Please try again.',
+        );
     });
 
     it('should create', () => {

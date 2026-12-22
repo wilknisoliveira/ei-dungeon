@@ -32,6 +32,21 @@ describe('AuthComponent', () => {
         fixture.detectChanges();
     });
 
+    it('resumes Premium after signing in with an existing account', async () => {
+        spyOnProperty(TestBed.inject(ActivatedRoute).snapshot, 'queryParamMap')
+            .and.returnValue(convertToParamMap({ premium: '1' }));
+        spyOn(TestBed.inject(SESSION_STORAGE), 'getItem').and.callFake(key => key === 'premium-intent' ? JSON.stringify({ token: 'original', currency: 'USD', amount: 799, expiresAt: '2099-01-01T00:00:00Z' }) : null);
+        const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+        spyOn(TestBed.inject(AuthService), 'login').and.resolveTo({
+            authenticated: true, created: '', expiration: '', accessToken: 'access',
+        });
+        component.userLogin.email = 'existing-player@example.test';
+        component.userLogin.password = 'example-password';
+        await component.onSubmit();
+        expect(navigate).toHaveBeenCalledOnceWith(['/premium'], { queryParams: { resume: 1 } });
+        expect(component.premiumPrice?.token).toBe('original');
+    });
+
     it('should create', () => {
         expect(component).toBeTruthy();
     });

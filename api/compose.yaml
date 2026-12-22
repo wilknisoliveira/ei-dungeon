@@ -45,6 +45,12 @@ services:
       Resend__ApiToken: ${RESEND_API_TOKEN:-}
       Resend__From: ${RESEND_FROM:-}
       VerificationCode__HashKey: ${VERIFICATION_CODE_HASH_KEY:-}
+      IPinfo__Token: ${IPINFO_TOKEN:-}
+      Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+      Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+      Stripe__BrlPriceId: ${STRIPE_BRL_PRICE_ID:-}
+      Stripe__UsdPriceId: ${STRIPE_USD_PRICE_ID:-}
+      Stripe__SiteUrl: ${STRIPE_SITE_URL:-}
       GoogleAuth__ClientId: ${GOOGLE_CLIENT_ID:-}
       Cors__AllowedOrigins: ${CORS_ALLOWED_ORIGINS:-http://localhost:8000}
     ports:

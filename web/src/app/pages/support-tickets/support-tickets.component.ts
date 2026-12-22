@@ -74,6 +74,7 @@ export class SupportTicketsComponent {
         Help: $localize`:@@guildMailTypeHelp:Help request`,
         Bug: $localize`:@@guildMailTypeBug:Bug report`,
         Problem: $localize`:@@guildMailTypeProblem:Issue resolution`,
+        Payments: $localize`:@@premiumPayments:Payments and subscriptions`,
         Suggestion: $localize`:@@guildMailTypeSuggestion:Suggestion`,
     };
     protected readonly statusLabels: Record<SupportTicketStatus, string> = {
@@ -94,6 +95,8 @@ export class SupportTicketsComponent {
         message: new FormControl('', { nonNullable: true, validators: [...REQUIRED_TEXT, Validators.maxLength(MESSAGE_LIMIT)] }),
     });
     protected readonly rating = new FormControl<number | null>(null);
+
+    private periodId: string | null = null;
 
     constructor() {
         this.listRequests.pipe(
@@ -133,12 +136,18 @@ export class SupportTicketsComponent {
         });
 
         this.route.queryParamMap.pipe(
+            tap(params => this.periodId = getSupportTicketId(params.get('payment'))),
             map(params => getSupportTicketId(params.get('ticket'))),
             distinctUntilChanged(),
             tap(id => {
                 if (!id && this.selectedId()) this.focusHeading(this.historyHeading);
                 this.selectedId.set(id);
-                this.composing.set(false);
+                this.composing.set(!!this.periodId && !id);
+                if (this.periodId && !id) this.createForm.patchValue({
+                    type: 'Payments',
+                    subject: $localize`:@@premiumRefund:Refund request`,
+                    message: $localize`:@@premiumRefundMessage:I would like to request a full refund for this payment.`,
+                });
                 this.replyForm.reset();
                 this.rating.reset();
             }),
@@ -176,7 +185,7 @@ export class SupportTicketsComponent {
         const { type, subject, message } = this.createForm.getRawValue();
         if (this.createForm.invalid || !type || this.saving()) return;
 
-        this.save(this.api.create({ type, subject: subject.trim(), message: message.trim() }), ticket => {
+        this.save(this.api.create({ type, ...(this.periodId && type === 'Payments' ? {periodId:this.periodId}:{}), subject: subject.trim(), message: message.trim() }), ticket => {
             this.createForm.reset();
             this.composing.set(false);
             this.loadPage(1);

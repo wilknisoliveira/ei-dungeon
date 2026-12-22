@@ -5,7 +5,7 @@ import { EmailAuthFlowService } from 'src/app/service/auth/email-auth-flow.servi
 import { SESSION_STORAGE } from 'src/app/core/storage/app-storage';
 import { HttpErrorResponse } from '@angular/common/http';
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -38,6 +38,22 @@ describe('SignupComponent', () => {
         fixture = TestBed.createComponent(SignupComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
+    });
+
+    it('keeps the Premium offer for both the login link and email verification', async () => {
+        const route = TestBed.inject(ActivatedRoute);
+        spyOnProperty(route.snapshot, 'queryParamMap').and.returnValue(convertToParamMap({ premium: '1' }));
+        spyOn(TestBed.inject(SESSION_STORAGE), 'getItem').and.returnValue(JSON.stringify({ token: 'original', currency: 'USD', amount: 799, expiresAt: '2099-01-01T00:00:00Z' }));
+        const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+        spyOn(TestBed.inject(AuthService), 'signup').and.resolveTo({ email: 'new-player@example.test' });
+        component.formGroup.setValue({ email: 'new-player@example.test', password: 'example-password', confirmPassword: 'example-password' });
+        fixture.detectChanges();
+        const link = fixture.nativeElement.querySelector('.sign-up a') as HTMLAnchorElement;
+        expect(link.textContent?.trim()).toBe('I already have an account');
+        expect(link.getAttribute('href')).toBe('/login?premium=1');
+        await component.onSubmit();
+        expect(navigate).toHaveBeenCalledOnceWith(['/email-verification'], { queryParams: { premium: '1' } });
+        expect(component.premiumPrice?.token).toBe('original');
     });
 
     it('should create', () => {

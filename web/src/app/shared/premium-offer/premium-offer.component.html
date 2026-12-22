@@ -1,0 +1,54 @@
+<section aria-live="polite">
+@if (plan.error()) {
+    <p><span i18n="@@premiumSubscriptionunavailable">Subscription unavailable.</span></p>
+    <button mat-button (click)="plan.load()"><span i18n="@@premiumTryagain">Try again</span></button>
+    <a routerLink="/support-tickets">Guild Mail</a>
+} @else if (plan.member(); as member) {
+    @if (plan.eligible()) {
+        @if (mode() !== 'public') {
+            <h3><span i18n="@@premiumKeepplayingwith750Sparksamonth">Keep playing with 750 Sparks a month</span></h3>
+        }
+        @if (plan.offer(); as offer) {
+            @if (plan.changed()) { <p><span i18n="@@premiumPriceupdatedConfirmthenewoffer">Price updated. Confirm the new offer.</span></p> }
+            <strong>{{ plan.price(offer) }} <span i18n="@@premiumpermonth">per month</span></strong>
+            <p><span i18n="@@premiumUseyourSparkswithinthemonthGetpriorityforfre">Use your Sparks within the month. Get priority for free refills when available.</span></p>
+            <button mat-flat-button type="button" (click)="plan.start()" [disabled]="plan.busy()">
+                @if (member.state === 'Ended') { <span i18n="@@premiumSubscribeagain">Subscribe again</span> }
+                @else { <span i18n="@@premiumSubscribetoPremium">Subscribe to Premium</span> }
+            </button>
+            <p><span i18n="@@premiumCreditcardchargednowandmonthlyCancelinSettin">Credit card charged now and monthly. Cancel in Settings and keep benefits until the paid month ends.</span></p>
+            @if (plan.guest()) { <p><span i18n="@@premiumSigninbeforepayment">Sign in before payment.</span></p> }
+            @if (mode() !== 'public') {
+                <a mat-button routerLink="/premium" (click)="leave()"><span i18n="@@premiumSeeallbenefits">See all benefits</span></a>
+            }
+        } @else { <span i18n="@@premiumCheckingprice">Checking price…</span> }
+    } @else if (member.state === 'Processing') {
+        <a mat-button routerLink="/premium/return" (click)="leave()"><span i18n="@@premiumCheckpayment">Check payment</span></a>
+    } @else if (mode() !== 'settings') {
+        <a mat-button routerLink="/settings" fragment="subscription" (click)="leave()"><span i18n="@@premiumMysubscription">My subscription</span></a>
+    } @else {
+        <h3>Premium · {{ plan.price(member) }}</h3>
+        @if (member.remaining != null) { <p>{{ member.remaining }} Sparks</p> }
+        @if (member.expiresAt) {
+            @if (member.state === 'Active') { <span i18n="@@premiumRenewson">Renews on</span> }
+            @else { <span i18n="@@premiumEndson">Ends on</span> }
+            {{ member.expiresAt | date:'medium' }}
+        }
+        @if (member.state === 'Disputed') {
+            <p><span i18n="@@premiumBenefitssuspendedduringapaymentdispute">Benefits suspended during a payment dispute.</span></p>
+        } @else if (member.state !== 'Restored') {
+            @if (member.state === 'Pending') { <p><span i18n="@@premiumYourrenewalispendingPlayforfreewhileyouupdat">Your renewal is pending. Play for free while you update payment.</span></p> }
+            <button mat-flat-button [disabled]="plan.busy()" (click)="plan.start(true)">
+                @switch (member.state) {
+                    @case ('Pending') { <span i18n="@@premiumUpdatepayment">Update payment</span> }
+                    @case ('Canceling') { <span i18n="@@premiumKeepsubscription">Keep subscription</span> }
+                    @default { <span i18n="@@premiumManagesubscription">Manage subscription</span> }
+                }
+            </button>
+        }
+    }
+    @if (mode() === 'settings' && member.periodId) {
+        <a mat-button routerLink="/support-tickets" [queryParams]="{payment:member.periodId}"><span i18n="@@premiumRequestarefundviaGuildMail">Request a refund via Guild Mail</span></a>
+    }
+} @else if (plan.busy()) { <span i18n="@@premiumCheckingprice">Checking price…</span> }
+</section>

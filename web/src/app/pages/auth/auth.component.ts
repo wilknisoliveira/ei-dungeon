@@ -18,6 +18,8 @@ import { UserLogin } from 'src/app/types/auth/user-login';
 import { LoadingComponent } from 'src/app/shared/loading/loading.component';
 import { LanguageSelectorComponent } from 'src/app/shared/components/language-selector/language-selector.component';
 import { ThemeToggleComponent } from 'src/app/shared/theme-toggle/theme-toggle.component';
+import { SESSION_STORAGE } from 'src/app/core/storage/app-storage';
+import { pendingPremiumOffer } from 'src/app/service/subscription/premium-offer.service';
 import { getSupportTicketId } from 'src/app/types/support-tickets/support-ticket';
 @Component({
     standalone: true,
@@ -46,6 +48,7 @@ export class AuthComponent {
     private readonly termsFlow = inject(RegistrationTermsFlowService);
     private readonly flow = inject(EmailAuthFlowService);
     private readonly route = inject(ActivatedRoute);
+    private readonly storage = inject(SESSION_STORAGE);
     readonly error = signal('');
     private loginDeadline = 0;
     readonly hidePassword = signal(true);
@@ -56,6 +59,13 @@ export class AuthComponent {
     };
 
     readonly loading = signal(false);
+
+    get returnIntent(): Record<string, string> | null {
+        const ticket = getSupportTicketId(this.route.snapshot.queryParamMap.get('ticket'));
+        if (ticket) return { ticket };
+        if (this.premiumPrice) return { premium: '1' };
+        return this.sparksIntent;
+    }
 
     get sparksIntent(): Record<string, string> | null {
         return this.route.snapshot.queryParamMap.get('sparks') === '1' ? { sparks: '1' } : null;
@@ -113,12 +123,26 @@ export class AuthComponent {
         }
     }
 
+    get premiumPrice() {
+        return this.route.snapshot.queryParamMap.get('premium') === '1' ? pendingPremiumOffer(this.storage) : null;
+    }
+
     private continueTo(path: string): Promise<boolean> {
         const ticket = getSupportTicketId(this.route.snapshot.queryParamMap.get('ticket'));
         if (ticket) {
             return this.router.navigate([path === '/home' ? '/support-tickets' : path], { queryParams: { ticket } });
         }
-        const queryParams = this.sparksIntent;
+        if (path === '/home' && !this.sparksIntent) {
+            const returnMode = sessionStorage.getItem('premium-return');
+            if (returnMode) {
+                sessionStorage.removeItem('premium-return');
+                const queryParams = returnMode === 'canceled' ? { canceled: true }
+                    : returnMode === 'portal' ? { portal: true } : undefined;
+                return this.router.navigate(['/premium/return'], { queryParams });
+            }
+            if (this.premiumPrice) return this.router.navigate(['/premium'], {queryParams:{resume:1}});
+        }
+        const queryParams = this.returnIntent;
         return queryParams ? this.router.navigate([path], { queryParams }) : this.router.navigate([path]);
     }
 }

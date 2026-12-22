@@ -101,8 +101,8 @@
         <target>Zona de perigo</target>
       </trans-unit>
       <trans-unit id="deleteAccountWarning" datatype="html">
-        <source>Delete your account, games, and support tickets from the active database. Copies may remain in backups and logs. This action cannot be undone.</source>
-        <target>Exclui sua conta, jogos e chamados de suporte do banco de dados ativo. Cópias podem permanecer em backups e logs. Esta ação não pode ser desfeita.</target>
+        <source>Delete your account, games, and support tickets from the active database. Any Premium subscription and open Checkout sessions will end immediately. Copies may remain in backups and logs. This action cannot be undone.</source>
+        <target>Exclua sua conta, jogos e chamados do banco de dados ativo. Sua assinatura Premium e as sessões abertas do Checkout serão encerradas imediatamente. Cópias podem permanecer nos backups e logs. Esta ação é irreversível.</target>
       </trans-unit>
       <trans-unit id="deleteAccountButton" datatype="html">
         <source> Delete Account </source>
@@ -1433,6 +1433,502 @@
       <trans-unit id="registrationTermsConfirm" datatype="html">
         <source>Accept the Terms and create account</source>
         <target>Aceitar os Termos e criar conta</target>
+      </trans-unit>
+      <trans-unit id="premiumSignintosubscribetoPremium" datatype="html">
+        <source>Sign in to subscribe to Premium</source>
+        <target>Entre para assinar o Premium</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/auth/auth.component.html</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumpermonth" datatype="html">
+        <source>per month</source>
+        <target>por mês</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/auth/auth.component.html</context>
+          <context context-type="linenumber">14,16</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">13,14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumUsedfirst" datatype="html">
+        <source>Used first</source>
+        <target>Usado primeiro</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/home/components/sparks-panel/sparks-panel.component.html</context>
+          <context context-type="linenumber">11,12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumYourwaitlistrequestclosedwhenyourbalancewasr" datatype="html">
+        <source>Your waitlist request closed when your balance was restored.</source>
+        <target>Seu pedido na fila foi encerrado quando seu saldo foi restabelecido.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/home/components/sparks-panel/sparks-panel.component.html</context>
+          <context context-type="linenumber">53,57</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumYourrenewalispendingPlayforfreewhileyouupdat" datatype="html">
+        <source>Your renewal is pending. Play for free while you update payment.</source>
+        <target>Sua renovação está pendente. Jogue grátis enquanto atualiza o pagamento.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/home/home.component.html</context>
+          <context context-type="linenumber">201,202</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">40,41</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumUpdatepayment" datatype="html">
+        <source>Update payment</source>
+        <target>Atualizar pagamento</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/home/home.component.html</context>
+          <context context-type="linenumber">202,203</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">43,44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumDismiss" datatype="html">
+        <source>Dismiss</source>
+        <target>Dispensar</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/home/home.component.html</context>
+          <context context-type="linenumber">203,204</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumMysubscription" datatype="html">
+        <source>My subscription</source>
+        <target>Minha assinatura</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/home/home.component.html</context>
+          <context context-type="linenumber">204,205</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium-return/premium-return.component.html</context>
+          <context context-type="linenumber">14,16</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium-return/premium-return.component.html</context>
+          <context context-type="linenumber">21,22</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
+          <context context-type="linenumber">41,42</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/settings/settings.component.html</context>
+          <context context-type="linenumber">84,85</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">28,30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumWanttoplaylonger" datatype="html">
+        <source>Want to play longer?</source>
+        <target>Quer jogar por mais tempo?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/landing/landing.component.html</context>
+          <context context-type="linenumber">17,18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premium750guaranteedeverymonthandpriorityontherefil" datatype="html">
+        <source>750 Sparks guaranteed every month and priority on the refill waitlist.</source>
+        <target>750 Sparks garantidos por mês e prioridade na fila de recargas.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/landing/landing.component.html</context>
+          <context context-type="linenumber">18,19</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">10,11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumExplorePremium" datatype="html">
+        <source>Explore Premium</source>
+        <target>Conhecer o Premium</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/landing/landing.component.html</context>
+          <context context-type="linenumber">19,21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumPremiumactiveYoureceived750Sparks" datatype="html">
+        <source>Premium active. You received 750 Sparks.</source>
+        <target>Premium ativado. Você recebeu 750 Sparks.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium-return/premium-return.component.html</context>
+          <context context-type="linenumber">5,6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumConfirmingpayment" datatype="html">
+        <source>Confirming payment…</source>
+        <target>Confirmando pagamento…</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium-return/premium-return.component.html</context>
+          <context context-type="linenumber">8,9</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium-return/premium-return.component.html</context>
+          <context context-type="linenumber">16,17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumResumepayment" datatype="html">
+        <source>Resume payment</source>
+        <target>Retomar pagamento</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium-return/premium-return.component.html</context>
+          <context context-type="linenumber">9,10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumPaymentincomplete" datatype="html">
+        <source>Payment incomplete</source>
+        <target>Pagamento incompleto</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium-return/premium-return.component.html</context>
+          <context context-type="linenumber">11,12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumTryagain" datatype="html">
+        <source>Try again</source>
+        <target>Tentar novamente</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium-return/premium-return.component.html</context>
+          <context context-type="linenumber">12,14</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">4,5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumCheckagain" datatype="html">
+        <source>Check again</source>
+        <target>Verificar novamente</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium-return/premium-return.component.html</context>
+          <context context-type="linenumber">18,20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumBacktogame" datatype="html">
+        <source>Back to game</source>
+        <target>Voltar ao jogo</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium-return/premium-return.component.html</context>
+          <context context-type="linenumber">22,24</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">7,8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premium750Sparksamonthtokeepyouradventuregoing" datatype="html">
+        <source>750 Sparks a month to keep your adventure going</source>
+        <target>750 Sparks por mês para continuar sua aventura</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">3,5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumTerms" datatype="html">
+        <source>Terms</source>
+        <target>Termos</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumPrivacy" datatype="html">
+        <source>Privacy</source>
+        <target>Privacidade</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">5,6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumPlayfree" datatype="html">
+        <source>Play free</source>
+        <target>Jogar grátis</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">6,7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumRequestSparkswhenavailableEachgrantlasts24ho" datatype="html">
+        <source>Request Sparks when available. Each grant lasts 24 hours.</source>
+        <target>Solicite Sparks quando estiverem disponíveis. Cada concessão dura 24 horas.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">9,10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumWhatcostsaSpark" datatype="html">
+        <source>What costs a Spark?</source>
+        <target>O que custa um Spark?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumOneeachforacharactersuggestionadventurecreat" datatype="html">
+        <source>One each for a character suggestion, adventure creation, the first scene and each turn.</source>
+        <target>Um Spark para cada sugestão de personagem, criação de aventura, primeira cena e turno.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">11,12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumDoSparksexpire" datatype="html">
+        <source>Do Sparks expire?</source>
+        <target>Os Sparks expiram?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumMonthlySparksexpireatrenewalwithoutrolloverF" datatype="html">
+        <source>Monthly Sparks expire at renewal without rollover. Free refills last 24 hours.</source>
+        <target>Os Sparks mensais expiram na renovação, sem acúmulo. As recargas gratuitas duram 24 horas.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">12,13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumWhatifIrunout" datatype="html">
+        <source>What if I run out?</source>
+        <target>E se os Sparks acabarem?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumRequestafreerefillorjointhewaitlist" datatype="html">
+        <source>Request a free refill or join the waitlist.</source>
+        <target>Peça uma recarga gratuita ou entre na fila de espera.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">13,14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumHowdoIcancel" datatype="html">
+        <source>How do I cancel?</source>
+        <target>Como faço para cancelar?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumOpenMysubscriptioninSettingsYoucanreversecan" datatype="html">
+        <source>Open My subscription in Settings. You can reverse cancellation until your paid month ends.</source>
+        <target>Abra Minha assinatura nas configurações. Você pode desfazer o cancelamento até o fim do mês pago.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">14,15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumCanIgetarefund" datatype="html">
+        <source>Can I get a refund?</source>
+        <target>Posso pedir reembolso?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">15,16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumRequestafullrefundwithinsevencalendardaysYou" datatype="html">
+        <source>Request a full refund within seven calendar days. Your first purchase qualifies even after use. For renewals and repeat purchases, leave the new monthly Sparks unused.</source>
+        <target>Peça o reembolso integral em até sete dias corridos. Na primeira compra, você pode pedir mesmo se já usou Sparks. Para renovações e novas contratações, a franquia mensal precisa estar intacta.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">16,17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumSubscribetoPremium" datatype="html">
+        <source>Subscribe to Premium</source>
+        <target>Assinar Premium</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">17,19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumPayments" datatype="html">
+        <source>Payments and subscriptions</source>
+        <target>Pagamentos e assinaturas</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/support-tickets/support-tickets.component.ts</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumRefund" datatype="html">
+        <source>Refund request</source>
+        <target>Solicitação de reembolso</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/support-tickets/support-tickets.component.ts</context>
+          <context context-type="linenumber">148</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumRefundMessage" datatype="html">
+        <source>I would like to request a full refund for this payment.</source>
+        <target>Gostaria de solicitar o reembolso integral deste pagamento.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/support-tickets/support-tickets.component.ts</context>
+          <context context-type="linenumber">149</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumSubscriptionunavailable" datatype="html">
+        <source>Subscription unavailable.</source>
+        <target>Assinatura indisponível.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">3,4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumKeepplayingwith750Sparksamonth" datatype="html">
+        <source>Keep playing with 750 Sparks a month</source>
+        <target>Continue jogando com 750 Sparks por mês</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">9,11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumPriceupdatedConfirmthenewoffer" datatype="html">
+        <source>Price updated. Confirm the new offer.</source>
+        <target>Preço atualizado. Confirme a nova oferta.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">12,13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumUseyourSparkswithinthemonthGetpriorityforfre" datatype="html">
+        <source>Use your Sparks within the month. Get priority for free refills when available.</source>
+        <target>Use seus Sparks durante o mês. Tenha prioridade nas recargas gratuitas quando houver disponibilidade.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">14,15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumSubscribeagain" datatype="html">
+        <source>Subscribe again</source>
+        <target>Assinar novamente</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">16,17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumCreditcardchargednowandmonthlyCancelinSettin" datatype="html">
+        <source>Credit card charged now and monthly. Cancel in Settings and keep benefits until the paid month ends.</source>
+        <target>Cobrança imediata e mensal no cartão de crédito. Cancele nas configurações e use os benefícios até o fim do mês pago.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">19,20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumSigninbeforepayment" datatype="html">
+        <source>Sign in before payment.</source>
+        <target>Entre na sua conta antes de pagar.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">20,21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumSeeallbenefits" datatype="html">
+        <source>See all benefits</source>
+        <target>Ver todos os benefícios</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">22,24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumCheckingprice" datatype="html">
+        <source>Checking price…</source>
+        <target>Consultando preço…</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">24,25</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">53,55</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumCheckpayment" datatype="html">
+        <source>Check payment</source>
+        <target>Verificar pagamento</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">26,27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumRenewson" datatype="html">
+        <source>Renews on</source>
+        <target>Renova em</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">33,34</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumEndson" datatype="html">
+        <source>Ends on</source>
+        <target>Termina em</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">34,35</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumBenefitssuspendedduringapaymentdispute" datatype="html">
+        <source>Benefits suspended during a payment dispute.</source>
+        <target>Benefícios suspensos durante a contestação do pagamento.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">38,39</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumKeepsubscription" datatype="html">
+        <source>Keep subscription</source>
+        <target>Manter assinatura</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">44,45</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumManagesubscription" datatype="html">
+        <source>Manage subscription</source>
+        <target>Gerenciar assinatura</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">45,47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="premiumRequestarefundviaGuildMail" datatype="html">
+        <source>Request a refund via Guild Mail</source>
+        <target>Solicitar reembolso pelo Correio da Guilda</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/premium-offer/premium-offer.component.html</context>
+          <context context-type="linenumber">51,53</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="deleteAccountBillingUnavailable" datatype="html">
+        <source>We could not confirm cancellation of your Stripe subscription or Checkout. Your account is still open. Please try again.</source>
+        <target>Não foi possível confirmar o cancelamento da assinatura ou do Checkout na Stripe. Sua conta continua ativa. Tente novamente.</target>
+      </trans-unit>
+      <trans-unit id="deleteAccountFailed" datatype="html">
+        <source>Your account could not be deleted. Please try again.</source>
+        <target>Não foi possível excluir sua conta. Tente novamente.</target>
+      </trans-unit>
+      <trans-unit id="premiumCreateAccount" datatype="html">
+        <source>Create an account to subscribe to Premium</source>
+        <target>Crie uma conta para assinar o Premium</target>
+      </trans-unit>
+      <trans-unit id="premiumExistingAccount" datatype="html">
+        <source>I already have an account</source>
+        <target>Já tenho conta</target>
       </trans-unit>
     </body>
   </file>

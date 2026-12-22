@@ -28,21 +28,21 @@ public sealed class SparksController(
 
     /// <summary>Reads the Free player's current Sparks balance, expiry and request eligibility.</summary>
     [HttpGet]
-    [Authorize(Roles = "CommonUser")]
+    [Authorize(Roles = "CommonUser, PremiumUser")]
     [ProducesResponseType(typeof(SparkStatusResponse), StatusCodes.Status200OK)]
     public Task<SparkStatusResponse> Get(CancellationToken cancellationToken) =>
         status.Handler(getUserId.Handler(User), cancellationToken);
 
     /// <summary>Requests an immediate grant or returns an explicit queue offer.</summary>
     [HttpPost]
-    [Authorize(Roles = "CommonUser")]
+    [Authorize(Roles = "CommonUser, PremiumUser")]
     [ProducesResponseType(typeof(SparkStatusResponse), StatusCodes.Status200OK)]
     public Task<SparkStatusResponse> RequestSparks(CancellationToken cancellationToken) =>
         request.Handler(getUserId.Handler(User), CultureInfo.CurrentUICulture.Name, cancellationToken);
 
     /// <summary>Accepts or explicitly declines the signed-in player's queue offer.</summary>
     [HttpPatch("queue/{id:guid}")]
-    [Authorize(Roles = "CommonUser")]
+    [Authorize(Roles = "CommonUser, PremiumUser")]
     [ProducesResponseType(typeof(SparkStatusResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public Task<SparkStatusResponse> Decide(Guid id, SparkDecisionRequest decision, CancellationToken cancellationToken) =>

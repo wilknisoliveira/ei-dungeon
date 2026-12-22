@@ -214,3 +214,7 @@ Login offers **Keep me signed in on this browser** for email/password and Google
 The Angular service holds the access JWT in memory and sends it through `Authorization: Bearer`. Full page loads and new tabs recover access through the API's `HttpOnly` refresh cookie. Credentialed requests carry the cookie. Angular routes reuse an unexpired access JWT and share renewal with the HTTP interceptor and gameplay streaming. Sign-out revokes the refresh session and clears the cookie. Auth writes use Web Locks across supported tabs, and session changes invalidate other tabs' in-memory state through BroadcastChannel.
 
 The frontend and API must be released together. Existing `tokenInfo` credentials are removed on startup, so existing users sign in again. Keep app and API origins same-site, and use a configured trusted frontend origin for cookie-backed authentication requests.
+
+## Premium
+
+The public offer lives under `/premium`. Guests who choose Subscribe start at signup. The existing-account link, email verification and sign-in preserve the selected offer through checkout. Player Settings and the Sparks panel reuse the same offer. Stripe redirects to the authenticated Premium return route with the selected locale prefix. Admin provides separate Free Sparks and Premium Sparks sections. See the [API setup guide](../api/README.md#premium-subscriptions) for Stripe and IPinfo configuration.

@@ -152,7 +152,7 @@
                                 <span i18n="@@sparksToolbarBalance">{{ sparkBalance() }} Sparks</span>
                             }
                             @if (!isHandset() && sparkTimerText(); as timerText) {
-                                <span class="spark-timer"> · {{ timerText }}</span>
+                                <span class="spark-timer"> · @if (sparks.status()?.lots?.[0]; as lot) { {{ lot.balance }} · }{{ timerText }}</span>
                             }
                         </button>
                     }
@@ -196,6 +196,14 @@
                 </div>
             </header>
 
+            @if (warning()) {
+                <aside role="status">
+                    <span i18n="@@premiumYourrenewalispendingPlayforfreewhileyouupdat">Your renewal is pending. Play for free while you update payment.</span>
+                    <button mat-button (click)="plan.start(true)"><span i18n="@@premiumUpdatepayment">Update payment</span></button>
+                    <button mat-button (click)="dismissWarning()"><span i18n="@@premiumDismiss">Dismiss</span></button>
+                    @if (plan.error()) { <button mat-button (click)="navigateToSettings()"><span i18n="@@premiumMysubscription">My subscription</span></button> }
+                </aside>
+            }
             <div class="main-content">
                 <app-chat
                     *ngIf="gameSelected()"

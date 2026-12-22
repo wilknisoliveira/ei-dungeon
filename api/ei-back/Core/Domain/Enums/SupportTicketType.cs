@@ -5,5 +5,6 @@ public enum SupportTicketType
     Help,
     Bug,
     Problem,
-    Suggestion
+    Suggestion,
+    Payments
 }

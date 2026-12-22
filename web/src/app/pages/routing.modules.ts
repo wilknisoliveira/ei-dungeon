@@ -5,6 +5,16 @@ import { HasRoleGuard } from '../guards/has-role.guard';
 
 export const routes: Routes = [
     {
+        path: 'premium/return',
+        loadComponent: () => import('./premium-return/premium-return.component').then(m => m.PremiumReturnComponent),
+        canActivate: [AuthGuard, HasRoleGuard],
+        data: { roles: ['CommonUser', 'PremiumUser'] },
+    },
+    {
+        path: 'premium',
+        loadComponent: () => import('./premium/premium.component').then(m => m.PremiumComponent),
+    },
+    {
         path: 'login',
         loadComponent: () => import('./auth/auth.component').then(module => module.AuthComponent),
         canActivate: [AuthGuard],
@@ -38,7 +48,7 @@ export const routes: Routes = [
         loadComponent: () => import('./settings/settings.component').then(module => module.SettingsComponent),
         canActivate: [AuthGuard, HasRoleGuard],
         data: {
-            roles: ['Admin', 'CommonUser'],
+            roles: ['Admin', 'CommonUser', 'PremiumUser'],
         },
     },
     {
@@ -46,7 +56,7 @@ export const routes: Routes = [
         loadComponent: () => import('./home/home.component').then(module => module.HomeComponent),
         canActivate: [AuthGuard, HasRoleGuard],
         data: {
-            roles: ['Admin', 'CommonUser'],
+            roles: ['Admin', 'CommonUser', 'PremiumUser'],
         },
     },
     {

@@ -1,0 +1,25 @@
+<main aria-live="polite">
+    <nav>EI-DUNGEON · Premium</nav>
+    @if (plan.member(); as member) {
+        @if (member.state === 'Active' || member.state === 'Canceling') {
+            <h1><span i18n="@@premiumPremiumactiveYoureceived750Sparks">Premium active. You received 750 Sparks.</span></h1>
+            <p>{{ member.expiresAt | date:'medium' }}</p>
+        } @else if (member.state === 'Processing' || member.state === 'Free') {
+            <h1><span i18n="@@premiumConfirmingpayment">Confirming payment…</span></h1>
+            @if (member.url && !waiting()) { <a mat-button [href]="member.url"><span i18n="@@premiumResumepayment">Resume payment</span></a> }
+        } @else if (plan.eligible()) {
+            <h1><span i18n="@@premiumPaymentincomplete">Payment incomplete</span></h1>
+            <a mat-button routerLink="/premium"><span i18n="@@premiumTryagain">Try again</span></a>
+        } @else {
+            <a mat-button routerLink="/settings" fragment="subscription"><span i18n="@@premiumMysubscription">My subscription</span></a>
+        }
+    } @else { <h1><span i18n="@@premiumConfirmingpayment">Confirming payment…</span></h1> }
+    @if (!waiting() && (!plan.member() || ['Processing','Free'].includes(plan.member()!.state))) {
+        <button mat-button (click)="check()"><span i18n="@@premiumCheckagain">Check again</span></button>
+    }
+    <button mat-flat-button (click)="back()">
+        @if (origin === '/settings') { <span i18n="@@premiumMysubscription">My subscription</span> }
+        @else { <span i18n="@@premiumBacktogame">Back to game</span> }
+    </button>
+    <a mat-button routerLink="/support-tickets">Guild Mail</a>
+</main>

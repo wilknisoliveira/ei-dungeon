@@ -2,7 +2,7 @@ import { SUPPORT_TICKET_STATUSES, SUPPORT_TICKET_TYPES, getSupportTicketId } fro
 
 describe('Support ticket contract', () => {
     it('provides the supported ticket types and statuses', () => {
-        expect([...SUPPORT_TICKET_TYPES]).toEqual(['Help', 'Bug', 'Problem', 'Suggestion']);
+        expect([...SUPPORT_TICKET_TYPES]).toEqual(['Help', 'Bug', 'Problem', 'Suggestion', 'Payments']);
         expect([...SUPPORT_TICKET_STATUSES]).toEqual(['Open', 'InProgress', 'WaitingForPlayer', 'Closed']);
     });
 

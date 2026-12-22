@@ -14,7 +14,7 @@ EI Dungeon is a role-playing game simulator with players and game responses cont
 - Public landing pages with static prerendering and SEO output.
 - PostgreSQL persistence, migrations, health checks, and Docker support.
 
-Longer-term goals include premium account flows and administration tools for tuning AI responses and managing users.
+Premium uses Stripe-hosted Checkout and Customer Portal. Subscribers receive a monthly 750-Spark allowance and priority for eligible Free refills. The API setup guide lists the sandbox configuration and launch checks.
 
 ## Repository structure
 

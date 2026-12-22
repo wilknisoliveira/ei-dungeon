@@ -1,3 +1,4 @@
+import { PremiumOfferService } from 'src/app/service/subscription/premium-offer.service';
 import { Component, DestroyRef, NgZone, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -110,13 +111,35 @@ export class HomeComponent implements OnInit {
         }
     }
 
+    readonly plan = inject(PremiumOfferService);
+    readonly warning = signal(false);
+
+    dismissWarning(): void {
+        this.warning.set(false);
+        sessionStorage.setItem('premium-dismiss-' + this.authService.getUserInfo()?.id, '1');
+    }
+
     ngOnInit(): void {
+        const id = this.authService.getUserInfo?.()?.id;
+        if (id && this.isCommonUser) {
+            void this.plan.status().then(member => {
+                this.warning.set(member.state === 'Pending' && !sessionStorage.getItem('premium-dismiss-' + id));
+                if (member.state !== 'Pending') sessionStorage.removeItem('premium-dismiss-' + id);
+            }).catch(() => {});
+            const previous = sessionStorage.getItem('premium-game-' + id);
+            if (previous) {
+                sessionStorage.removeItem('premium-game-' + id);
+                void this.gameService.getById(previous).then(game => {
+                    if (game && !this.gameSelected()) this.gameSelected.set(previous);
+                }).catch(() => {});
+            }
+        }
         this.showMore();
         if (this.isCommonUser) this.initializeSparks();
     }
 
     get isCommonUser(): boolean {
-        return this.authService.getRole() === 'CommonUser';
+        return ['CommonUser', 'PremiumUser'].includes(this.authService.getRole());
     }
 
     private initializeSparks(): void {
@@ -149,6 +172,8 @@ export class HomeComponent implements OnInit {
         if (!this.isCommonUser || this.sparksDialogOpen) return;
         this.refreshSparks();
         this.sparksDialogOpen = true;
+        const owner = this.authService.getUserInfo?.()?.id;
+        if (owner) sessionStorage.setItem('premium-game-' + owner, this.gameSelected());
         const ref = this.dialog.open(SparksPanelComponent, {
             width: '26rem',
             maxWidth: 'calc(100vw - 2rem)',

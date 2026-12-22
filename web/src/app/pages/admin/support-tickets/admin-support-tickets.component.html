@@ -138,6 +138,19 @@
             </div>
         }
         @if (ticket(); as current) {
+            @if (current.payment; as p) {
+                <section style="overflow-wrap:anywhere">
+                    <h3>Payment review</h3>
+                    <p>Paid {{ p.paidAt | date:'medium' }} · Requested {{ p.requestedAt | date:'medium' }}</p>
+                    <p>{{ p.firstPurchase ? 'First purchase' : 'Renewal or repeat purchase' }} · {{ p.withinWindow ? 'Within seven days' : 'Outside seven days' }}</p>
+                    <p>Monthly Sparks used at request {{ p.usedAtRequest }} · Now {{ p.usedNow }}</p>
+                    @if (p.refunded) { <strong>Already refunded</strong> }
+                    @else if (p.disputed) { <strong>Open dispute. Review in Stripe before issuing a refund.</strong> }
+                    @else if (p.withinWindow && (p.firstPurchase || (!p.usedAtRequest && !p.usedNow && !p.reserved))) {
+                        <p>Eligible for full refund. Recheck usage and disputes before execution in Stripe Dashboard.</p>
+                    } @else { <p>Individual review required. Check reservations and applicable rights.</p> }
+                </section>
+            }
             <div class="ticket-heading">
                 <div>
                     <h2>{{ current.subject }}</h2>

@@ -32,11 +32,12 @@ Use four-space indentation and descriptive dependency names. Follow nearby const
 
 - Normally, the controller calls `IUnitOfWork.Commit()` or `CommitAsync()` after its use case finishes.
 - Preserve `NewUserPlayUseCase`'s internal commit for streaming atomicity.
-- Free gameplay reserves Spark capacity before AI and commits the result and debit together in Application. Character suggestions use the same policy and store the result for replay. The game controller keeps the existing commit for Admin and Premium adventure creation.
+- Player gameplay reserves Spark capacity before AI and commits the result and debit together in Application. Character suggestions store the result for replay. The game controller keeps the existing commit for Admin adventure creation. Premium spending and queue priority follow paid entitlement, independently of the legacy role.
 - Registration saves the user and initial verification code with one Application-owned `CommitAsync()`; do not add another controller commit.
 - Existing-account verification/recovery flows use `ExecuteInTransactionAsync` and acquire the email lock before querying challenge state. The transaction owns saving/committing; do not nest transactions or manually commit/rollback inside it.
 - Google registration, linking and first-password creation own a single Application transaction. Atomically consume the browser/user/purpose-bound challenge with the protected change. Use the normalized-email lock for first-password creation and reload after the lock. Do not add a controller commit.
 - Refresh and logout own a transaction in their use cases. Lock the matching refresh-session row before rotation or revocation and let the transaction commit the change. Keep controllers responsible for the session cookie and trusted-origin checks.
+- Account deletion owns one Application transaction. Acquire the account billing lock before cancelling Stripe billing or deleting the user. The controller does not commit again.
 - Support ticket use cases own their writes. Serialize changes to an existing ticket in one transaction and send email after persistence. Keep the administrative recipient configuration shared with Sparks.
 - Send verification/recovery email after the database commit, outside locks. Follow `ARCHITECTURE.md` for concurrency, failure handling, and cancellation details.
 

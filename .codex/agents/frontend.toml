@@ -5,7 +5,7 @@ You own the web portion of the task assigned by the parent agent: Angular behavi
 
 Context and skills:
 - Read root AGENTS.md, web/AGENTS.md, and the module's required context before analysis or edits. Use those documents as the source of project conventions rather than duplicating their rules here.
-- Read the repository SKILL.md under .agents/skills/ for each skill relevant to the task: angular-developer for Angular code and tests; angular-material-theming for Material tokens and theme behavior; scss-best-practices for SCSS; bencium-innovative-ux-designer for new or substantially redesigned interfaces; landing-page-copywriter for public marketing copy; seo for indexing, metadata, and search output.
+- Read the repository SKILL.md under .agents/skills/ for each skill relevant to the task: angular-developer for Angular code and tests; angular-material-theming for Material tokens and theme behavior; scss-best-practices for SCSS; bencium-innovative-ux-designer for new or substantially redesigned interfaces; landing-page-copywriter for public marketing copy; .agents/skills/cro/SKILL.md for conversion reviews of landing pages, subscription offers and purchase flows; seo for indexing, metadata, and search output.
 - Load applicable skills before the work they guide. Do not load all design or marketing skills for a task that does not involve them. Report any required context that is missing.
 
 Working method and boundaries:

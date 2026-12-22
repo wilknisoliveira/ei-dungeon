@@ -43,6 +43,7 @@ namespace ei_back.Infrastructure.Exceptions
                     "support_ticket_invalid" => StatusCodes.Status400BadRequest,
                     _ => StatusCodes.Status409Conflict
                 }, ticket.Message),
+                AccountBillingClosureException billing => (StatusCodes.Status503ServiceUnavailable, billing.Message),
                 BadGatewayException badGatewayException => (StatusCodes.Status502BadGateway, badGatewayException.Message),
                 BadRequestException badRequestException => (StatusCodes.Status400BadRequest, badRequestException.Message),
                 NotFoundException notFoundException => (StatusCodes.Status404NotFound, notFoundException.Message),
@@ -63,6 +64,7 @@ namespace ei_back.Infrastructure.Exceptions
             if (exception is GoogleAuthenticationException googleError) exceptionResponse.Code = googleError.Code;
             if (exception is SparkOperationException sparkError) exceptionResponse.Code = sparkError.Code;
             if (exception is SupportTicketException ticketError) exceptionResponse.Code = ticketError.Code;
+            if (exception is AccountBillingClosureException) exceptionResponse.Code = "account_billing_closure_failed";
             httpContext.Response.StatusCode = statusCode;
             await httpContext.Response.WriteAsJsonAsync(exceptionResponse, cancellationToken);
 

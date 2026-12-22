@@ -31,7 +31,7 @@ public sealed class SparkReservationService(ISparkRepository repository, IUnitOf
             if (grants.Any(grant => grant.HasReservation(now)))
                 return new SparkReservationResult(SparkReservationState.Busy);
 
-            var available = grants.FirstOrDefault(grant => grant.Spendable(now) > 0);
+            var available = SparkAllocationService.Ordered(grants, now).FirstOrDefault(grant => grant.Spendable(now) > 0);
             if (available is null)
                 return new SparkReservationResult(SparkReservationState.Insufficient);
 

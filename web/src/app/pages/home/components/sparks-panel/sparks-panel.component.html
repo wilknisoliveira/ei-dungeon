@@ -5,7 +5,14 @@
             <mat-icon aria-hidden="true">auto_awesome</mat-icon>
             <div>
                 <strong i18n="@@sparksPanelBalance">{{ clock?.balance() ?? status.balance }} available</strong>
-                @if (status.expiresAt) {
+                @if (status.lots?.length) {
+                    @for (lot of status.lots; track lot.id; let first = $first) {
+                        <span>{{ lot.kind === 'Premium' ? 'Premium' : 'Free' }} · {{ lot.balance }} Sparks
+                            @if (first) { <span i18n="@@premiumUsedfirst">Used first</span> }
+                        </span>
+                        <span>{{ lot.expiresAt | date:'medium' }}</span>
+                    }
+                } @else if (status.expiresAt) {
                     @if (clock?.minutes(); as minutes) {
                         <span i18n="@@sparksPanelRemaining">{{ minutes }} min left</span>
                     }
@@ -42,6 +49,10 @@
         <p role="alert" i18n="@@sparksLoadError">Your Sparks could not be updated.</p>
         <button mat-button type="button" (click)="sparks.refresh()" i18n="@@sparksTryAgain">Try again</button>
     }
+    @if (sparks.status()?.queueClosed) {
+        <p><span i18n="@@premiumYourwaitlistrequestclosedwhenyourbalancewasr">Your waitlist request closed when your balance was restored.</span></p>
+    }
+    <app-premium-offer />
 </mat-dialog-content>
 <mat-dialog-actions align="end">
     <button mat-button type="button" mat-dialog-close i18n="@@sparksClosePanel">Close</button>

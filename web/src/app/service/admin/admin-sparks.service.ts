@@ -21,7 +21,15 @@ export interface SparkSettings {
     renewalLeadDays: number;
 }
 
+export interface Coverage {
+    demand: number; margin: number; state: string; observedAt: string | null; refreshFailed: boolean;
+    active: number; contracted: number; projected: number; unused: number; required: number;
+    target: number; available: number | null; minimumUsd: number | null; preventiveUsd: number | null;
+    freeByPremium: number; freeByFree: number; sampleSize: number; utilization: number | null; blocked: boolean;
+}
+
 export interface SparkDashboard {
+    premiumBlocked?: boolean;
     cycle: (CycleSummary & { available: number; controlLine: number }) | null;
     cycles: CycleSummary[];
     settings: SparkSettings;
@@ -45,6 +53,14 @@ export interface SparkDashboard {
 
 @Injectable({ providedIn: 'root' })
 export class AdminSparksService {
+    private readonly premium = environment.api + '/api/admin/premium-sparks';
+
+    coverage(action: 'load'|'save'|'check', demand: number, margin: number) {
+        if (action === 'save') return this.http.put<Coverage>(this.premium, { demand, margin });
+        if (action === 'check') return this.http.post<Coverage>(this.premium + '/check', {});
+        return this.http.get<Coverage>(this.premium);
+    }
+
     private readonly http = inject(HttpClient);
     private readonly url = `${environment.api}/api/admin/sparks`;
 

@@ -10,6 +10,8 @@ import { EmailAuthFlowService } from 'src/app/service/auth/email-auth-flow.servi
 import { SnackbarService } from 'src/app/service/snackbar/snackbar.service';
 import { LanguageSelectorComponent } from 'src/app/shared/components/language-selector/language-selector.component';
 import { ThemeToggleComponent } from 'src/app/shared/theme-toggle/theme-toggle.component';
+import { SESSION_STORAGE } from 'src/app/core/storage/app-storage';
+import { pendingPremiumOffer } from 'src/app/service/subscription/premium-offer.service';
 import { getSupportTicketId } from 'src/app/types/support-tickets/support-ticket';
 
 @Component({
@@ -25,6 +27,7 @@ export class EmailVerificationComponent {
     readonly flow = inject(EmailAuthFlowService);
     private readonly router = inject(Router);
     private readonly route = inject(ActivatedRoute);
+    private readonly storage = inject(SESSION_STORAGE);
     private readonly snackbar = inject(SnackbarService);
     private readonly fb = inject(NonNullableFormBuilder);
     readonly emailError = $localize`:@@emailAuthEmailError:Enter a valid email address.`;
@@ -41,8 +44,12 @@ export class EmailVerificationComponent {
         code: ['', [Validators.required, Validators.pattern(/^[0-9]{6}$/)]],
     });
 
-    get sparksIntent(): Record<string, string> | null {
-        return this.route.snapshot.queryParamMap.get('sparks') === '1' ? { sparks: '1' } : null;
+    get returnIntent(): Record<string, string> | null {
+        const params = this.route.snapshot.queryParamMap;
+        const ticket = getSupportTicketId(params.get('ticket'));
+        if (ticket) return { ticket };
+        if (params.get('premium') === '1' && pendingPremiumOffer(this.storage)) return { premium: '1' };
+        return params.get('sparks') === '1' ? { sparks: '1' } : null;
     }
 
     constructor() {
@@ -95,8 +102,7 @@ export class EmailVerificationComponent {
             this.form.controls.code.reset();
             this.flow.complete('verification');
             this.snackbar.addSuccess($localize`:@@emailVerifiedSuccess:Email verified. You can now log in.`);
-            const ticket = getSupportTicketId(this.route.snapshot.queryParamMap.get('ticket'));
-            const queryParams = ticket ? { ticket } : this.sparksIntent;
+            const queryParams = this.returnIntent;
             if (queryParams) await this.router.navigate(['/login'], { queryParams });
             else await this.router.navigate(['/login']);
         } catch (error) {

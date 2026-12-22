@@ -1,0 +1,14 @@
+:host { display: block; min-width: 0; }
+section {
+    display: grid;
+    gap: .75rem;
+    overflow-wrap: anywhere;
+    padding: 1rem;
+    background: var(--mat-sys-surface-container-high);
+    color: var(--mat-sys-on-surface);
+    border-radius: 1rem;
+}
+p, h3 { margin: 0; line-height: 1.5; }
+strong { font-size: 1.35rem; color: var(--mat-sys-tertiary); }
+button, a { min-height: 44px; height: auto; padding-block: .6rem; }
+a { color: var(--mat-sys-primary); }

@@ -35,6 +35,12 @@
                     <mat-icon matListItemIcon fontIcon="lock"></mat-icon>
                     <span i18n="@@securityMenuItem">Security</span>
                 </mat-list-item>
+                @if (showSubscription) {
+                    <button mat-list-item (click)="selectSection('subscription')" [class.active]="activeSection === 'subscription'">
+                        <mat-icon matListItemIcon>auto_awesome</mat-icon>
+                        <span i18n="@@premiumMysubscription">My subscription</span>
+                    </button>
+                }
             </mat-nav-list>
         </mat-drawer>
 
@@ -74,6 +80,8 @@
                     <h1 i18n="@@settingsSubtitle">Settings</h1>
                     @if (activeSection === 'account') {
                         <h2 i18n="@@accountHeading">Account</h2>
+                    } @else if (activeSection === 'subscription') {
+                        <h2><span i18n="@@premiumMysubscription">My subscription</span></h2>
                     } @else {
                         <h2 i18n="@@securityMenuItem">Security</h2>
                     }
@@ -113,7 +121,7 @@
                     </section>
                     <div class="danger-zone" *ngIf="userInfo">
                         <h3 i18n="@@dangerZoneHeading">Danger Zone</h3>
-                        <p i18n="@@deleteAccountWarning">Delete your account, games, and support tickets from the active database. Copies may remain in backups and logs. This action cannot be undone.</p>
+                        <p i18n="@@deleteAccountWarning">Delete your account, games, and support tickets from the active database. Any Premium subscription and open Checkout sessions will end immediately. Copies may remain in backups and logs. This action cannot be undone.</p>
                         <button
                             mat-flat-button
                             [disabled]="loading"
@@ -297,6 +305,9 @@
                         </form>
                     </div>
                 </div>
+                @if (activeSection === 'subscription' && showSubscription) {
+                    <app-premium-offer mode="settings" />
+                }
             </main>
         </mat-drawer-content>
     </mat-drawer-container>

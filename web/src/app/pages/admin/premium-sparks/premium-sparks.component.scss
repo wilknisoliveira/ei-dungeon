@@ -1,0 +1,6 @@
+section { overflow-wrap: anywhere; }
+dl, form { display: grid; gap: .8rem; }
+dd { margin: 0; font-weight: bold; }
+input { width: 5em; font-size: 1rem; }
+input, button { min-height: 44px; }
+@media (min-width: 42rem) { dl { grid-template-columns: 1fr 1fr; } }

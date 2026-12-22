@@ -12,6 +12,7 @@ public sealed class SparkCycleWorker(
         // Run on minute boundaries so local midnight is reconciled before newly due queue work.
         while (!stoppingToken.IsCancellationRequested)
         {
+            await RunInScopeAsync<PremiumCoverageService>((service, token) => service.MonitorAsync(token), stoppingToken);
             await RunInScopeAsync<SparkCycleOperations>((operations, token) => operations.RunAsync(token), stoppingToken);
             await RunInScopeAsync<SparkNotifications>((notifications, token) => notifications.DispatchAsync(token), stoppingToken);
             var offset = clock.GetUtcNow().Ticks % TimeSpan.TicksPerMinute;

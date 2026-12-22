@@ -130,7 +130,7 @@ export class ChatComponent implements OnChanges {
     }
 
     get isCommonUser(): boolean {
-        return this.authService.getRole() === 'CommonUser';
+        return ['CommonUser', 'PremiumUser'].includes(this.authService.getRole());
     }
 
     get playBlocked(): boolean {
@@ -187,7 +187,10 @@ export class ChatComponent implements OnChanges {
         return $localize`Game Master`;
     }
 
-    private readonly storagePrefix = 'game-cache-';
+    private get storagePrefix(): string {
+        const id = this.authService.getUserInfo?.()?.id;
+        return id ? 'game-cache-' + id + '-' : 'game-cache-';
+    }
 
     private saveGameCache(gameId: string, data: Record<string, string>): void {
         sessionStorage.setItem(

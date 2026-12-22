@@ -25,6 +25,13 @@ public sealed class SparkQueueRequest
     public string CultureName { get; private set; } = "en";
     public DateTimeOffset? NoticeSentAt { get; private set; }
 
+    public void Close(DateTimeOffset now)
+    {
+        if (State is not (SparkQueueState.Offered or SparkQueueState.Waiting)) return;
+        State = SparkQueueState.Closed;
+        DecidedAt = now;
+    }
+
     public void Accept(DateTimeOffset now, long entryOrder)
     {
         EnsureState(SparkQueueState.Offered);

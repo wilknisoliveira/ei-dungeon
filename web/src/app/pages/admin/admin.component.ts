@@ -1,3 +1,4 @@
+import { PremiumSparksComponent } from './premium-sparks/premium-sparks.component';
 import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, RouterLink } from '@angular/router';
@@ -21,12 +22,12 @@ import { AdminSupportTicketsComponent } from './support-tickets/admin-support-ti
 
 import { AdminCharacterCatalogComponent } from './character-catalog/admin-character-catalog.component';
 
-type AdminSection = 'character-catalog' | 'users' | 'roles' | 'sparks' | 'support-tickets';
+type AdminSection = 'premium' | 'character-catalog' | 'users' | 'roles' | 'sparks' | 'support-tickets';
 
 @Component({
     selector: 'app-admin',
     standalone: true,
-    imports: [RouterLink, MatSidenavModule, MatListModule, MatButtonModule, MatIconModule,
+    imports: [PremiumSparksComponent, RouterLink, MatSidenavModule, MatListModule, MatButtonModule, MatIconModule,
         MatProgressBarModule, ThemeToggleComponent,
         AdminUsersComponent, AdminRolesComponent, AdminSparksComponent, AdminSupportTicketsComponent, AdminCharacterCatalogComponent],
     providers: [{ provide: MatPaginatorIntl, useClass: AdminPaginatorIntl }],

@@ -6,7 +6,8 @@ using ei_back.Core.Application.UseCase.SupportTicket.Interfaces;
 namespace ei_back.Core.Application.UseCase.SupportTicket;
 
 public sealed class UpdateAdministrativeSupportTicketUseCase(ISupportTicketRepository repository,
-    IUnitOfWork unitOfWork, ISupportTicketNotificationService notifications, TimeProvider clock)
+    IUnitOfWork unitOfWork, ISupportTicketNotificationService notifications, TimeProvider clock,
+    IPremiumTicketRepository? payments = null)
     : IUpdateAdministrativeSupportTicketUseCase
 {
     public async Task<SupportTicketDetail> Handler(Guid administratorId, Guid ticketId, UpdateSupportTicketRequest request,
@@ -18,6 +19,8 @@ public sealed class UpdateAdministrativeSupportTicketUseCase(ISupportTicketRepos
             var previousStatus = ticket.Status;
             var shouldNotify = ticket.UpdateAsTeam(administratorId, request.Type, request.Status, request.Message,
                 clock.GetUtcNow());
+            if (await RefundReviews.GetAsync(ticket, payments, clock.GetUtcNow(), ct) is { } review)
+                ticket.RecordReview(review.UsedNow, clock.GetUtcNow());
             return (ticket, previousStatus, shouldNotify);
         }, cancellationToken);
 
@@ -26,6 +29,7 @@ public sealed class UpdateAdministrativeSupportTicketUseCase(ISupportTicketRepos
                 ticket.Status, previousStatus == ticket.Status ? null : previousStatus, request.Message != null,
                 !ticket.Rating.HasValue, ticket.UpdatedAt), cancellationToken);
 
-        return SupportTicketDetails.Map(ticket, includeOwner: true);
+        var payment = await RefundReviews.GetAsync(ticket, payments, clock.GetUtcNow(), cancellationToken);
+        return SupportTicketDetails.Map(ticket, includeOwner: true) with { Payment = payment };
     }
 }

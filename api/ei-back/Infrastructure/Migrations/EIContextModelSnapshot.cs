@@ -22,6 +22,17 @@ namespace ei_back.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ei_back.Core.Domain.Entity.BillingReceipt", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("billing_receipt", (string)null);
+                });
+
             modelBuilder.Entity("ei_back.Core.Domain.Entity.CharacterSuggestion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -370,6 +381,131 @@ namespace ei_back.Infrastructure.Migrations
                     b.ToTable("plays", (string)null);
                 });
 
+            modelBuilder.Entity("ei_back.Core.Domain.Entity.PremiumAccount", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("attempt_id");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("CustomerId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("customer_id");
+
+                    b.Property<DateTimeOffset?>("FailedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("failed_at");
+
+                    b.Property<DateTimeOffset?>("LastPayment")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_payment");
+
+                    b.Property<string>("Locale")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("locale");
+
+                    b.Property<string>("SessionId")
+                        .HasColumnType("text")
+                        .HasColumnName("session_id");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<string>("SubscriptionId")
+                        .HasColumnType("text")
+                        .HasColumnName("subscription_id");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique();
+
+                    b.HasIndex("SubscriptionId")
+                        .IsUnique();
+
+                    b.ToTable("premium_account", (string)null);
+                });
+
+            modelBuilder.Entity("ei_back.Core.Domain.Entity.PremiumPayment", b =>
+                {
+                    b.Property<Guid>("GrantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("grant_id");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("DisputeId")
+                        .HasColumnType("text")
+                        .HasColumnName("dispute_id");
+
+                    b.Property<bool>("Disputed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("disputed");
+
+                    b.Property<string>("InvoiceId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<bool>("IsFirstPurchase")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_first_purchase");
+
+                    b.Property<DateTimeOffset>("PaidAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paid_at");
+
+                    b.Property<string>("PaymentIntentId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("payment_intent_id");
+
+                    b.Property<bool>("Refunded")
+                        .HasColumnType("boolean")
+                        .HasColumnName("refunded");
+
+                    b.Property<TimeSpan>("RemainingDuration")
+                        .HasColumnType("interval")
+                        .HasColumnName("remaining_duration");
+
+                    b.Property<string>("SubscriptionId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("subscription_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("GrantId");
+
+                    b.HasIndex("InvoiceId")
+                        .IsUnique();
+
+                    b.HasIndex("PaymentIntentId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "PaidAt");
+
+                    b.ToTable("premium_payment", (string)null);
+                });
+
             modelBuilder.Entity("ei_back.Core.Domain.Entity.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -608,11 +744,15 @@ namespace ei_back.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("amount");
 
+                    b.Property<bool>("Blocked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("blocked");
+
                     b.Property<int>("Consumed")
                         .HasColumnType("integer")
                         .HasColumnName("consumed");
 
-                    b.Property<Guid>("CycleId")
+                    b.Property<Guid?>("CycleId")
                         .HasColumnType("uuid")
                         .HasColumnName("cycle_id");
 
@@ -661,9 +801,25 @@ namespace ei_back.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("reserved_until");
 
+                    b.Property<bool>("Restored")
+                        .HasColumnType("boolean")
+                        .HasColumnName("restored");
+
+                    b.Property<bool>("Revoked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("revoked");
+
+                    b.Property<bool>("SubscriberRefill")
+                        .HasColumnType("boolean")
+                        .HasColumnName("subscriber_refill");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
+
+                    b.Property<bool>("WasDisputed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("was_disputed");
 
                     b.HasKey("Id");
 
@@ -748,6 +904,10 @@ namespace ei_back.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("AlertSentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("alert_sent_at");
+
                     b.Property<int>("Capacity")
                         .HasColumnType("integer")
                         .HasColumnName("capacity");
@@ -755,6 +915,20 @@ namespace ei_back.Infrastructure.Migrations
                     b.Property<int>("ClosingDay")
                         .HasColumnType("integer")
                         .HasColumnName("closing_day");
+
+                    b.Property<DateTimeOffset?>("CoverageCheckedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("coverage_checked_at");
+
+                    b.Property<bool>("Deficit")
+                        .HasColumnType("boolean")
+                        .HasColumnName("deficit");
+
+                    b.Property<int>("Demand")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(75)
+                        .HasColumnName("demand");
 
                     b.Property<decimal>("EstimatedUnitCost")
                         .HasColumnType("numeric")
@@ -764,17 +938,83 @@ namespace ei_back.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("initial_amount");
 
+                    b.Property<string>("LastAlert")
+                        .HasColumnType("text")
+                        .HasColumnName("last_alert");
+
+                    b.Property<int>("Margin")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(20)
+                        .HasColumnName("margin");
+
+                    b.Property<DateTimeOffset?>("ObservedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("observed_at");
+
+                    b.Property<decimal?>("ProviderUsd")
+                        .HasColumnType("numeric")
+                        .HasColumnName("provider_usd");
+
                     b.Property<int>("RefillAmount")
                         .HasColumnType("integer")
                         .HasColumnName("refill_amount");
+
+                    b.Property<bool>("RefreshFailed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("refresh_failed");
 
                     b.Property<int>("RenewalLeadDays")
                         .HasColumnType("integer")
                         .HasColumnName("renewal_lead_days");
 
+                    b.Property<long>("UsageAtObservation")
+                        .HasColumnType("bigint")
+                        .HasColumnName("usage_at_observation");
+
                     b.HasKey("Id");
 
                     b.ToTable("spark_settings", (string)null);
+                });
+
+            modelBuilder.Entity("ei_back.Core.Domain.Entity.SubscriptionNotice", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasColumnType("text")
+                        .HasColumnName("key");
+
+                    b.Property<bool>("Canceled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("canceled");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Locale")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("locale");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Key");
+
+                    b.HasIndex("DueAt")
+                        .HasFilter("sent_at IS NULL AND NOT canceled");
+
+                    b.ToTable("subscription_notice", (string)null);
                 });
 
             modelBuilder.Entity("ei_back.Core.Domain.Entity.SupportTicket", b =>
@@ -797,9 +1037,17 @@ namespace ei_back.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("owner_id");
 
+                    b.Property<Guid?>("PeriodId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("period_id");
+
                     b.Property<int?>("Rating")
                         .HasColumnType("integer")
                         .HasColumnName("rating");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer")
@@ -818,6 +1066,14 @@ namespace ei_back.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
+
+                    b.Property<int?>("UsedAtRequest")
+                        .HasColumnType("integer")
+                        .HasColumnName("used_at_request");
+
+                    b.Property<int?>("UsedAtReview")
+                        .HasColumnType("integer")
+                        .HasColumnName("used_at_review");
 
                     b.HasKey("Id");
 
@@ -1032,6 +1288,17 @@ namespace ei_back.Infrastructure.Migrations
                     b.Navigation("Game");
                 });
 
+            modelBuilder.Entity("ei_back.Core.Domain.Entity.PremiumPayment", b =>
+                {
+                    b.HasOne("ei_back.Core.Domain.Entity.SparkGrant", "Grant")
+                        .WithOne()
+                        .HasForeignKey("ei_back.Core.Domain.Entity.PremiumPayment", "GrantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Grant");
+                });
+
             modelBuilder.Entity("ei_back.Core.Domain.Entity.RefreshToken", b =>
                 {
                     b.HasOne("ei_back.Core.Domain.Entity.User", "User")
@@ -1066,8 +1333,7 @@ namespace ei_back.Infrastructure.Migrations
                     b.HasOne("ei_back.Core.Domain.Entity.SparkCycle", null)
                         .WithMany()
                         .HasForeignKey("CycleId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ei_back.Core.Domain.Entity.SparkQueueRequest", null)
                         .WithOne()

@@ -1,3 +1,4 @@
+import { PremiumOfferService } from 'src/app/service/subscription/premium-offer.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -12,6 +13,7 @@ describe('SparksPanelComponent', () => {
             imports: [SparksPanelComponent],
             providers: [provideHttpClient(), provideHttpClientTesting()],
         });
+        spyOn(TestBed.inject(PremiumOfferService), 'load').and.resolveTo();
         const sparks = TestBed.inject(SparksService);
         const http = TestBed.inject(HttpTestingController);
         const dialog = TestBed.inject(MatDialog);

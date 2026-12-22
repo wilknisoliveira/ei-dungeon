@@ -129,6 +129,7 @@ namespace ei_back.UserInterface.Api
         /// Response 403: Authenticated but not authorized (non-admin
         ///   attempting to delete another user).
         /// Response 404: No user found with the given ID.
+        /// Response 503: Stripe closure could not be confirmed and the account has been kept.
         /// </remarks>
         [EnableRateLimiting("Authenticated")]
         [HttpDelete("{id:guid}")]
@@ -137,6 +138,7 @@ namespace ei_back.UserInterface.Api
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [Authorize(Roles = "Admin, CommonUser, PremiumUser")]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
         {
             var requesterId = _getUserIdUseCase.Handler(User);
@@ -147,7 +149,6 @@ namespace ei_back.UserInterface.Api
                 return Forbid();
 
             await _deleteUserUseCase.Handler(id, cancellationToken);
-            await _unitOfWork.CommitAsync(cancellationToken);
 
             _logger.LogInformation("API: User deleted - {UserId}", id);
 

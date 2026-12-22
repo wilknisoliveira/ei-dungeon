@@ -5,6 +5,9 @@ import { PUBLIC_AUTH } from 'src/app/types/auth/email-auth';
 import { environment } from 'src/environments/environment';
 
 export interface SparkStatus {
+    lots?: {id: string; kind: 'Premium'|'Initial'|'Refill'; balance: number; expiresAt: string; reserved: number}[];
+    premium?: boolean;
+    queueClosed?: boolean;
     balance: number;
     expiresAt: string | null;
     canRequest: boolean;

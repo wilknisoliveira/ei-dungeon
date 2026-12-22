@@ -47,7 +47,7 @@ public sealed class SparkRepository(EIContext context) : ISparkRepository
     }
 
     public Task<long> PriorCommitmentsAsync(Guid cycleId, DateTimeOffset now, CancellationToken cancellationToken) =>
-        SumAllocationAsync(context.SparkGrants.Where(grant => grant.CycleId != cycleId), now, includeConsumed: false,
+        SumAllocationAsync(context.SparkGrants.Where(grant => grant.CycleId != null && grant.CycleId != cycleId), now, includeConsumed: false,
             cancellationToken);
 
     private Task<long> SumAllocationAsync(IQueryable<SparkGrant> grants, DateTimeOffset now, bool includeConsumed,
@@ -77,8 +77,32 @@ public sealed class SparkRepository(EIContext context) : ISparkRepository
 
     public Task<List<SparkQueueRequest>> WaitingAsync(CancellationToken cancellationToken) =>
         context.SparkQueueRequests.Where(request => request.State == SparkQueueState.Waiting
-                && context.Users.Any(user => user.Id == request.UserId && user.Role == UserRole.CommonUser))
+                && context.Users.Any(user => user.Id == request.UserId && user.Role != UserRole.Admin))
             .OrderBy(request => request.Kind).ThenBy(request => request.EntryOrder).ToListAsync(cancellationToken);
+
+    public Task<bool> HasPaidObligationsAsync(DateTimeOffset now, CancellationToken token) =>
+        context.SparkGrants.AnyAsync(g => g.Kind == SparkGrantKind.Premium && !g.Revoked && !g.Blocked
+            && g.ExpiresAt > now, token);
+
+    public Task<List<SparkGrant>> QueueGrantsAsync(Guid[] users, DateTimeOffset now, CancellationToken token) =>
+        context.SparkGrants.AsNoTracking().Where(g => users.Contains(g.UserId) &&
+            (g.ExpiresAt > now || g.ReservedUntil > now)).ToListAsync(token);
+
+    public Task<List<Guid>> FreeRecipientsAsync(Guid[] users, CancellationToken token) =>
+        context.SparkGrants.Where(g => users.Contains(g.UserId) && g.Kind != SparkGrantKind.Premium)
+            .Select(g => g.UserId).Distinct().ToListAsync(token);
+
+    public Task<long> ConsumptionAsync(CancellationToken cancellationToken) =>
+        context.SparkGrants.SumAsync(g => (long)g.Consumed, cancellationToken);
+
+    public Task<List<SparkGrant>> CommitmentsAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
+        context.SparkGrants.AsNoTracking().Where(g => g.ReservedUntil > now ||
+            (g.ExpiresAt > now.AddDays(-30) && context.Users.Any(u => u.Id == g.UserId)))
+            .ToListAsync(cancellationToken);
+
+    public Task<bool> LastQueueClosedAsync(Guid userId, CancellationToken cancellationToken) =>
+        context.SparkQueueRequests.Where(r => r.UserId == userId).OrderByDescending(r => r.OfferedAt)
+            .Select(r => r.State == SparkQueueState.Closed).FirstOrDefaultAsync(cancellationToken);
 
     public async Task<long> NextQueueOrderAsync(CancellationToken cancellationToken) =>
         1 + (await context.SparkQueueRequests.MaxAsync(request => request.EntryOrder, cancellationToken) ?? 0);

@@ -21,6 +21,9 @@ When the task matches a skill listed here or in an affected module's guide, read
 
 - [ci-cd-and-automation](.agents/skills/ci-cd-and-automation/SKILL.md) for changes to GitHub Actions, build and publish pipelines, automated quality gates, or deployment workflows.
 
+- [cro](.agents/skills/cro/SKILL.md) for conversion reviews of landing pages, subscription offers and purchase flows.
+- [pricing](.agents/skills/pricing/SKILL.md) for subscription packaging, tier selection, allowances and pricing decisions.
+
 ## Stripe Integration
 
 Use the [official Stripe plugin for Codex](https://docs.stripe.com/agents/plugin.md#codex) for work on the EI Dungeon Stripe integration. The plugin supplies Stripe-maintained skills and configures the [official Stripe MCP server](https://docs.stripe.com/mcp.md). Keep these instructions in this guide and use the skills supplied by the plugin.
@@ -72,9 +75,17 @@ Run `docker compose up -d --build` separately from `api/` and `web/`; each has i
 
 ## Coding Style & Naming Conventions
 
+Write source code identifiers, code comments, documentation comments, and new route segments in English. Keep route segments consistent across locales, preserving locale prefixes and existing public contracts. Use English source copy and the project's localization workflow for player-facing text.
+
 Match nearby code. Use four-space indentation; `web/.editorconfig` specifies single-quoted TypeScript strings. Angular uses kebab-case filenames; C# uses PascalCase types and camelCase parameters. Preserve API layer boundaries and existing dependency-injection patterns. VS Code selects Prettier for web formatting; no npm lint script exists.
 
 Backend use cases follow one operation per class/interface, with a single public `Handler` entry method. Group them by feature and extract shared logic into Application services. See `api/AGENTS.md` for the complete backend conventions and transaction exceptions.
+
+## Mobile-First UI
+
+Mobile usability is a release priority for every new or changed screen, including public pages, gameplay, account settings, administration, dialogs, and error states. Design and implement the narrow phone layout first, then enhance it for tablets and desktops. Keep text legible, touch controls comfortably spaced, and primary actions reachable with the virtual keyboard open. Prevent clipped content, overlapping controls, and page-wide horizontal scrolling. Adapt dense tables and navigation to narrow screens.
+
+Before completing UI work, exercise affected flows at narrow and typical phone widths, then on desktop. Check both themes, supported locales (English only for Admin), and relevant loading, empty, and error states. Include mobile screenshots with validation evidence. Report any unverified cases explicitly.
 
 ## Testing Guidelines
 

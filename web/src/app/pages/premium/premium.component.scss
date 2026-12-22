@@ -1,0 +1,9 @@
+:host { display: block; height: 100dvh; overflow: auto; color: var(--mat-sys-on-surface); background: radial-gradient(ellipse at top, var(--mat-sys-primary-container), transparent 36rem), var(--mat-sys-surface); }
+main { max-width: 38rem; margin: auto; padding: 1rem; line-height: 1.55; overflow-wrap: anywhere; }
+nav { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+a { color: var(--mat-sys-primary); }
+h1, h2, nav { font-family: 'Averia Serif Libre', serif; }
+h1 { font-size: clamp(1.8rem,6vw,3rem); line-height: 1.12; }
+summary, button, a { cursor: pointer; min-height: 44px; height: auto; }
+details { padding: .8rem 0; border-top: 1px solid var(--mat-sys-outline-variant); }
+summary { font-weight: bold; }

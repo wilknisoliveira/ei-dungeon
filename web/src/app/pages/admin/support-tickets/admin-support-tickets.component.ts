@@ -82,6 +82,7 @@ export class AdminSupportTicketsComponent implements OnInit {
         Help: 'Help request',
         Bug: 'Bug report',
         Problem: 'Problem resolution',
+        Payments: 'Payments and subscriptions',
         Suggestion: 'Suggestion',
     };
     readonly statusLabels: Record<SupportTicketStatus, string> = {

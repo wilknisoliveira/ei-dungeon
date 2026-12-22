@@ -76,6 +76,11 @@ public sealed class SparkNotifications(
         }, cancellationToken);
     }
 
+    public Task<bool> SendCoverageAsync(string[] recipients, string state, string body, string key,
+        CancellationToken token) =>
+        TrySendAsync(CreateEmail(recipients[0], $"EI Dungeon Premium Sparks: {state}", body, key)
+            with { BlindCopyRecipients = recipients.Skip(1).ToArray() }, token);
+
     private async Task<bool> TrySendAsync(OutgoingEmail message, CancellationToken cancellationToken)
     {
         try

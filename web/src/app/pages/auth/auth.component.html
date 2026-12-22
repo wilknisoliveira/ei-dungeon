@@ -10,6 +10,9 @@
                     <app-theme-toggle></app-theme-toggle>
                 </div>
             </div>
+            @if (premiumPrice; as offer) {
+                <p><span i18n="@@premiumSignintosubscribetoPremium">Sign in to subscribe to Premium</span> · {{ offer.amount / 100 | currency:offer.currency:'code' }} <span i18n="@@premiumpermonth">per month</span></p>
+            }
             <div class="title">
                 <span class="wordmark" i18n="@@appWordmark">EI-DUNGEON</span>
             </div>
@@ -52,7 +55,7 @@
 
                 <mat-checkbox [(ngModel)]="userLogin.rememberMe" name="rememberMe" i18n="@@rememberMe">Keep me signed in on this browser</mat-checkbox>
 
-                <a class="login__forgot-password" routerLink="/forgot-password" i18n="@@forgotPasswordLink">Forgot password?</a>
+                <a class="login__forgot-password" routerLink="/forgot-password" [queryParams]="premiumPrice ? { premium: '1' } : null" i18n="@@forgotPasswordLink">Forgot password?</a>
                 <div class="login-button">
                     <button
                         type="submit"
@@ -67,11 +70,11 @@
                 @if (error()) { <p class="login__error" role="alert">{{ error() }}</p> }
             </form>
             <app-google-signin-button (credential)="onGoogle($event)" [disabled]="loading()" [showSeparator]="true" />
-            @if (googleAction === 'signup') { <a routerLink="/signup" [queryParams]="sparksIntent" i18n="@@googleGoToSignup">Go to registration</a> }
+            @if (googleAction === 'signup') { <a routerLink="/signup" [queryParams]="returnIntent" i18n="@@googleGoToSignup">Go to registration</a> }
             @if (googleAction === 'login') { <a routerLink="/login" i18n="@@googleGoToLogin">Sign in to your existing account</a> }
         </div>
         <div class="sign-up">
-            <span i18n="@@noAccountPrompt">Don't have an account?</span>&nbsp;<a [routerLink]="['/signup']" [queryParams]="sparksIntent" i18n="@@signUpLink">Sign Up Now</a>
+            <span i18n="@@noAccountPrompt">Don't have an account?</span>&nbsp;<a [routerLink]="['/signup']" [queryParams]="returnIntent" i18n="@@signUpLink">Sign Up Now</a>
         </div>
     </div>
 </section>

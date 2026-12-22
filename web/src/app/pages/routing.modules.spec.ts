@@ -48,7 +48,7 @@ describe('Public email routes', () => {
 describe('Page loading and access policy', () => {
     it('defines one lazy loader per page without direct component references', () => {
         expect(routes.map(route => route.path)).toEqual([
-            'login', 'forgot-password', 'reset-password', 'email-verification',
+            'premium/return', 'premium', 'login', 'forgot-password', 'reset-password', 'email-verification',
             'signup', 'terms', 'privacy', 'settings', 'home', 'support-tickets', 'admin', '',
         ]);
         for (const route of routes) {
@@ -83,13 +83,13 @@ describe('Page loading and access policy', () => {
     });
 
     it('preserves existing public routes and Home/Settings role policy', () => {
-        for (const path of ['', 'signup', 'email-verification', 'forgot-password', 'reset-password', 'terms', 'privacy']) {
+        for (const path of ['', 'signup', 'email-verification', 'forgot-password', 'reset-password', 'terms', 'privacy', 'premium']) {
             expect(routes.find(route => route.path === path)?.canActivate).toBeUndefined();
         }
         expect(routes.find(route => route.path === 'login')?.canActivate).toEqual([AuthGuard]);
         for (const path of ['home', 'settings']) {
             expect(routes.find(route => route.path === path)?.canActivate).toEqual([AuthGuard, HasRoleGuard]);
-            expect(routes.find(route => route.path === path)?.data?.['roles']).toEqual(['Admin', 'CommonUser']);
+            expect(routes.find(route => route.path === path)?.data?.['roles']).toEqual(['Admin', 'CommonUser', 'PremiumUser']);
         }
     });
 

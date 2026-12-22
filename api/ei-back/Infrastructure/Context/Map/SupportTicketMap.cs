@@ -10,6 +10,10 @@ public sealed class SupportTicketMap() : BaseMap<SupportTicket>("support_tickets
     {
         base.Configure(builder);
         builder.Property(x => x.Id).HasDefaultValueSql(null).ValueGeneratedNever();
+        builder.Property(x => x.PeriodId).HasColumnName("period_id");
+        builder.Property(x => x.UsedAtRequest).HasColumnName("used_at_request");
+        builder.Property(x => x.UsedAtReview).HasColumnName("used_at_review");
+        builder.Property(x => x.ReviewedAt).HasColumnName("reviewed_at");
         builder.Property(x => x.OwnerId).HasColumnName("owner_id");
         builder.Property(x => x.Subject).HasColumnName("subject").HasMaxLength(SupportTicket.SubjectMaxLength);
         builder.Property(x => x.Type).HasColumnName("type");

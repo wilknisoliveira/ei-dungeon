@@ -1,3 +1,4 @@
+import { PremiumOfferComponent } from 'src/app/shared/premium-offer/premium-offer.component';
 import { DatePipe } from '@angular/common';
 import { Component, Signal, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,7 +8,7 @@ import { SparksService } from 'src/app/service/sparks/sparks.service';
 
 @Component({
     selector: 'app-sparks-panel',
-    imports: [DatePipe, MatButtonModule, MatDialogModule, MatIconModule],
+    imports: [PremiumOfferComponent, DatePipe, MatButtonModule, MatDialogModule, MatIconModule],
     templateUrl: './sparks-panel.component.html',
     styleUrl: './sparks-panel.component.scss',
 })

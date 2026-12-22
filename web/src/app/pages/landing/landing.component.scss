@@ -1,3 +1,9 @@
+.premium {
+    text-align: center;
+    padding: 2rem 1rem;
+    background: var(--mat-sys-surface-container);
+    a { color: var(--mat-sys-primary); display: inline-block; padding: 1rem; }
+}
 .landing {
     min-height: 100vh;
     display: flex;

@@ -9,7 +9,7 @@ using Ticket = ei_back.Core.Domain.Entity.SupportTicket;
 namespace ei_back.Core.Application.UseCase.SupportTicket;
 
 public sealed class CreateSupportTicketUseCase(ISupportTicketRepository repository, IUserRepository users,
-    IUnitOfWork unitOfWork, ISupportTicketNotificationService notifications, TimeProvider clock) : ICreateSupportTicketUseCase
+    IUnitOfWork unitOfWork, ISupportTicketNotificationService notifications, TimeProvider clock, IPremiumTicketRepository? payments = null, ISparkRepository? sparks = null) : ICreateSupportTicketUseCase
 {
     public async Task<SupportTicketDetail> Handler(Guid ownerId, CreateSupportTicketRequest request,
         CancellationToken cancellationToken)
@@ -26,8 +26,24 @@ public sealed class CreateSupportTicketUseCase(ISupportTicketRepository reposito
         };
 
         var ticket = new Ticket(ownerId, request.Subject, type, request.Message, locale, clock.GetUtcNow());
-        repository.Add(ticket);
-        await unitOfWork.CommitAsync(cancellationToken);
+        if (type == ei_back.Core.Domain.Enums.SupportTicketType.Payments && request.PeriodId is { } periodId)
+        {
+            await unitOfWork.ExecuteInTransactionAsync(async ct =>
+            {
+                if (sparks is not null)
+                    await sparks.AcquireLockAsync(ct);
+                if (payments is null || await payments.FindAsync(ownerId, periodId, ct) is not { } payment)
+                    throw new SupportTicketException("support_ticket_invalid", "The selected payment is unavailable.");
+                ticket.AttachPayment(periodId, payment.Grant.Consumed);
+                repository.Add(ticket);
+                return ticket.Id;
+            }, cancellationToken);
+        }
+        else
+        {
+            repository.Add(ticket);
+            await unitOfWork.CommitAsync(cancellationToken);
+        }
         await notifications.NotifyTeamAsync(new(ticket.Id, ticket.Subject, ticket.Type, owner.Email, true, ticket.UpdatedAt),
             cancellationToken);
 

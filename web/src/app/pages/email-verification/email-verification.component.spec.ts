@@ -27,6 +27,15 @@ describe('EmailVerificationComponent', () => {
         component = fixture.componentInstance;
         fixture.detectChanges();
     });
+    it('returns a verified Premium signup to login with its offer intact', async () => {
+        spyOnProperty(TestBed.inject(ActivatedRoute).snapshot, 'queryParamMap')
+            .and.returnValue(convertToParamMap({ premium: '1' }));
+        spyOn(TestBed.inject(SESSION_STORAGE), 'getItem').and.returnValue(JSON.stringify({ token: 'original', currency: 'USD', amount: 799, expiresAt: '2099-01-01T00:00:00Z' }));
+        component.form.setValue({ email: 'new-player@example.test', code: '123456' });
+        await component.handleSubmit();
+        expect(router.navigate).toHaveBeenCalledOnceWith(['/login'], { queryParams: { premium: '1' } });
+    });
+
     it('opens without requesting automatically and only requests after email is valid', async () => {
         expect(auth.requestEmailVerification).not.toHaveBeenCalled();
         await component.handleRequest();

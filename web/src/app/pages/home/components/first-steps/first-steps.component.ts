@@ -119,7 +119,7 @@ export class FirstStepsComponent {
     currentSkillPointsDistributed: number = 0;
 
     get isCommonUser(): boolean {
-        return this.authService.getRole() === 'CommonUser';
+        return ['CommonUser', 'PremiumUser'].includes(this.authService.getRole());
     }
 
     get creationBlocked(): boolean {
@@ -152,6 +152,13 @@ export class FirstStepsComponent {
             }),
         });
 
+        const owner = this.authService.getUserInfo?.()?.id;
+        if (owner) {
+            const key = 'premium-character-' + owner;
+            const draft = sessionStorage.getItem(key);
+            if (draft) this.gameFormGroup.patchValue(JSON.parse(draft));
+            this.gameFormGroup.valueChanges.subscribe(value => sessionStorage.setItem(key, JSON.stringify(value)));
+        }
         const skillsGroup = this.gameFormGroup.get('skillsGroup') as FormGroup;
         skillsGroup.valueChanges.subscribe(() => {
             this.sumSkillPoints();
@@ -267,6 +274,7 @@ export class FirstStepsComponent {
         this.gameService.newGame(newGame).subscribe({
             next: game => {
                 this.pendingCreation = undefined;
+                sessionStorage.removeItem('premium-character-' + this.authService.getUserInfo?.()?.id);
                 this.gameCreated.emit(game.id);
                 this.loading = false;
                 this.snackBar.addSuccess(

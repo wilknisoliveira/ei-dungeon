@@ -7,7 +7,14 @@ namespace ei_back.Core.Application.Service.Sparks;
 
 public sealed record SparkStatus(Guid? GrantId, int Balance, DateTimeOffset? ExpiresAt, bool CanRequest,
     Guid? QueueRequestId, SparkQueueState? QueueState, SparkGrantKind? QueueKind, SparkCycleState? CycleState,
-    DateTimeOffset ServerTime);
+    DateTimeOffset ServerTime)
+{
+    public List<SparkLot> Lots { get; init; } = [];
+    public bool Premium { get; init; }
+    public bool QueueClosed { get; init; }
+}
+
+public sealed record SparkLot(Guid Id, string Kind, int Balance, DateTimeOffset ExpiresAt, int Reserved);
 
 public sealed class SparkAllocationService(ISparkRepository repository, IUnitOfWork unitOfWork, TimeProvider clock,
     IOptions<SparkOptions> options)
@@ -35,11 +42,13 @@ public sealed class SparkAllocationService(ISparkRepository repository, IUnitOfW
                 amount = GrantAmount(account.Kind, settings, available, cycle.ControlLine(now));
             }
 
+            if (amount > 0 && !(await CoverageAsync(settings, now, cancellationToken)).Allows(amount))
+                amount = 0;
             if (amount > 0)
             {
-                var grant = new SparkGrant(userId, account.Cycle!.Id, account.Kind, amount, now);
+                var grant = new SparkGrant(userId, account.Cycle!.Id, account.Kind, amount, now) { SubscriberRefill = account.Premium };
                 repository.AddGrant(grant);
-                account = account with { Grant = grant, Eligible = false, Kind = SparkGrantKind.Refill };
+                account = account with { Grants = [grant], Eligible = false, Kind = SparkGrantKind.Refill };
             }
             else
             {
@@ -94,18 +103,42 @@ public sealed class SparkAllocationService(ISparkRepository repository, IUnitOfW
 
         var available = await repository.AvailableAsync(cycle.Id, now, cancellationToken);
         var controlLine = cycle.ControlLine(now);
-        foreach (var request in await repository.WaitingAsync(cancellationToken))
+        var candidates = new List<(SparkQueueRequest Request, AccountAvailability Account)>();
+        var queue = await repository.WaitingAsync(cancellationToken);
+        var users = queue.Select(r => r.UserId).ToArray();
+        var current = (await repository.QueueGrantsAsync(users, now, cancellationToken)).ToLookup(g => g.UserId);
+        var recipients = (await repository.FreeRecipientsAsync(users, cancellationToken)).ToHashSet();
+        foreach (var waiting in queue)
         {
-            var amount = GrantAmount(request.Kind, settings, available, controlLine);
-            if (amount == 0) break;
+            var account = Availability(current[waiting.UserId], recipients.Contains(waiting.UserId), cycle,
+                waiting, now);
+            if (account.Grants.Any(g => g.Spendable(now) > 0))
+                waiting.Close(now);
+            else if (account.Eligible)
+                candidates.Add((waiting, account));
+        }
 
-            repository.AddGrant(new SparkGrant(request.UserId, cycle.Id, request.Kind, amount, now, request.Id));
+        var coverage = await CoverageAsync(settings, now, cancellationToken);
+        long awarded = 0;
+        foreach (var (request, account) in candidates
+            .OrderBy(item => Priority(item.Account.Premium, item.Account.Kind))
+            .ThenBy(item => item.Request.EntryOrder))
+        {
+            var amount = GrantAmount(account.Kind, settings, available, controlLine);
+            if (amount == 0 || !coverage.Allows(awarded + amount)) break;
+            awarded += amount;
+
+            repository.AddGrant(new SparkGrant(request.UserId, cycle.Id, account.Kind, amount, now, request.Id)
+                { SubscriberRefill = account.Premium });
             request.Fulfill();
             available -= amount;
         }
 
         cycle.MarkQueueRun(now);
     }
+
+    public Task<PremiumCoverage> CoverageAsync(SparkSettings settings, DateTimeOffset now, CancellationToken token) =>
+        PremiumCoverage.ReadAsync(repository, settings, now, options.Value.QueueIntervalMinutes, token);
 
     private async Task<SparkSettings> LoadSettingsAsync(CancellationToken cancellationToken)
     {
@@ -124,10 +157,19 @@ public sealed class SparkAllocationService(ISparkRepository repository, IUnitOfW
     {
         var cycle = await repository.CurrentCycleAsync(cancellationToken);
         var grants = await repository.UserGrantsAsync(userId, cancellationToken);
-        var active = grants.FirstOrDefault(grant => grant.ExpiresAt > now && grant.Consumed < grant.Amount);
-        var kind = grants.Any(grant => grant.Kind == SparkGrantKind.Initial) ? SparkGrantKind.Refill : SparkGrantKind.Initial;
         var request = await repository.ActiveRequestAsync(userId, cancellationToken);
-        return new AccountAvailability(cycle, active, request, kind, active is null);
+        var account = Availability(grants, grants.Any(g => g.Kind != SparkGrantKind.Premium), cycle, request, now);
+        var closed = request is null && account.Premium && await repository.LastQueueClosedAsync(userId, cancellationToken);
+        return account with { Closed = closed };
+    }
+
+    private static AccountAvailability Availability(IEnumerable<SparkGrant> grants, bool receivedFree,
+        SparkCycle? cycle, SparkQueueRequest? request, DateTimeOffset now)
+    {
+        var active = Ordered(grants, now).ToList();
+        var premium = grants.Any(grant => grant.IsPremiumActive(now));
+        var kind = premium || receivedFree ? SparkGrantKind.Refill : SparkGrantKind.Initial;
+        return new AccountAvailability(cycle, active, request, kind, active.Count == 0, premium, false);
     }
 
     private Task<T> UnderLockAsync<T>(Func<DateTimeOffset, Task<T>> operation, CancellationToken cancellationToken) =>
@@ -148,9 +190,16 @@ public sealed class SparkAllocationService(ISparkRepository repository, IUnitOfW
         if (cycleState == SparkCycleState.Open && account.Cycle is { } cycle && !cycle.CanAllocate(now))
             cycleState = SparkCycleState.Blocked;
 
-        return new SparkStatus(account.Grant?.Id, account.Grant?.Spendable(now) ?? 0, account.Grant?.ExpiresAt,
+        var first = account.Grants.FirstOrDefault(g => g.Spendable(now) > 0);
+        return new SparkStatus(first?.Id, account.Grants.Sum(g => g.Spendable(now)), first?.ExpiresAt,
             account.Eligible && account.Queue is null, account.Queue?.Id, account.Queue?.State,
-            account.Queue?.Kind ?? account.Kind, cycleState, now);
+            account.Kind, cycleState, now)
+        {
+            Premium = account.Premium,
+            QueueClosed = account.Closed,
+            Lots = account.Grants.Select(g => new SparkLot(g.Id, g.Kind.ToString(), g.Spendable(now),
+                g.ExpiresAt, g.HasReservation(now) ? g.Reserved : 0)).ToList()
+        };
     }
 
     private static string PlayerCulture(string cultureName)
@@ -159,6 +208,14 @@ public sealed class SparkAllocationService(ISparkRepository repository, IUnitOfW
         return cultureName.StartsWith("es", StringComparison.OrdinalIgnoreCase) ? "es" : "en";
     }
 
-    private sealed record AccountAvailability(SparkCycle? Cycle, SparkGrant? Grant, SparkQueueRequest? Queue,
-        SparkGrantKind Kind, bool Eligible);
+    public static IEnumerable<SparkGrant> Ordered(IEnumerable<SparkGrant> grants, DateTimeOffset now) =>
+        grants.Where(g => g.Spendable(now) > 0 || g.HasReservation(now))
+            .OrderBy(g => g.ExpiresAt).ThenBy(g => g.Kind == SparkGrantKind.Premium)
+            .ThenBy(g => g.GrantedAt).ThenBy(g => g.Id);
+
+    public static int Priority(bool premium, SparkGrantKind kind) =>
+        premium ? 0 : kind == SparkGrantKind.Initial ? 1 : 2;
+
+    private sealed record AccountAvailability(SparkCycle? Cycle, List<SparkGrant> Grants, SparkQueueRequest? Queue,
+        SparkGrantKind Kind, bool Eligible, bool Premium, bool Closed);
 }

@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import {
     Component,
     DestroyRef,
@@ -31,7 +32,7 @@ import { SparksService } from 'src/app/service/sparks/sparks.service';
  */
 @Component({
     standalone: true,
-    imports: [
+    imports: [RouterLink,
         RevealOnScrollDirective,
         LandingHeaderComponent,
         LandingHeroComponent,

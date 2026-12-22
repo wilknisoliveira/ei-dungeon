@@ -1,7 +1,7 @@
 import { Component, DestroyRef, NgZone, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -24,6 +24,7 @@ export class ResetPasswordComponent {
     private readonly auth = inject(AuthService);
     readonly flow = inject(EmailAuthFlowService);
     private readonly router = inject(Router);
+    private readonly route = inject(ActivatedRoute);
     private readonly snackbar = inject(SnackbarService);
     private readonly fb = inject(NonNullableFormBuilder);
     readonly emailError = $localize`:@@emailAuthEmailError:Enter a valid email address.`;
@@ -99,7 +100,10 @@ export class ResetPasswordComponent {
             this.form.controls.confirmPassword.reset();
             this.flow.complete('recovery');
             this.snackbar.addSuccess($localize`:@@passwordRecoverySuccess:Password changed. Log in with your new password.`);
-            await this.router.navigate(['/login']);
+            if (this.route.snapshot.queryParamMap.get('premium') === '1')
+                await this.router.navigate(['/login'], { queryParams: { premium: '1' } });
+            else
+                await this.router.navigate(['/login']);
         } catch (error) {
             this.handleError(error, true);
         } finally {

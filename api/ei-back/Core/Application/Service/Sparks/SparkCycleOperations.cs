@@ -62,6 +62,7 @@ public sealed class SparkCycleOperations(
             if (NeedsCoverage(active, timestamp))
             {
                 var earlier = await repository.PriorCommitmentsAsync(active.Id, timestamp, token);
+                earlier += (await allocation.CoverageAsync(settings, timestamp, token)).Required;
                 var reason = SparkOperationalPolicy.CoverageBlockReason(dollars, settings.EstimatedUnitCost, active.Capacity, earlier);
                 active.SetState(reason is null ? SparkCycleState.Open : SparkCycleState.Blocked, reason);
             }

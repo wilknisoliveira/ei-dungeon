@@ -142,6 +142,9 @@ builder.Services.AddRepositories();
 builder.Services.AddServices();
 builder.Services.AddUseCases(builder.Configuration);
 builder.Services.AddInfraHttpClients();
+builder.Services.AddPremiumSupport(builder.Configuration);
+builder.Services.AddPremiumCoverage();
+builder.Services.AddPremiumBilling();
 builder.Services.AddGenAiClient();
 
 var app = builder.Build();

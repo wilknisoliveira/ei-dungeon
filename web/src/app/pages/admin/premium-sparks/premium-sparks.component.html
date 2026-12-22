@@ -1,0 +1,25 @@
+<section lang="en">
+    <p role="status">{{ busy() ? 'Updating…' : feedback() }}</p>
+    @if (feedback()) { <button mat-button (click)="run('load')">Reload</button> }
+    <button mat-flat-button [disabled]="busy()" (click)="run('check')">Check coverage now</button>
+    @if (data(); as d) {
+        <h3>{{ d.state }} · {{ d.blocked ? 'Free grants paused' : 'Free controls apply' }}</h3>
+        <p>Last reading {{ (d.observedAt | date:'medium') ?? 'Unavailable' }}</p>
+        @if (d.refreshFailed) { <p role="alert">Refresh failed. Check the age of the last reading.</p> }
+        <dl>
+            <dt>Active × 750</dt><dd>{{ d.active }} × 750 = {{ d.contracted }}</dd>
+            <dt>Monthly forecast</dt><dd>{{ d.projected }}</dd>
+            <dt>Unused paid Sparks</dt><dd>{{ d.unused }}</dd>
+            <dt>Available / required / target</dt><dd>{{ d.available ?? '—' }} / {{ d.required }} / {{ d.target }}</dd>
+            <dt>Minimum / preventive top-up (USD)</dt><dd>{{ d.minimumUsd ?? '—' }} / {{ d.preventiveUsd ?? '—' }}</dd>
+            <dt>Free use by Free / Premium</dt><dd>{{ d.freeByFree }} / {{ d.freeByPremium }}</dd>
+            <dt>Utilization (30 days, {{ d.sampleSize }} periods)</dt><dd>{{ d.sampleSize ? d.utilization + '%' : 'No data' }}</dd>
+        </dl>
+        <form #settings="ngForm" (ngSubmit)="settings.valid && run('save')">
+            <label>Demand (%) <input name="demand" type="number" [(ngModel)]="demand" min="1" max="100" required /></label>
+            <label>Preventive margin (%) <input name="margin" type="number" [(ngModel)]="margin" min="0" max="100" required /></label>
+            @if (settings.valid) { <p>Monthly forecast {{ d.contracted * demand / 100 }} Sparks · with margin {{ d.contracted * demand * (100 + margin) / 10000 }}</p> }
+            <button mat-flat-button [disabled]="busy() || !settings.valid">Save</button>
+        </form>
+    }
+</section>

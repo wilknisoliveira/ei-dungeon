@@ -22,9 +22,41 @@ public sealed class SparkGrant
         QueueRequestId = queueRequestId;
     }
 
+    public static SparkGrant Paid(Guid userId, DateTimeOffset start, DateTimeOffset end)
+    {
+        if (end <= start) throw new ArgumentOutOfRangeException(nameof(end));
+        return new SparkGrant
+        {
+            UserId = userId, Kind = SparkGrantKind.Premium, Amount = 750,
+            GrantedAt = start.ToUniversalTime(), ExpiresAt = end.ToUniversalTime()
+        };
+    }
+
+    public bool Blocked { get; private set; }
+    public bool Revoked { get; private set; }
+    public bool Restored { get; private set; }
+    public bool WasDisputed { get; private set; }
+    public bool SubscriberRefill { get; init; }
+
+    public bool IsPremiumActive(DateTimeOffset now) =>
+        Kind == SparkGrantKind.Premium && !Blocked && !Revoked && GrantedAt <= now && now < ExpiresAt;
+
+    public void Revoke() => Revoked = true;
+
+    public void Suspend() => Blocked = WasDisputed = true;
+
+    public void Restore(DateTimeOffset start, DateTimeOffset end)
+    {
+        if (!Blocked || Revoked || end <= start) throw new InvalidOperationException("Invalid restoration.");
+        Blocked = false;
+        Restored = true;
+        GrantedAt = start.ToUniversalTime();
+        ExpiresAt = end.ToUniversalTime();
+    }
+
     public Guid Id { get; private set; } = Guid.NewGuid();
     public Guid UserId { get; private set; }
-    public Guid CycleId { get; private set; }
+    public Guid? CycleId { get; private set; }
     public Guid? QueueRequestId { get; private set; }
     public SparkGrantKind Kind { get; private set; }
     public int Amount { get; private set; }
@@ -42,7 +74,7 @@ public sealed class SparkGrant
 
     public bool HasReservation(DateTimeOffset now) => ReservationId != null && ReservedUntil > now;
     public int Spendable(DateTimeOffset now) =>
-        ExpiresAt > now ? Amount - Consumed - (HasReservation(now) ? Reserved : 0) : 0;
+        !Blocked && !Revoked && GrantedAt <= now && ExpiresAt > now ? Amount - Consumed - (HasReservation(now) ? Reserved : 0) : 0;
 
     public SparkOperationReceipt? FindReceipt(Guid operationId) =>
         ReadReceipts().Find(receipt => receipt.Id == operationId);

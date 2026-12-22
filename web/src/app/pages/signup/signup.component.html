@@ -15,6 +15,14 @@
             </div>
             <div class="description" i18n="@@signupDescription">Sign Up</div>
 
+            @if (premiumPrice; as offer) {
+                <p>
+                    <span i18n="@@premiumCreateAccount">Create an account to subscribe to Premium</span>
+                    · {{ offer.amount / 100 | currency:offer.currency:'code' }}
+                    <span i18n="@@premiumpermonth">per month</span>
+                </p>
+            }
+
             <form [formGroup]="formGroup" (ngSubmit)="onSubmit()">
                 <mat-form-field class="example-full-width">
                     <mat-label i18n="@@emailLabel">Email</mat-label>
@@ -110,8 +118,12 @@
             @if (googleAction === 'login') { <a routerLink="/login" [queryParams]="returnIntent" i18n="@@googleGoToLogin">Sign in to your existing account</a> }
         </div>
         <div class="sign-up">
-            <span i18n="@@alreadyHaveAccountPrompt">Do you already have an account?</span>&nbsp;
-<a [routerLink]="['/login']" [queryParams]="returnIntent" i18n="@@signInLink">Sign In Now</a>
+            @if (premiumPrice) {
+                <a routerLink="/login" [queryParams]="returnIntent" i18n="@@premiumExistingAccount">I already have an account</a>
+            } @else {
+                <span i18n="@@alreadyHaveAccountPrompt">Do you already have an account?</span>&nbsp;
+                <a routerLink="/login" [queryParams]="returnIntent" i18n="@@signInLink">Sign In Now</a>
+            }
         </div>
     </div>
 </section>

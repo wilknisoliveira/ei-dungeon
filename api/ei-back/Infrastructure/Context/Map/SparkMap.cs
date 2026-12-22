@@ -47,6 +47,8 @@ internal sealed class SparkSettingsMap : IEntityTypeConfiguration<SparkSettings>
     public void Configure(EntityTypeBuilder<SparkSettings> builder)
     {
         SparkMap.SetNames(builder, "spark_settings");
+        builder.Property(settings => settings.Demand).HasDefaultValue(75);
+        builder.Property(settings => settings.Margin).HasDefaultValue(20).HasSentinel(-1);
         builder.Property(settings => settings.Id).ValueGeneratedNever();
     }
 }

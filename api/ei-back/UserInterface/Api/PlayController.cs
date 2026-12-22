@@ -90,7 +90,7 @@ namespace ei_back.UserInterface.Api
             var userId = _getUserIdUseCase.Handler(User);
 
             _logger.LogInformation($"New play by user {userId} to game {playDtoRequest.GameId}.");
-            playDtoRequest.UsesSparks = !User.IsInRole("Admin") && !User.IsInRole("PremiumUser");
+            playDtoRequest.UsesSparks = !User.IsInRole("Admin");
 
             await foreach (var chunk in _newUserPlayUseCase.Handler(playDtoRequest, userId, cancellationToken))
             {
