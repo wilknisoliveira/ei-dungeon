@@ -18,7 +18,7 @@ O visitante pode conhecer o plano pela página inicial ou por um link direto. No
 
 | Etapa | Proposta para a tela | Próxima ação |
 |---|---|---|
-| 1. Página inicial | Manter o jogo gratuito em destaque. Incluir Premium no menu e uma chamada após os recursos do jogo. | **Conhecer o Premium** abre a página pública. |
+| 1. Página inicial | Manter **Solicitar Sparks grátis** como ação principal. Mostrar após os recursos do jogo o benefício do Premium, um único preço mensal conforme a região e as condições de renovação e cancelamento. | **Ver o plano Premium** abre `/premium` no idioma atual. |
 | 2. `/premium` | “750 Sparks por mês para continuar sua aventura”. Mostrar preço, cobrança imediata, renovação e cancelamento. Abaixo, comparar Free e Premium e responder às dúvidas de uso e reembolso. | **Assinar Premium** ou **Jogar grátis**. |
 | 3. Oferta no jogo | Usar um bloco compacto com preço e benefícios no painel aberto. | **Assinar Premium** abre o Checkout para quem já entrou. **Ver todos os benefícios** abre a página pública. |
 | 4. Painel de Sparks | Dar destaque ao saldo e à validade. Ao esgotar, oferecer a compra junto da recarga ou da fila. Preservar a ação digitada e a ficha em criação. | O jogador escolhe como continuar. Consultar a oferta não altera sua posição na fila. |
@@ -27,6 +27,16 @@ O visitante pode conhecer o plano pela página inicial ou por um link direto. No
 | 7. Minha assinatura | Em Configurações, exibir estado, preço contratado, saldo e data de renovação ou término. | Gerenciar no portal, desfazer cancelamento, regularizar, assinar novamente ou pedir reembolso pelo Guild Mail. |
 | 8. Cobrança pendente | Aviso discreto na Home e detalhes nas configurações enquanto o jogador usa o Free. | **Regularizar pagamento** abre o portal. O aviso sai após recuperação ou encerramento. |
 | 9. Administração | Separar Free Sparks, Premium Sparks e análise de chamados financeiros no menu atual. | Controlar distribuição e cobertura, consultar a cobrança relevante e executar ações financeiras na Stripe. |
+
+### Bloco Premium na página inicial
+
+> **Continue sua aventura com 750 Sparks por mês**\
+> Receba 750 Sparks garantidos todo mês e tenha prioridade na fila de recargas gratuitas quando disponíveis.\
+> **R$ 39,90 por mês**\
+> Renovação mensal automática. Cancele quando quiser.\
+> **Ver o plano Premium**
+
+A landing consulta a mesma oferta de `/premium` depois que a página abre no navegador. Ela mostra **R$ 39,90** no Brasil e **US$ 7,99** nos demais países ou quando o backend não consegue identificar o país pelo IPinfo Lite. Se a consulta à própria oferta falhar, o link para o plano continua disponível e o bloco fica sem preço.
 
 ## O que muda
 
@@ -118,6 +128,7 @@ Na raiz, executar `dotnet test api/ei-back.Tests/ei-back.Tests.csproj -c Release
 | 20/12/2026 | Registrados reembolsos de renovações, execução e efeitos das devoluções, cartão de crédito, comunicações, contestações e identificação na fatura. |
 | 20/12/2026 | Incluída a tarefa T028 para referenciar a skill cro nos guias da raiz e da web e no perfil do subagente frontend. |
 | 20/12/2026 | Registradas a página pública e as ofertas no jogo. Detalhadas as nove etapas, seis entradas, mensagens, estados alternativos e validações nas tarefas T029 a T037. |
+| 22/12/2026 | Atualizado o bloco Premium da página inicial com a mensagem aprovada, o preço regional mensal e o link para ver o plano. |
 | 20/12/2026 | Definidas regras de saldos, fila, projeção e alertas, exceções de reembolso, disputas e datas. Excluída a migração de contas Premium preexistentes. |
 | 20/12/2026 | Substituídas a proporção de recargas e a promoção por tempo de espera pela prioridade estrita definida para a fila. |
 | 20/12/2026 | Monitoramento alinhado à fila Free (60 minutos), com consulta manual pela administração e tolerância de dois intervalos sem leitura válida. |

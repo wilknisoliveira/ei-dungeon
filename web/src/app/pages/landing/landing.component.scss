@@ -1,9 +1,54 @@
 .premium {
-    text-align: center;
-    padding: 2rem 1rem;
-    background: var(--mat-sys-surface-container);
-    a { color: var(--mat-sys-primary); display: inline-block; padding: 1rem; }
+    border-block: 1px solid var(--mat-sys-outline-variant);
+    background: var(--mat-sys-surface-container-low);
 }
+
+.premium-inner {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+
+    @media (min-width: 48rem) {
+        grid-template-columns: 1.35fr 1fr;
+    }
+}
+
+.premium-details {
+    min-width: 0;
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: var(--mat-sys-corner-large);
+    background: var(--mat-sys-surface-container);
+}
+
+.premium-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-body-medium);
+
+    strong {
+        color: var(--mat-sys-tertiary);
+        font: var(--mat-sys-headline-medium);
+    }
+}
+
+.premium-terms {
+    margin: 0.5rem 0 1rem;
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-body-medium);
+}
+
+.premium-link {
+    min-height: 44px;
+    height: auto;
+    max-width: 100%;
+    text-align: center;
+}
+
 .landing {
     min-height: 100vh;
     display: flex;

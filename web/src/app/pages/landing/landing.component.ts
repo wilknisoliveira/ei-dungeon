@@ -1,4 +1,5 @@
 import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
 import {
     Component,
     DestroyRef,
@@ -22,6 +23,7 @@ import { LandingCtaComponent } from './components/landing-cta/landing-cta.compon
 import { LandingFooterComponent } from './components/landing-footer/landing-footer.component';
 import { LandingSeoService } from 'src/app/core/seo/landing-seo.service';
 import { SparksService } from 'src/app/service/sparks/sparks.service';
+import { PremiumOfferService } from 'src/app/service/subscription/premium-offer.service';
 
 /**
  * Public marketing page at the application root. Open to everyone, including players who are
@@ -32,7 +34,9 @@ import { SparksService } from 'src/app/service/sparks/sparks.service';
  */
 @Component({
     standalone: true,
-    imports: [RouterLink,
+    imports: [
+        RouterLink,
+        MatButtonModule,
         RevealOnScrollDirective,
         LandingHeaderComponent,
         LandingHeroComponent,
@@ -53,12 +57,14 @@ export class LandingComponent implements OnInit, OnDestroy {
     private authService = inject(AuthService);
     private landingSeo = inject(LandingSeoService);
     private readonly sparks = inject(SparksService);
+    private readonly premium = inject(PremiumOfferService);
     private readonly destroyRef = inject(DestroyRef);
 
     /** Resolved once on init. The sections are presentational and just read this. */
     readonly isLoggedIn = signal(false);
 
     readonly initialGrant = signal(15);
+    readonly premiumPrice = signal<string | null>(null);
 
     constructor() {
         afterNextRender(async () => {
@@ -68,6 +74,9 @@ export class LandingComponent implements OnInit, OnDestroy {
                 }),
                 this.sparks.getInitialGrant().then(initialGrant => {
                     if (!this.destroyRef.destroyed) this.initialGrant.set(initialGrant);
+                }),
+                this.premium.getRegionalOffer().catch(() => null).then(offer => {
+                    if (offer && !this.destroyRef.destroyed) this.premiumPrice.set(this.premium.price(offer, 'symbol'));
                 }),
             ]);
         });

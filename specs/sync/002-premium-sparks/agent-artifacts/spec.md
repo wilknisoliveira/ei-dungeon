@@ -95,13 +95,15 @@ The user selected a public Premium page plus direct in-game offers. The followin
 
 ### 1. Existing landing page — discover Premium
 
-Preserve the current free acquisition path, account creation and dynamic initial allocation. Keep the hero focused on trying the game. Add a Premium text link in desktop navigation and its mobile equivalent. Insert a short section after Features before Development, with one secondary link to the localized public Premium route. Align FAQ and any pilot messaging with the two live options.
+Preserve the current Free acquisition path, account creation and dynamic initial allocation. Keep “Request free Sparks” as the hero's primary action. Retain the Premium navigation link on desktop and mobile. After Features and before Development, show the benefits, a single regional monthly price, renewal and cancellation terms, and a secondary action to the localized public Premium route.
 
-> **Quer jogar por mais tempo?**\
-> Com o Premium, você recebe 750 Sparks por mês e tem prioridade quando pede uma recarga gratuita.\
-> **Conhecer o Premium**
+> **Continue sua aventura com 750 Sparks por mês**\
+> Receba 750 Sparks garantidos todo mês e tenha prioridade na fila de recargas gratuitas quando disponíveis.\
+> **R$ 39,90 por mês**\
+> Renovação mensal automática. Cancele quando quiser.\
+> **Ver o plano Premium**
 
-Keep the prerendered page independent of IP lookup. The link is informational. Resolve the regional price on the offer screen before accepting purchase intent.
+Resolve the landing price in the browser after the first render through the same public offer endpoint used by `/premium`. Apply FR-011, including the USD fallback on an unknown country or IPinfo failure. Keep prerendering independent of the visitor's IP. If the offer endpoint fails, omit the price and preserve the Premium link and Free actions. The link opens `/premium` for plan details and purchase.
 
 ### 2. Public /premium — understand and choose
 

@@ -1534,13 +1534,21 @@
           <context context-type="linenumber">28,30</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="premiumWanttoplaylonger" datatype="html">
-        <source>Want to play longer?</source>
-        <target>¿Quieres jugar más tiempo?</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/pages/landing/landing.component.html</context>
-          <context context-type="linenumber">17,18</context>
-        </context-group>
+      <trans-unit id="landingPremiumHeadline" datatype="html">
+        <source>Continue your adventure with 750 Sparks a month</source>
+        <target>Continúa tu aventura con 750 Sparks al mes</target>
+      </trans-unit>
+      <trans-unit id="landingPremiumBenefits" datatype="html">
+        <source>Get 750 guaranteed Sparks every month and priority on the waitlist for free refills when available.</source>
+        <target>Recibe 750 Sparks garantizados cada mes y ten prioridad en la lista de espera cuando haya recargas gratuitas disponibles.</target>
+      </trans-unit>
+      <trans-unit id="landingPremiumRenewalTerms" datatype="html">
+        <source>Renews automatically every month. Cancel anytime.</source>
+        <target>Renovación mensual automática. Cancela cuando quieras.</target>
+      </trans-unit>
+      <trans-unit id="landingPremiumViewPlan" datatype="html">
+        <source>View the Premium plan</source>
+        <target>Ver el plan Premium</target>
       </trans-unit>
       <trans-unit id="premium750guaranteedeverymonthandpriorityontherefil" datatype="html">
         <source>750 Sparks guaranteed every month and priority on the refill waitlist.</source>
@@ -1552,14 +1560,6 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/premium/premium.component.html</context>
           <context context-type="linenumber">10,11</context>
-        </context-group>
-      </trans-unit>
-      <trans-unit id="premiumExplorePremium" datatype="html">
-        <source>Explore Premium</source>
-        <target>Conocer Premium</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/pages/landing/landing.component.html</context>
-          <context context-type="linenumber">19,21</context>
         </context-group>
       </trans-unit>
       <trans-unit id="premiumPremiumactiveYoureceived750Sparks" datatype="html">

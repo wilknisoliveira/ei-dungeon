@@ -7,6 +7,7 @@ import { DOCUMENT } from '@angular/common';
 import { LandingComponent } from './landing.component';
 import { AuthService } from 'src/app/service/auth/auth.service';
 import { SparksService } from 'src/app/service/sparks/sparks.service';
+import { Offer, PremiumOfferService } from 'src/app/service/subscription/premium-offer.service';
 import {
     DARK_THEME,
     LIGHT_THEME,
@@ -18,6 +19,7 @@ describe('LandingComponent', () => {
     let document: Document;
     let authService: AuthService;
     let initialGrant: jasmine.Spy;
+    let regionalOffer: jasmine.Spy<PremiumOfferService['getRegionalOffer']>;
 
     const create = (loggedIn: boolean): ComponentFixture<LandingComponent> => {
         spyOn(authService, 'restoreSession').and.resolveTo(loggedIn);
@@ -41,6 +43,12 @@ describe('LandingComponent', () => {
         document = TestBed.inject(DOCUMENT);
         authService = TestBed.inject(AuthService);
         initialGrant = spyOn(TestBed.inject(SparksService), 'getInitialGrant').and.resolveTo(15);
+        regionalOffer = spyOn(TestBed.inject(PremiumOfferService), 'getRegionalOffer').and.resolveTo({
+            amount: 799,
+            currency: 'USD',
+            token: 'test-offer',
+            expiresAt: '2099-01-01T00:00:00Z',
+        });
 
         localStorage.removeItem(THEME_STORAGE_KEY);
         document.body.classList.remove(DARK_THEME, LIGHT_THEME);
@@ -74,6 +82,7 @@ describe('LandingComponent', () => {
 
         expect(fixture.componentInstance.isLoggedIn()).toBeFalse();
         expect(authService.restoreSession).not.toHaveBeenCalled();
+        expect(regionalOffer).not.toHaveBeenCalled();
     });
 
     it('should render every section in order', () => {
@@ -85,6 +94,7 @@ describe('LandingComponent', () => {
             'app-landing-problem',
             'app-landing-how-it-works',
             'app-landing-features',
+            '.premium',
             'app-landing-development',
             'app-landing-faq',
             'app-landing-cta',
@@ -96,6 +106,31 @@ describe('LandingComponent', () => {
                 .withContext(selector)
                 .toBeTruthy();
         });
+    });
+
+    it('shows the regional monthly price and links to the Premium details', async () => {
+        const offer: Offer = { amount: 3990, currency: 'BRL', token: 'test-offer', expiresAt: '2099-01-01T00:00:00Z' };
+        regionalOffer.and.resolveTo(offer);
+        fixture = create(false);
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const host: HTMLElement = fixture.nativeElement;
+        expect(host.querySelector('.premium-price')?.textContent).toContain('R$39.90');
+        expect(host.querySelector('.premium-price')?.textContent).toContain('per month');
+        expect(host.querySelector('.premium-link')?.getAttribute('href')).toBe('/premium');
+        expect(host.querySelector('app-landing-hero a.cta-primary')?.getAttribute('href')).toBe('/login?sparks=1');
+    });
+
+    it('keeps the plan link available when the regional offer request fails', async () => {
+        regionalOffer.and.rejectWith(new Error('Unavailable'));
+        fixture = create(false);
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const host: HTMLElement = fixture.nativeElement;
+        expect(host.querySelector('.premium-price strong')).toBeNull();
+        expect(host.querySelector('.premium-link')?.getAttribute('href')).toBe('/premium');
     });
 
     it('should render for a logged-in visitor instead of redirecting', async () => {

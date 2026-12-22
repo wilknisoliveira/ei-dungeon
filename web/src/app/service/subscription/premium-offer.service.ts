@@ -47,9 +47,14 @@ export class PremiumOfferService {
         return pendingPremiumOffer(this.storage) !== null;
     }
 
-    price(value: Offer | Membership): string {
+    price(value: Offer | Membership, currencyDisplay: 'code' | 'symbol' = 'code'): string {
         return value.amount && value.currency ? new Intl.NumberFormat(this.locale,
-            { style: 'currency', currency: value.currency, currencyDisplay: 'code' }).format(value.amount / 100) : '';
+            { style: 'currency', currency: value.currency, currencyDisplay }).format(value.amount / 100) : '';
+    }
+
+    getRegionalOffer(): Promise<Offer> {
+        return firstValueFrom(this.http.get<Offer>(this.api + '/offer',
+            { context: new HttpContext().set(PUBLIC_AUTH, true) }).pipe(timeout(9000)));
     }
 
     eligible(): boolean {
@@ -81,8 +86,7 @@ export class PremiumOfferService {
                 this.member.set({ state: 'Free' });
             }
             if (this.eligible() && (!this.offer() || Date.parse(this.offer()!.expiresAt) <= Date.now())) {
-                this.offer.set(await firstValueFrom(this.http.get<Offer>(this.api + '/offer',
-                    { context: new HttpContext().set(PUBLIC_AUTH, true) }).pipe(timeout(9000))));
+                this.offer.set(await this.getRegionalOffer());
             }
         } catch {
             this.error.set(true);

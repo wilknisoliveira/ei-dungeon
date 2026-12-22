@@ -13,10 +13,24 @@
         <app-landing-problem appRevealOnScroll></app-landing-problem>
         <app-landing-how-it-works appRevealOnScroll></app-landing-how-it-works>
         <app-landing-features appRevealOnScroll></app-landing-features>
-        <section class="premium">
-            <h2><span i18n="@@premiumWanttoplaylonger">Want to play longer?</span></h2>
-            <p><span i18n="@@premium750guaranteedeverymonthandpriorityontherefil">750 Sparks guaranteed every month and priority on the refill waitlist.</span></p>
-            <a routerLink="/premium"><span i18n="@@premiumExplorePremium">Explore Premium</span></a>
+        <section class="landing-section premium" aria-labelledby="landing-premium-title" appRevealOnScroll>
+            <div class="landing-shell premium-inner">
+                <div class="premium-description">
+                    <p class="landing-eyebrow">Premium</p>
+                    <h2 id="landing-premium-title" class="landing-heading" i18n="@@landingPremiumHeadline">Continue your adventure with 750 Sparks a month</h2>
+                    <p class="landing-lede" i18n="@@landingPremiumBenefits">Get 750 guaranteed Sparks every month and priority on the waitlist for free refills when available.</p>
+                </div>
+                <div class="premium-details">
+                    <div class="premium-price" aria-live="polite">
+                        @if (premiumPrice(); as price) {
+                            <strong>{{ price }}</strong>
+                            <span i18n="@@premiumpermonth">per month</span>
+                        }
+                    </div>
+                    <p class="premium-terms" i18n="@@landingPremiumRenewalTerms">Renews automatically every month. Cancel anytime.</p>
+                    <a mat-stroked-button routerLink="/premium" class="premium-link" i18n="@@landingPremiumViewPlan">View the Premium plan</a>
+                </div>
+            </div>
         </section>
         <app-landing-development appRevealOnScroll></app-landing-development>
         <app-landing-faq appRevealOnScroll></app-landing-faq>
